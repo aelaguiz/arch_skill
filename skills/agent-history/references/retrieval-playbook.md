@@ -1,11 +1,12 @@
 # Agent History Retrieval Playbook
 
-Use this reference to turn casual user asks into grounded local history
+Use this reference to turn casual user asks into grounded history
 searches. The goal is not to classify the user into a fixed query type. The
 goal is to understand what evidence would answer the question.
 
 ## Defaults
 
+- Machine: honor the named machine or nickname. Given an ID with no known host, use `locate <id>` and open the matching transcript on its machine. Given only a clue across machines, use a time- and project-scoped `search --machine all`; follow the best hit on its host. A machine that did not answer leaves the search incomplete.
 - Runtime: current agent runtime.
 - Project: current working directory unless the user names another project.
 - Time: last 24 hours unless the user names a range.
@@ -37,6 +38,7 @@ actual wording, inspect context, and revise if the first pass is too narrow.
 ## Evidence Order
 
 1. Start with cheap metadata:
+   - Antigravity account-local conversation summaries for title, project, and conversation ID
    - Codex `state_5.sqlite.threads`
    - Claude project JSONL `cwd`, `sessionId`, title, and timestamp records
    - Pi/Prime session header lines (`type: session`) for id, cwd, and start time

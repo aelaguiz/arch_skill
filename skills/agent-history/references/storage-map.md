@@ -6,11 +6,7 @@ summaries can all contain sensitive data.
 
 ## Codex
 
-A machine can have more than one Codex home: `$CODEX_HOME` when set,
-`~/.codex`, and AI Manager's `~/.aimgr/codex-cli`. On Amir's Mac the AI
-Manager home's `sessions`, `archived_sessions`, `state_5.sqlite`, and
-`history.jsonl` are links back to `~/.codex`, so both name the same store. The
-paths below are relative to whichever home holds the session.
+Native Codex uses `~/.codex`. AI Manager's older shared launcher uses `~/.aimgr/codex-cli`. Its account-specific launcher uses `~/.aimgr/accounts/openai-codex/<account key>/homes/<settings key>`, links rollout directories and prompt history to the shared settings home, and selects the SQLite database via `CODEX_SQLITE_HOME`. An account home can contain readable rollout links but no thread database. The helper follows the history links and looks up each distinct history source. Paths below are relative to the home that holds the source.
 
 ### Primary Stores
 
@@ -297,7 +293,7 @@ Later lines are events chained by `id` and `parentId`:
 
 ## Antigravity CLI (agy)
 
-Home: `~/.gemini/antigravity-cli/`.
+Native home: `~/.gemini/antigravity-cli/`. AI Manager gives each account its own native home at `~/.aimgr/agy/<label>/home/.gemini/antigravity-cli/`. An account removed from the pool may retain its history under `.inactive-*`. Read the logs and summary from the same home as the conversation.
 
 ### Primary Stores
 

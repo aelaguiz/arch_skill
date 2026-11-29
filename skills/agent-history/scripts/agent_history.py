@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sqlite3
 import sys
 import tempfile
@@ -25,6 +26,8 @@ import urllib.parse
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable
+
+import history_fleet
 
 
 DEFAULT_LIMIT = 20
@@ -80,6 +83,7 @@ class RunContext:
     # AI Manager keeps one Claude config folder per account and its own Codex
     # home, so a machine has many homes per runtime. Searches read all of them
     # unless a single home was passed explicitly.
+    agy_homes: list[Path] = field(default_factory=list)
     claude_homes: list[Path] = field(default_factory=list)
     codex_homes: list[Path] = field(default_factory=list)
 
@@ -240,11 +244,25 @@ def default_claude_homes() -> list[Path]:
 
 
 def default_codex_homes() -> list[Path]:
-    """This session's Codex home, the default one, and the one AI Manager launches into."""
+    """AIM shares rollouts but can select a separate SQLite home or settings origin."""
     home = Path.home()
-    return existing_unique_dirs(
-        [os.environ.get("CODEX_HOME"), home / ".codex", home / ".aimgr" / "codex-cli"], "sessions"
-    )
+    accounts = sorted((home / ".aimgr/accounts/openai-codex").glob("*/homes/*"))
+    candidates = [os.environ.get("CODEX_SQLITE_HOME"), os.environ.get("CODEX_HOME"),
+                  home / ".codex", home / ".aimgr/codex-cli", *accounts]
+    homes = existing_unique_dirs(candidates, ".")
+    origins = [(path / "sessions").resolve().parent for path in homes if (path / "sessions").is_symlink()]
+    return existing_unique_dirs([*homes, *origins], ".")
+
+
+def agy_homes_from_args(args: argparse.Namespace) -> list[Path]:
+    if args.agy_home:
+        return [Path(args.agy_home).expanduser()]
+    home = Path.home()
+    native = Path(".gemini/antigravity-cli")
+    accounts = sorted((home / ".aimgr/agy").glob("*/home"))
+    # Retired accounts keep history. Other dot directories stage sign-in or repair.
+    stores = [p / native for p in accounts if not p.parent.name.startswith(".") or p.parent.name.startswith(".inactive-")]
+    return existing_unique_dirs([home / native, *stores], ".")
 
 
 def ensure_run_dir(ctx: RunContext) -> Path:
@@ -259,7 +277,7 @@ def ensure_run_dir(ctx: RunContext) -> Path:
         # Two identical queries in the same second would otherwise collide.
         run_dir = ctx.output_root / (base if attempt == 1 else f"{base}-{attempt}")
         try:
-            run_dir.mkdir(parents=True, exist_ok=False)
+            run_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
             break
         except FileExistsError:
             attempt += 1
@@ -445,6 +463,8 @@ def print_summary(
 ) -> None:
     if ctx.fmt == "jsonl":
         for result in visible:
+            if history_fleet.worker_machine:
+                result = dict(result, machine=history_fleet.worker_machine, run=str(run_dir))
             print(json.dumps(result, sort_keys=True, ensure_ascii=False))
         return
 
@@ -461,7 +481,7 @@ def print_summary(
             f"showing {len(visible)}; run={run_dir}"
         )
     else:
-        homes = {"claude": ctx.claude_homes, "codex": ctx.codex_homes}.get(ctx.runtime or "", [])
+        homes = {"claude": ctx.claude_homes, "codex": ctx.codex_homes, "agy": ctx.agy_homes}.get(ctx.runtime or "", [])
         if homes:
             searched = f"{searched} in {len(homes)} {ctx.runtime} home{'s' if len(homes) != 1 else ''}"
         print(f"NO_MATCH agent-history {ctx.command}: searched {searched}; run={run_dir}")
@@ -477,14 +497,13 @@ def print_summary(
             f"{path}{line} | {result.get('preview')}"
         )
 
-    script_path = Path(__file__).resolve()
     if visible:
         first_id = visible[0]["id"]
-        print(f"show: python3 {script_path} show --run {run_dir} --id {first_id} --context 3")
+        print(f"show: {history_fleet.followup('show')} --run {shlex.quote(str(run_dir))} --id {first_id} --context 3")
     if len(results) > ctx.page * ctx.limit:
         print(
             "next page: "
-            f"python3 {script_path} {ctx.command} {' '.join(extra_args)} --page {ctx.page + 1}"
+            f"{history_fleet.followup(ctx.command)} {shlex.join(extra_args)} --page {ctx.page + 1}"
         )
 
 
@@ -501,7 +520,7 @@ def codex_thread_rows(home: Path, errors: list[dict[str, Any]]) -> dict[str, dic
     if not db.exists():
         return {}
     try:
-        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        conn = sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)
     except sqlite3.Error as exc:
         errors.append({"path": str(db), "error": str(exc)})
         return {}
@@ -546,30 +565,35 @@ def codex_thread_timestamp(row: dict[str, Any]) -> dt.datetime | None:
 
 
 def codex_rollout_paths(
-    home: Path,
     threads: dict[str, dict[str, Any]],
     ctx: RunContext,
 ) -> list[Path]:
-    paths: list[Path] = []
-    for row in threads.values():
-        if not same_project(row.get("cwd"), ctx.cwd, ctx.scope):
-            continue
-        if not in_window(codex_thread_timestamp(row), ctx.window):
-            continue
-        rollout_path = row.get("rollout_path")
-        if rollout_path:
-            path = Path(str(rollout_path)).expanduser()
-            if path.exists():
-                paths.append(path)
-    if paths:
-        return sorted(set(paths))
+    paths: set[Path] = set()
+    if ctx.command != "sessions":
+        for row in threads.values():
+            if not row.get("rollout_path") or not in_window(codex_thread_timestamp(row), ctx.window):
+                continue
+            if same_project(row.get("cwd"), ctx.cwd, ctx.scope):
+                path = Path(row["rollout_path"]).expanduser()
+                if path.is_file():
+                    paths.add(path.resolve())
+    for store in ("sessions", "archived_sessions"):
+        for root in codex_stores(ctx, store):
+            for path in root.rglob("rollout-*.jsonl"):
+                match = UUID_AT_END.search(path.name)
+                if match and match[1] in threads:
+                    if ctx.command == "sessions":
+                        continue
+                    row = threads[match[1]]
+                    if not same_project(row.get("cwd"), ctx.cwd, ctx.scope):
+                        continue
+                if written_in_window(path, ctx.window):
+                    paths.add(path)
+    return sorted(paths)
 
-    discovered: list[Path] = []
-    for root_name in ("sessions", "archived_sessions"):
-        root = home / root_name
-        if root.exists():
-            discovered.extend(root.rglob("rollout-*.jsonl"))
-    return sorted(set(path for path in discovered if written_in_window(path, ctx.window)))
+
+def codex_stores(ctx: RunContext, name: str) -> list[Path]:
+    return list(dict.fromkeys((home / name).resolve() for home in ctx.codex_homes if (home / name).exists()))
 
 
 def written_in_window(path: Path, window: TimeWindow | None) -> bool:
@@ -580,14 +604,13 @@ def written_in_window(path: Path, window: TimeWindow | None) -> bool:
     return mtime is None or mtime >= window.since
 
 
-def collect_codex_sessions(ctx: RunContext) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+def collect_codex_sessions(ctx: RunContext, threads: dict, db: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     errors: list[dict[str, Any]] = []
-    sources = [{"name": "codex_state", "path": str(ctx.codex_home / "state_5.sqlite")}]
-    threads = codex_thread_rows(ctx.codex_home, errors)
+    sources = [{"name": "codex_state", "path": str(db)}]
     results: list[dict[str, Any]] = []
     for thread_id, row in threads.items():
         ts = codex_thread_timestamp(row)
-        if not same_project(row.get("cwd"), ctx.cwd, ctx.scope) or not in_window(ts, ctx.window):
+        if not in_window(ts, ctx.window) or not same_project(row.get("cwd"), ctx.cwd, ctx.scope):
             continue
         text = row.get("title") or row.get("first_user_message") or thread_id
         results.append(
@@ -597,7 +620,7 @@ def collect_codex_sessions(ctx: RunContext) -> tuple[list[dict[str, Any]], list[
                 source="codex_state.threads",
                 confidence="exact",
                 timestamp=ts,
-                path=ctx.codex_home / "state_5.sqlite",
+                path=db,
                 text=str(text),
                 thread_id=thread_id,
                 cwd=row.get("cwd"),
@@ -608,10 +631,10 @@ def collect_codex_sessions(ctx: RunContext) -> tuple[list[dict[str, Any]], list[
 
 def collect_codex_history_prompts(
     ctx: RunContext,
+    path: Path,
     threads: dict[str, dict[str, Any]],
     errors: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    path = ctx.codex_home / "history.jsonl"
     sources = [{"name": "codex_history", "path": str(path)}]
     results: list[dict[str, Any]] = []
     for line_no, row in read_jsonl(path, errors):
@@ -651,7 +674,7 @@ def extract_codex_rollout_records(
     mode: str,
     matcher: Any | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    paths = codex_rollout_paths(ctx.codex_home, threads, ctx)
+    paths = codex_rollout_paths(threads, ctx)
     sources = [{"name": "codex_rollouts", "path": str(path)} for path in paths]
     results: list[dict[str, Any]] = []
     for path in paths:
@@ -779,15 +802,13 @@ def extract_codex_rollout_records(
     return results, sources
 
 
-def collect_codex_goals(ctx: RunContext) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+def collect_codex_goals(ctx: RunContext, threads: dict, db: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     errors: list[dict[str, Any]] = []
-    sources = [{"name": "codex_thread_goals", "path": str(ctx.codex_home / "state_5.sqlite")}]
+    sources = [{"name": "codex_thread_goals", "path": str(db)}]
     results: list[dict[str, Any]] = []
-    threads = codex_thread_rows(ctx.codex_home, errors)
-    db = ctx.codex_home / "state_5.sqlite"
     if db.exists():
         try:
-            conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+            conn = sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)
             cols = sqlite_columns(conn, "thread_goals")
             if cols:
                 selected = [col for col in ("thread_id", "goal_id", "objective", "status", "token_budget", "tokens_used", "time_used_seconds", "created_at_ms", "updated_at_ms") if col in cols]
@@ -819,52 +840,50 @@ def collect_codex_goals(ctx: RunContext) -> tuple[list[dict[str, Any]], list[dic
             conn.close()
         except sqlite3.Error as exc:
             errors.append({"path": str(db), "error": str(exc)})
-    rollout_results, rollout_sources = extract_codex_rollout_records(ctx, threads, errors, mode="goals")
-    results.extend(rollout_results)
-    sources.extend(rollout_sources)
-    return sort_results(results), sources, errors
+    return results, sources, errors
 
 
-def collect_codex(ctx: RunContext, mode: str, matcher: Any | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+def collect_codex(ctx: RunContext, mode: str, matcher: Any | None = None) -> tuple[list, list, list]:
+    results, sources, errors = [], [], []
+    threads: dict[str, dict] = {}
+    for db in codex_stores(ctx, "state_5.sqlite"):
+        rows = codex_thread_rows(db.parent, errors)
+        threads.update(rows)
+        if mode in {"sessions", "commands", "goals"}:
+            collect = collect_codex_sessions if mode == "sessions" else collect_codex_goals
+            records, stores, problems = collect(ctx, rows, db)
+            results.extend([dict(row, kind="command") for row in records] if mode == "commands" else records)
+            sources.extend(stores)
+            errors.extend(problems)
     if mode == "sessions":
-        return collect_codex_sessions(ctx)
-    if mode == "goals":
-        return collect_codex_goals(ctx)
-
-    errors: list[dict[str, Any]] = []
-    sources: list[dict[str, Any]] = []
-    threads = codex_thread_rows(ctx.codex_home, errors)
-    results: list[dict[str, Any]] = []
+        # A retained or newly written rollout can predate its index entry.
+        for path in codex_rollout_paths(threads, ctx):
+            match = UUID_AT_END.search(path.name)
+            if not match or match[1] in threads:
+                continue
+            first = next(read_jsonl(path, errors), None)
+            if not first or first[1].get("type") != "session_meta":
+                continue
+            meta = first[1].get("payload") or {}
+            ts = file_mtime(path)
+            if in_window(ts, ctx.window) and same_project(meta.get("cwd"), ctx.cwd, ctx.scope):
+                results.append(make_result(ctx=ctx, kind="session", source="codex_rollout.session_meta",
+                    confidence="exact", timestamp=ts, path=path, text=match[1], thread_id=match[1], cwd=meta.get("cwd")))
+        sources.extend({"name": "codex_rollouts", "path": str(root)} for store in ("sessions", "archived_sessions")
+                       for root in codex_stores(ctx, store))
+        return dedupe_results(sort_results(results)), sources, errors
     if mode in {"prompts", "commands", "search"}:
-        history_results, history_sources = collect_codex_history_prompts(ctx, threads, errors)
-        sources.extend(history_sources)
-        if mode == "prompts":
-            results.extend(history_results)
-        elif mode == "commands":
-            results.extend(
-                [
-                    dict(result, kind="command")
-                    for result in history_results
-                    if result.get("text", "").lstrip().startswith("/")
-                ]
-            )
-        elif mode == "search":
-            results.extend([result for result in history_results if matcher(result.get("text", ""))])
-    rollout_results, rollout_sources = extract_codex_rollout_records(
-        ctx,
-        threads,
-        errors,
-        mode=mode,
-        matcher=matcher,
-    )
-    results.extend(rollout_results)
-    sources.extend(rollout_sources)
-    if mode == "commands":
-        goal_results, goal_sources, goal_errors = collect_codex_goals(ctx)
-        results.extend([dict(result, kind="command") for result in goal_results if result.get("source") == "codex_state.thread_goals"])
-        sources.extend(goal_sources)
-        errors.extend(goal_errors)
-    return sort_results(results), sources, errors
+        for history_path in codex_stores(ctx, "history.jsonl"):
+            records, stores = collect_codex_history_prompts(ctx, history_path, threads, errors)
+            sources.extend(stores)
+            if mode == "commands":
+                results.extend(dict(r, kind="command") for r in records if r["text"].lstrip().startswith("/"))
+            elif mode == "search":
+                results.extend(r for r in records if matcher(r["text"]))
+            else:
+                results.extend(records)
+    records, stores = extract_codex_rollout_records(ctx, threads, errors, mode=mode, matcher=matcher)
+    return sort_results(dedupe_results(results + records)), sources + stores, errors
 
 
 def claude_project_files(home: Path, include_sidechains: bool) -> list[Path]:
@@ -1513,7 +1532,7 @@ def agy_workspace_path(raw: Any) -> str:
     return ""
 
 
-def agy_conversations(home: Path, errors: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def agy_conversations(home: Path, errors: list[dict[str, Any]], ident: str | None = None) -> dict[str, dict[str, Any]]:
     """Return conversation metadata keyed by id, from the summary database and
     prompt history, plus every conversation folder that has a transcript."""
 
@@ -1521,7 +1540,7 @@ def agy_conversations(home: Path, errors: list[dict[str, Any]]) -> dict[str, dic
     db_path = home / "conversation_summaries.db"
     if db_path.exists():
         try:
-            conn = sqlite3.connect(f"file:{db_path}?mode=ro&immutable=1", uri=True)
+            conn = sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)
             try:
                 cols = sqlite_columns(conn, "conversation_summaries")
                 wanted = [
@@ -1538,7 +1557,8 @@ def agy_conversations(home: Path, errors: list[dict[str, Any]]) -> dict[str, dic
                 ]
                 if "conversation_id" in wanted:
                     for row in conn.execute(
-                        f"SELECT {', '.join(wanted)} FROM conversation_summaries"
+                        f"SELECT {', '.join(wanted)} FROM conversation_summaries" + (" WHERE conversation_id = ?" if ident else ""),
+                        (ident,) if ident else (),
                     ).fetchall():
                         record = dict(zip(wanted, row))
                         cid = str(record.get("conversation_id") or "")
@@ -1555,16 +1575,18 @@ def agy_conversations(home: Path, errors: list[dict[str, Any]]) -> dict[str, dic
         except sqlite3.Error as exc:
             errors.append({"path": str(db_path), "error": f"sqlite: {exc}"})
 
-    for _, row in read_jsonl(home / "history.jsonl", errors):
+    need_history = not ident or not conversations.get(ident, {}).get("cwd")
+    history = read_jsonl(home / "history.jsonl", errors) if need_history else ()
+    for _, row in history:
         cid = str(row.get("conversationId") or "")
-        if cid and row.get("workspace"):
+        if cid and (not ident or ident == cid) and row.get("workspace"):
             info = conversations.setdefault(cid, {"title": "", "cwd": "", "parent": "", "last_ts": None})
             if not info.get("cwd"):
                 info["cwd"] = str(row["workspace"])
 
     brain = home / "brain"
     if brain.is_dir():
-        for folder in brain.iterdir():
+        for folder in ([brain / ident] if ident else brain.iterdir()):
             logs = folder / ".system_generated" / "logs"
             transcript = logs / "transcript_full.jsonl"
             if not transcript.exists():
@@ -1721,10 +1743,11 @@ def dedupe_results(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
             result.get("timestamp"),
             result.get("text"),
         )
-        if key in seen:
-            continue
-        seen.add(key)
-        kept.append(result)
+        if result["kind"] == "session" and key[1]:
+            key = key[:2]
+        if key not in seen:
+            seen.add(key)
+            kept.append(result)
     return kept
 
 
@@ -1744,20 +1767,20 @@ def collect_across_homes(
         results.extend(home_results)
         sources.extend(home_sources)
         errors.extend(home_errors)
-    return sort_results(dedupe_results(results)), sources, errors
+    return dedupe_results(sort_results(results)), sources, errors
 
 
 def execute_search_command(args: argparse.Namespace) -> int:
     ctx = context_from_args(args, command=args.command)
     matcher = build_matcher(args) if args.command == "search" else None
     if ctx.runtime == "codex":
-        results, sources, errors = collect_across_homes(ctx, "codex_home", ctx.codex_homes, collect_codex, args.command, matcher)
+        results, sources, errors = collect_codex(ctx, args.command, matcher)
     elif ctx.runtime == "claude":
         results, sources, errors = collect_across_homes(ctx, "claude_home", ctx.claude_homes, collect_claude, args.command, matcher)
     elif ctx.runtime in {"pi", "prime"}:
         results, sources, errors = collect_pi_prime(ctx, args.command, matcher=matcher)
     elif ctx.runtime == "agy":
-        results, sources, errors = collect_agy(ctx, args.command, matcher=matcher)
+        results, sources, errors = collect_across_homes(ctx, "agy_home", ctx.agy_homes, collect_agy, args.command, matcher)
     else:
         raise HistoryError("--runtime must be codex, claude, pi, prime, or agy")
 
@@ -1774,6 +1797,13 @@ def execute_search_command(args: argparse.Namespace) -> int:
 
 def rebuild_args_for_next_page(args: argparse.Namespace) -> list[str]:
     pieces = ["--runtime", args.runtime, "--cwd", str(args.cwd), "--scope", args.scope, "--since", args.since]
+    for flag, value, default in (
+        ("--limit", args.limit, DEFAULT_LIMIT), ("--max-results", args.max_results, DEFAULT_MAX_RESULTS),
+        ("--max-preview-chars", args.max_preview_chars, DEFAULT_PREVIEW_CHARS),
+        ("--output-root", args.output_root, str(Path(tempfile.gettempdir()) / "agent-history")),
+    ):
+        if value != default:
+            pieces.extend([flag, str(value)])
     if args.until:
         pieces.extend(["--until", args.until])
     if args.include_sidechains:
@@ -1784,7 +1814,7 @@ def rebuild_args_for_next_page(args: argparse.Namespace) -> list[str]:
     for flag, value, default in (
         ("--pi-home", args.pi_home, Path.home() / ".pi"),
         ("--prime-home", args.prime_home, Path.home() / ".prime"),
-        ("--agy-home", args.agy_home, Path.home() / ".gemini" / "antigravity-cli"),
+        ("--agy-home", args.agy_home, None),
     ):
         if str(value) != str(default):
             pieces.extend([flag, str(value)])
@@ -1826,7 +1856,7 @@ def context_from_args(args: argparse.Namespace, *, command: str) -> RunContext:
         max_preview_chars=args.max_preview_chars,
         fmt=args.format,
         include_sidechains=args.include_sidechains,
-        agy_home=Path(args.agy_home).expanduser(),
+        agy_homes=agy_homes_from_args(args),
     )
 
 
@@ -1916,23 +1946,23 @@ def find_session_files(args: argparse.Namespace, ident: str, runtimes: Iterable[
                     found.append(SessionFile("claude", path.stem, path))
         elif runtime == "codex":
             searched.append(f"{len(codex_homes)} Codex homes")
-            for home in codex_homes:
-                candidates = list((home / "sessions").glob(f"*/*/*/rollout-*{ident}*.jsonl"))
-                candidates += list((home / "archived_sessions").glob(f"rollout-*{ident}*.jsonl"))
-                for path in candidates:
-                    match = UUID_AT_END.search(path.name)
-                    if match and match.group(1).lower().startswith(wanted):
-                        found.append(SessionFile("codex", match.group(1), path))
+            for store, pattern in (("sessions", "*/*/*/rollout-"), ("archived_sessions", "rollout-")):
+                for home in existing_unique_dirs(codex_homes, store):
+                    for path in (home / store).glob(f"{pattern}*{ident}*.jsonl"):
+                        match = UUID_AT_END.search(path.name)
+                        if match and match[1].lower().startswith(wanted):
+                            found.append(SessionFile("codex", match[1], path))
         elif runtime == "agy":
-            home = Path(args.agy_home).expanduser()
-            searched.append("Antigravity")
-            for folder in (home / "brain").glob(f"{ident}*"):
-                logs = folder / ".system_generated" / "logs"
-                transcript = logs / "transcript_full.jsonl"
-                if not transcript.exists():
-                    transcript = logs / "transcript.jsonl"
-                if transcript.exists():
-                    found.append(SessionFile("agy", folder.name, transcript))
+            homes = agy_homes_from_args(args)
+            searched.append(f"{len(homes)} Antigravity homes")
+            for home in homes:
+                for folder in (home / "brain").glob(f"{ident}*"):
+                    logs = folder / ".system_generated" / "logs"
+                    transcript = logs / "transcript_full.jsonl"
+                    if not transcript.exists():
+                        transcript = logs / "transcript.jsonl"
+                    if transcript.exists():
+                        found.append(SessionFile("agy", folder.name, transcript))
         elif runtime == "prime":
             searched.append("Prime")
             for path in (Path(args.prime_home).expanduser() / "agent" / "sessions").glob(f"{ident}*.jsonl"):
@@ -2243,18 +2273,51 @@ def typed_messages(sources: list[tuple[str, EntryLog]]) -> list[dict[str, Any]]:
     return out
 
 
-def cmd_read(args: argparse.Namespace) -> int:
+def session_matches(args: argparse.Namespace) -> tuple[str, list[SessionFile], list[str]]:
     ident = args.session.strip()
     if len(ident) < 8 or not re.fullmatch(r"[0-9A-Za-z-]+", ident):
         raise HistoryError("give the session id, or at least its first 8 characters")
-    runtimes = [args.runtime] if args.runtime else list(READ_RUNTIMES)
-    found, searched = find_session_files(args, ident, runtimes)
+    if re.fullmatch(r"[0-9a-fA-F-]+", ident):
+        ident = ident.lower()
+    found, searched = find_session_files(args, ident, [args.runtime] if args.runtime else READ_RUNTIMES)
+    return ident, found, searched
+
+
+def cmd_locate(args: argparse.Namespace) -> int:
+    ident, found, searched = session_matches(args)
+    machine = history_fleet.worker_machine or "local"
+    unique = {(item.runtime, item.session_id, item.path.resolve()): item for item in found}
+    for item in unique.values():
+        if args.format == "jsonl":
+            print(json.dumps(dict(machine=machine, runtime=item.runtime, session_id=item.session_id, path=str(item.path))))
+        else:
+            print(f"{machine} | {item.runtime} | {item.session_id} | {item.path}")
+            print(f"read: {read_command(args, item.runtime, item.session_id, pin_runtime=True)}")
+    if not found and args.format != "jsonl":
+        print(f"NO_MATCH {ident} on {machine} ({', '.join(searched)})")
+    return 0 if found else 1
+
+
+def read_command(args: argparse.Namespace, runtime: str, ident: str, *, pin_runtime: bool = False) -> str:
+    parts = [ident]
+    if pin_runtime or args.runtime:
+        parts.extend(["--runtime", runtime])
+    home = getattr(args, runtime + "_home", None)
+    if home and (runtime not in {"pi", "prime"} or Path(home) != Path.home() / ("." + runtime)):
+        parts.extend(["--" + runtime + "-home", str(home)])
+    return history_fleet.followup("read") + " " + shlex.join(parts)
+
+
+def cmd_read(args: argparse.Namespace) -> int:
+    ident, found, searched = session_matches(args)
     by_id: dict[tuple[str, str], list[SessionFile]] = {}
     for item in found:
         by_id.setdefault((item.runtime, item.session_id), []).append(item)
 
     if not by_id:
         print(f"NO_MATCH agent-history read: no session id starting {ident} in {', '.join(searched)} on this machine")
+        if not history_fleet.worker_machine:
+            print(f"find its machine: {history_fleet.followup('locate')} {ident}")
         return 1
     if len(by_id) > 1:
         print(f"ERROR agent-history read: {len(by_id)} sessions start with {ident}; give more of the id")
@@ -2268,7 +2331,7 @@ def cmd_read(args: argparse.Namespace) -> int:
     errors: list[dict[str, Any]] = []
     log = READ_PARSERS[runtime](chosen.path, errors)
     if runtime == "agy":
-        info = agy_conversations(Path(args.agy_home).expanduser(), errors).get(session_id, {})
+        info = agy_conversations(chosen.path.parents[4], errors, session_id).get(session_id, {})
         log.meta["title"] = log.meta["title"] or info.get("title", "")
         log.note_cwd(info.get("cwd"))
 
@@ -2330,9 +2393,9 @@ def cmd_read(args: argparse.Namespace) -> int:
         header.append("memory: " + ", ".join(memory_dirs))
     if rule_files:
         header.append("instructions: " + ", ".join(rule_files))
-    script = Path(__file__).resolve()
+    read_again = read_command(args, runtime, session_id)
     if chain and not args.yours:
-        header.append(f"everything the user wrote, from the first session: python3 {script} read {session_id} --yours")
+        header.append(f"everything the user wrote, from the first session: {read_again} --yours")
 
     transcript_md = run_dir / ("yours.md" if args.yours else "transcript.md")
     with transcript_md.open("w", encoding="utf-8") as handle:
@@ -2377,7 +2440,7 @@ def cmd_read(args: argparse.Namespace) -> int:
     newest = entries[-1]["ts"] if args.yours and entries else last_ts
     if newest is not None:
         flag = " --yours" if args.yours else ""
-        print(f"next time: python3 {script} read {session_id}{flag} --after {iso_or_empty(newest)}")
+        print(f"next time: {read_again}{flag} --after {iso_or_empty(newest)}")
     return 0
 
 
@@ -2403,7 +2466,7 @@ def add_home_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--claude-home", default=None, help="read only this Claude config folder")
     parser.add_argument("--pi-home", default=str(Path.home() / ".pi"))
     parser.add_argument("--prime-home", default=str(Path.home() / ".prime"))
-    parser.add_argument("--agy-home", default=str(Path.home() / ".gemini" / "antigravity-cli"))
+    parser.add_argument("--agy-home", default=None, help="read only this native Antigravity CLI home")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -2429,6 +2492,13 @@ def build_parser() -> argparse.ArgumentParser:
     add_home_options(read)
     read.set_defaults(func=cmd_read)
 
+    locate = sub.add_parser("locate", help="find the machines holding a transcript by ID; searches filenames only")
+    locate.add_argument("session")
+    locate.add_argument("--runtime", choices=READ_RUNTIMES)
+    locate.add_argument("--format", default="summary", choices=("summary", "jsonl"))
+    add_home_options(locate)
+    locate.set_defaults(func=cmd_locate)
+
     show = sub.add_parser("show")
     show.add_argument("--run", required=True)
     show.add_argument("--id", required=True)
@@ -2436,15 +2506,32 @@ def build_parser() -> argparse.ArgumentParser:
     show.add_argument("--raw", action="store_true")
     show.add_argument("--max-chars", type=int, default=2000)
     show.set_defaults(func=cmd_show)
+    for child in sub.choices.values():
+        child.add_argument("--machine", help="machines skill name or alias, local, or all (locate defaults to all)")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
+    argv = list(sys.argv[1:] if argv is None else argv)
+    worker = argv == ["--history-worker"]
+    if worker:
+        request = json.load(sys.stdin)
+        argv = request["argv"]
+        history_fleet.worker_machine = request["machine"]
     args = parser.parse_args(argv)
     try:
-        return args.func(args)
-    except HistoryError as exc:
+        if worker:
+            if request.get("cwd") is not None:
+                args.cwd = request["cwd"]
+        else:
+            selector = args.machine or ("all" if args.command == "locate" else "local")
+            if selector.casefold() != "local":
+                return history_fleet.dispatch(args, argv, selector)
+        status = args.func(args)
+        # SSH also returns code 1 for a Python crash. Reserve 4 for a confirmed miss.
+        return 4 if worker and status == 1 else status
+    except (HistoryError, ValueError) as exc:
         print(f"ERROR agent-history {getattr(args, 'command', 'unknown')}: {exc}")
         return 2
 

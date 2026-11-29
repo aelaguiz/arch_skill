@@ -1,6 +1,6 @@
 # Agent History Helper Script
 
-`scripts/agent_history.py` is a read-only helper for parsing local Codex, Claude
+`scripts/agent_history.py` is a read-only helper for parsing Codex, Claude
 Code, Pi, Prime Agent, and Antigravity CLI (agy) history stores. It exists because JSONL and SQLite
 extraction is deterministic enough that agents should not reimplement it every
 time.
@@ -27,6 +27,7 @@ agent does not have to figure out dependencies.
 
 ## Commands
 
+- `locate <session id>` finds copies by filename across the managed fleet and prints a read command for each.
 - `read <session id>`: open one session by its id, or the first 8 or more
   characters of it, and show what happened in it in order. See below.
 - `sessions`: list candidate sessions for a runtime, cwd, and time window.
@@ -97,20 +98,21 @@ next time: python3 <script> read <full id> --after <last time>
 - `--claude-home`, `--codex-home`, `--agy-home`, `--prime-home`, `--pi-home`,
   and `--output-root` work as they do for the search commands.
 
-## Homes
+## Machine selection
 
-Claude and Codex searches, and `read`, use every home they can find unless one
-is passed explicitly:
+Use `--machine <id or alias>` on any command. Quote names with spaces. The helper reads the installed machines skill’s `references/machines.json`, takes its SSH route, and uses the installed history helper on that machine. `--machine local` works independently of the inventory. Ordinary commands default to local. `locate` defaults to all eligible machines. Use `--machine local` on `locate` to check only this host.
 
-- Claude: `$CLAUDE_CONFIG_DIR`, `~/.claude`, and every
-  `~/.aimgr/claude-homes/<account>/.claude` (AI Manager keeps one per
-  account).
-- Codex: `$CODEX_HOME`, `~/.codex`, and `~/.aimgr/codex-cli`. Two homes whose
-  `sessions` folder is the same place count once.
+`--machine all` supports lookup and discovery commands. Each machine returns its own page of up to 20 hits; use a smaller `--limit` for an initial search. Choose a specific machine for `read` or `show`. A project beneath the caller’s home maps to the same relative folder under the target user’s home. An absolute path outside the caller’s home is used literally. Use `--scope all-projects` when the project is unknown. Dates such as `today` use each selected machine’s clock.
 
-`--claude-home <path>` or `--codex-home <path>` narrows the search to that one
-home. Exact duplicate results from copied transcripts are shown once. A
-transcript last written before `--since` is skipped without being read.
+In JSONL each remote hit carries `machine`, and a search hit also carries `run` for `show --machine <machine> --run <run> --id <row id>`. Full search artifacts and readable copies stay on the machine that holds the history. A complete ID lookup with no transcript exits 1. A partially searched fleet exits 3 and writes the missing machines to stderr. Matches from responding machines are still usable.
+
+## AI Manager and native homes
+
+- Claude uses `$CLAUDE_CONFIG_DIR`, `~/.claude`, and `~/.aimgr/claude-homes/<account>/.claude`.
+- Codex uses `$CODEX_HOME`, `$CODEX_SQLITE_HOME`, `~/.codex`, `~/.aimgr/codex-cli`, and the native homes under `~/.aimgr/accounts/openai-codex/*/homes/*`. Shared history files, rollout directories and SQLite indexes are identified separately.
+- Native Antigravity uses `~/.gemini/antigravity-cli` and `~/.aimgr/agy/<label>/home/.gemini/antigravity-cli`. Retired account folders named `.inactive-*` may still contain transcripts.
+
+`--claude-home`, `--codex-home`, and `--agy-home` each select just the supplied runtime home on the target machine. The helper reads history without consulting provider credentials.
 
 ## Shared Options
 
@@ -132,8 +134,7 @@ transcript last written before `--since` is skipped without being read.
 - `--output-root <path>`: default `/tmp/agent-history`.
 - `--codex-home`, `--claude-home`: read only that one home instead of every
   home (see Homes).
-- `--pi-home`, `--prime-home`, `--agy-home` (default
-  `~/.gemini/antigravity-cli`): alternate homes.
+- `--pi-home` and `--prime-home` select alternate homes. `--agy-home` selects one Antigravity home.
 
 `search` also accepts positional query terms and `--regex`.
 

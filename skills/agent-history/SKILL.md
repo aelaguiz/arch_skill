@@ -1,35 +1,31 @@
 ---
 name: agent-history
-description: "Read local Codex, Claude Code, Pi, Prime Agent, or Antigravity CLI (agy) session history: open one session by its id and see what it did, in order, or find sessions, prompts, goals, corrections, tool calls, and child-agent briefs from natural-language clues. Covers every AI Manager account folder on the machine. Use when asked to read, review, or watch a session by id, or to find what happened in past agent work. Not for live agent status, streaming output, or session control; use the runtime's live interface for those."
+description: "Find and read Claude Code, Codex, native Antigravity (agy), Pi, and Prime Agent session history on this machine or across Amir’s machines. Use for an AI Manager session ID, an earlier prompt, correction, decision, or tool call, including when the account or machine is unknown. Use AI Manager for launching, resuming, account usage, and live status."
 metadata:
-  short-description: "Read and search local agent session history"
+  short-description: "Find an agent session on Amir’s machines and read what happened"
 ---
 
 # Agent History
 
-Read what agent sessions on this machine actually did, from their transcripts.
-The bundled helper does the parsing; you decide what evidence the question
-needs, read it, and answer like an investigator. It only reads: never open
-`auth.json` in any runtime home, and never run daemon lifecycle commands.
+Use history when the answer lives in what a session recorded. AI Manager may put two sessions for the same project under different accounts. The helper reads the native and managed history stores on the selected machine. It never needs a login or a pool change.
 
-The helper is `scripts/agent_history.py` in this skill's folder. Every command
-prints a short summary, writes the full results to a run folder, and prints
-the exact follow-up command for more, so you rarely need its `--help`.
+## Start where the evidence is
 
-## Read a session you have an id for
+The helper is `scripts/agent_history.py` in this skill. Choose the shortest route from what the user already told you.
 
-This is the most common job: "read claude session 1a2b3c4d", a review of
-another agent's work, or a watch on a session that keeps running.
+| What you know | Command after `python3 <this skill>/scripts/agent_history.py` |
+| --- | --- |
+| A session ID on this machine | `read <id>` |
+| A session ID with an unknown machine | `locate <id>`, then run the printed `read` command |
+| A machine or its nickname | `read <id> --machine studio` |
+| A clue about Antigravity work on the Studio | `search --runtime agy --machine studio --since 7d "badge"` |
+| A clue and no machine | `search --runtime agy --machine all --since 7d --limit 3 "badge"` |
 
-```bash
-python3 <this skill>/scripts/agent_history.py read <session id>
-```
+Machine names, aliases, routes and eligibility come from the **machines** skill. Use the named machine directly. An unknown ID only needs a filename lookup across the fleet. Add `--runtime` when known. Each match names its machine, runtime, full ID, and source path. If more than one matches, use that evidence to select the copy or ask which session the user means. Report an unavailable machine when its history could change the answer.
 
-- The id can be whole or its first 8 characters, from any runtime. The helper
-  finds the transcript in every Claude and Codex home on the machine,
-  including each AI Manager account folder, and in the Antigravity, Prime,
-  and Pi stores. Add `--runtime` only when a prefix matches sessions in two
-  runtimes; the helper lists them when that happens.
+## Read one session
+
+- `read` and `locate` accept a full ID or its first eight or more characters. The normal lookup includes Claude account folders, Codex shared and account history, and native Antigravity account folders, including retained history. A user who supplies an ID need not know the account label.
 - It prints where the session is (title, project, first and last activity,
   transcript path) and its latest 40 entries in order: prompts, replies, tool
   calls, tool results, and compactions. The whole session goes into a
@@ -50,11 +46,8 @@ python3 <this skill>/scripts/agent_history.py read <session id>
   (`memory:`, `instructions:`) that hold the user's standing rules for this
   work.
 - A session's own id: Claude Code puts it in `$CLAUDE_CODE_SESSION_ID`,
-  Codex in `$CODEX_THREAD_ID`. When AI Manager moves a session to another
-  account it gets a new id; the old id still reads, as the earlier part.
-- A session on another machine, such as the home server, is read by running
-  the same helper there over ssh; the skill is installed on each machine:
-  `ssh home 'python3 ~/.agents/skills/agent-history/scripts/agent_history.py read <id>'`.
+  Codex in `$CODEX_THREAD_ID`. A fresh handoff can have a new ID. Read the original ID to inspect the earlier work. Link two sessions only when the recorded history identifies the predecessor.
+- Remote result files live on the machine in the output. The printed `show`, pagination and next-read commands run from here and return to that machine.
 
 Read the session itself before you judge it. A summary the session wrote, a
 pane's last screen, or a search hit is a claim about the work; the entries
@@ -107,7 +100,7 @@ around it.
 ## Answer
 
 Lead with the answer. Give the assumed runtime, project, and time window when
-the user did not. For each hit that matters: runtime, time, session id,
+the user did not. For each hit that matters, give the machine, runtime, time, session id,
 project, transcript path, a short quote, and the evidence label. For no
 match, say which stores were searched and how strong the absence is.
 
