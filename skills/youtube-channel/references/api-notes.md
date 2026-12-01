@@ -46,7 +46,7 @@ Only the channel's Primary Owner can use the APIs on it. Poker Skill's channel b
 
 - A video uploaded since October 15, 2024 that is square or vertical and at most three minutes long is a Short; no hashtag is needed, and no API field sets or reads it. Shorts upload at up to 1080p. A Short over one minute with any copyright claim is blocked worldwide.
 - Google's staff, October 14, 2026: Shorts uploaded through the API need "a much higher, established level of channel trust and reputation" before the Shorts feed shows them, and "for videos where initial Shorts Feed traffic is critical, we recommend continuing to use the manual upload flow via YouTube Studio". The case behind it: one developer's API-uploaded Short drew 37 views (2.7% from the feed) against about 1,000 (90% from the feed) for a Studio upload the next day.
-- `thumbnails.set` on a Short returns success and does nothing; Shorts thumbnails are set in Studio on a computer.
+- `thumbnails.set` on a Short returns success and does nothing. A Short has two thumbnails: a wide one shown in search and suggested (`hqdefault`, `hq720`) and a tall one on the Shorts shelf (`oardefault`). In Studio, "Select from video" offers three of YouTube's frames and changes both, and an uploaded image changes only the wide one; the YouTube app on a phone signed in to the channel (Edit, Edit thumbnail, the filmstrip) picks any frame and changes both. Seen on our Shorts, November 30, 2026.
 - The Analytics API sees Shorts: dimension `creatorContentType` and traffic source `SHORTS`.
 
 ## Video fields
@@ -86,7 +86,7 @@ Only the channel's Primary Owner can use the APIs on it. Poker Skill's channel b
 
 ## Only in Studio
 
-Title and thumbnail tests (desktop, not Shorts), video-cut tests, end screens, cards, community posts, dubs and audio tracks in other languages, Shorts thumbnails and remix settings, comment settings and pinning, age restriction, paid-promotion disclosure, Premieres, monetization and mid-roll ads, the video editor, the channel's name, handle, picture and links, upload defaults, channel permissions, and verification.
+Title and thumbnail tests (desktop, not Shorts), video-cut tests, end screens, cards, community posts, dubs and audio tracks in other languages, Shorts remix settings, comment settings and pinning, age restriction, paid-promotion disclosure, Premieres, monetization and mid-roll ads, the video editor, the channel's name, handle, picture and links, upload defaults, channel permissions, and verification.
 
 ## Seen on this channel
 

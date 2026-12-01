@@ -52,7 +52,7 @@ Check the result with `yt.py video <id>` (processing state, file size and shape,
 
 An API upload ignores the defaults set in Studio for new uploads, so say on every upload what the video should carry: category, languages, the disclosure flags, the playlist. Two limits come from the channel itself: until it is phone-verified (`whoami` says whether videos over 15 minutes are allowed), a longer video is accepted and then rejected in processing, and custom thumbnails are refused.
 
-**Shorts are different.** A square or vertical video of three minutes or less becomes a Short on its own; no API field sets or reads that. Google's staff say (October 2026) that Shorts uploaded through the API get little of the Shorts feed until the channel has built up trust, and one developer's side-by-side showed 37 views from an API upload against about 1,000 from Studio. So a Short whose first hours matter goes up through Studio in the browser; its thumbnail is set there too, since the API silently ignores thumbnails on Shorts. The API still edits it, captions it and reads its numbers afterwards.
+**Shorts are different.** A square or vertical video of three minutes or less becomes a Short on its own; no API field sets or reads that. Google's staff say (October 2026) that Shorts uploaded through the API get little of the Shorts feed until the channel has built up trust, and one developer's side-by-side showed 37 views from an API upload against about 1,000 from Studio. So a Short whose first hours matter goes up through Studio in the browser; its thumbnail is set there or in the YouTube app on a phone, since the API silently ignores thumbnails on Shorts (`references/api-notes.md` says which route changes which of its two thumbnails). The API still edits it, captions it and reads its numbers afterwards.
 
 **Change something on a video.** `update <id>` with only the fields that change: `--title`, `--description-file`, `--tags` or `--add-tags`, `--privacy`, `--publish-at` or `--clear-publish-at`, `--localize es:"Título":desc_es.txt` for another language's title and description, and the disclosure flags. Run it with `--dry-run` first when it touches a public video.
 
@@ -64,7 +64,7 @@ An API upload ignores the defaults set in Studio for new uploads, so say on ever
 
 ## Where the API stops
 
-Title and thumbnail A/B tests, dubs and extra audio tracks, end screens, cards, community posts, Shorts thumbnails and remix settings, pinned and hearted comments, comment settings, age restrictions, Premieres, the video editor, monetization, the channel's name, handle and picture, and its verification all live only in YouTube Studio; do those in Studio through the browser (`$browseros`, the `Work` profile is signed in as the channel). Captions uploaded through the API play on YouTube but don't show in Studio's caption editor.
+Title and thumbnail A/B tests, dubs and extra audio tracks, end screens, cards, community posts, Shorts remix settings, pinned and hearted comments, comment settings, age restrictions, Premieres, the video editor, monetization, the channel's name, handle and picture, and its verification all live only in YouTube Studio; do those in Studio through the browser (`$browseros`, the `Work` profile is signed in as the channel). Captions uploaded through the API play on YouTube but don't show in Studio's caption editor.
 
 ## References
 
