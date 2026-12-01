@@ -64,7 +64,7 @@ An API upload ignores the defaults set in Studio for new uploads, so say on ever
 
 ## Where the API stops
 
-Title and thumbnail A/B tests, dubs and extra audio tracks, end screens, cards, community posts, Shorts remix settings, pinned and hearted comments, comment settings, age restrictions, Premieres, the video editor, monetization, the channel's name, handle and picture, and its verification all live only in YouTube Studio; do those in Studio through the browser (`$browseros`, the `Work` profile is signed in as the channel). Captions uploaded through the API play on YouTube but don't show in Studio's caption editor.
+Title and thumbnail A/B tests, dubs and extra audio tracks, end screens, cards, community posts, Shorts remix settings, pinned and hearted comments, comment settings, age restrictions, Premieres, the video editor, monetization, the channel's name, handle and picture, and its verification all live only in YouTube Studio; do those in Studio through BrowserOS neo's `social-youtube` profile on the M3 Max (signed in as the channel's Manager account `social-youtube@fun.country`; never use Amir's `Work` profile on his M5). Captions uploaded through the API play on YouTube but don't show in Studio's caption editor.
 
 ## References
 

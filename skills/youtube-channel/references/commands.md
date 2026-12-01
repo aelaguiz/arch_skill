@@ -29,7 +29,7 @@ Keywords are one space-separated string of at most 500 characters; quote a multi
 
 | Command | What it does | Quota |
 | --- | --- | --- |
-| `videos [--limit 25] [--privacy all\|public\|unlisted\|private]` | Our videos, newest first, every privacy, with length and views | ~3 |
+| `videos [--limit 25] [--privacy all\|public\|unlisted\|private\|scheduled] [--source auto\|uploads\|search\|both] [--no-truncate]` | Our videos, newest first, every privacy (merges `search.list(forMine=true)` + `uploads` for private/scheduled/unlisted so none are silently dropped), full titles | ~3 (uploads) or ~100/50 (search) |
 | `video <id>` | One video's full state: privacy and schedule, upload and processing status, failure or rejection reason, file size and shape, captions, numbers, category, languages, localizations, disclosure flags | 1 |
 | `upload <file> --title ... [options]` | Resumable upload, then optional thumbnail, captions and playlist | 1 upload + 50 per extra |
 | `update <id> [options] [--dry-run]` | Read, change only what you pass, write; prints each change | 1 + 50 |
@@ -97,7 +97,9 @@ yt.py update dQw4w9WgXcQ --localize "es:Por qué nadie ha ganado dos veces:desc_
 
 | Command | What it does | Quota |
 | --- | --- | --- |
-| `analytics --metrics ... --start YYYY-MM-DD --end YYYY-MM-DD [--dimensions ...] [--filters ...] [--sort=-views] [--max N] [--csv-out f.csv]` | YouTube Analytics `reports.query` for our channel; prints up to `--max-rows` rows | analytics quota, separate |
+| `analytics --metrics ... --start YYYY-MM-DD --end YYYY-MM-DD [--dimensions ...] [--filters ...] [--sort=-views] [--start-index N] [--max N] [--no-paginate] [--no-truncate] [--csv-out f.csv]` | YouTube Analytics `reports.query` for our channel; auto-paginates past 200 rows (`startIndex` + `video==` batching for `dimensions=video`) and warns on stderr if capped at 200 rows | analytics quota, separate |
+| `retention <video_id> [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--filters ...] [--csv-out f.csv] [--json-out f.json]` | Raw per-video audience retention curve (`elapsedVideoTimeRatio`, `audienceWatchRatio`, `relativeRetentionPerformance`) | analytics quota (+1 if `--start` omitted) |
+| `country --start YYYY-MM-DD --end YYYY-MM-DD [--video <id>] [--metrics ...] [--sort=-views] [--csv-out f.csv] [--json-out f.json]` | Raw views, watch time, and `subscribersGained` by country with exact channel/video total coverage shares | analytics quota |
 | `reporting types` | Report types the channel can schedule | — |
 | `reporting jobs` | Jobs already scheduled | — |
 | `reporting create-job <report type> [--name]` / `delete-job <job id>` | Starts or stops a daily bulk report | — |
