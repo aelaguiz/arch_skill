@@ -142,7 +142,7 @@ Read this for a large plan or PR, or when you are unsure where the line sits. Ea
 
 **Lesson.**
 - When the same overbuild keeps coming back, audit the instructions that produce it: skills, `AGENTS.md`, gotchas files, goal and brief templates.
-- The user's words: "I just wanted them to fucking commit their work."
+- The actual ask was simply committing finished work before handing off; hashing files and commits turned a basic habit into recurring ceremony.
 
 ## 6. Centralization that turned reads into writes
 
@@ -182,10 +182,9 @@ Read this for a large plan or PR, or when you are unsure where the line sits. Ea
 
 Each of these looked like overbuild on the surface. Each one traced to the ask, so it belongs under "Needs the user" or "Keep", not in the cut list.
 
-- **A mini workflow engine.** The user said, "I do want it to be a mini workflow engine."
-  - An agent that shrank it to a script was scolded for a "stupid reduction in scope".
-  - **Correct output:** Keep, "the user asked for an engine".
-- **"I didn't ask for cheap."** A planner cut a requested capability to save cost. The capability was the ask.
+- **A mini workflow engine.** The user explicitly asked for a mini workflow engine; an agent that shrank it down to a bare script cut requested scope instead of excess.
+  - **Correct output:** Keep, because the workflow engine was the ask.
+- **Cutting requested capability to save cost.** A planner trimmed a requested capability on cost grounds when the user had not asked for a cheaper, pared-down version.
   - **Correct output:** no cut. Name the cost under "Needs the user" if it is large.
 - **A replay harness.** A reviewer marked a replay harness for removal. The user had asked for it.
   - **Correct output:** Keep, "asked for".

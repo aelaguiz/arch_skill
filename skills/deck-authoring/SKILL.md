@@ -1,6 +1,6 @@
 ---
 name: deck-authoring
-description: "Build, rebuild, restyle, extend, or revise a Google Slides deck for Amir (Fun Country, Poker Skill) that he can flip through and understand cold, and get it to him fast because he is usually waiting on it: every headline the one thing he should take away, said plainly, one thing on each slide that tells him something new, the picture under the headline instead of a paragraph, his words instead of labels you made up, the real screen, chart, or mock on the slide, the answer first and parts opened by section dividers, only checked facts, built on the Poker Skill Cobalt template, rendered, and read once by a clean cold reader. Use when asked to make a deck, slides, or a presentation, to turn a study, plan, or research into a deck, to show work visually, to fix a deck's headlines or density, or when he gives feedback on a deck. Not for a words-only pass on a report ($readable-reports), spreadsheet layout ($spreadsheet-formatting), HTML report pages, Google Docs, or deciding what a study concludes."
+description: "Build, rebuild, restyle, extend, or revise a Google Slides deck for Amir (Fun Country, Poker Skill) that he can flip through and understand cold, and get it to him fast because he is usually waiting on it: every headline the one thing he should take away, said plainly, one thing on each slide that tells him something new, the picture under the headline instead of a paragraph, his words instead of labels you made up, the real screen, chart, or mock on the slide, the answer first and parts opened by section dividers, only checked facts, built on the Poker Skill Cobalt template, rendered, and checked by a clean cold reader. Use when asked to make a deck, slides, or a presentation, to turn a study, plan, or research into a deck, to show work visually, to fix a deck's headlines or density, or when he gives feedback on a deck. Not for a words-only pass on a report ($readable-reports), spreadsheet layout ($spreadsheet-formatting), HTML report pages, Google Docs, or deciding what a study concludes."
 metadata:
   short-description: "Build decks Amir can flip through and understand cold"
 ---
@@ -9,30 +9,28 @@ metadata:
 
 Amir opens a deck in the middle of other work, jumps to whatever slide catches
 his eye, and reads it cold, often about work he did not watch. From each slide
-he keeps one thing, and the headline tells him what it is: "The heading sets
-the tone for everything else." Your job is to decide what that one thing is
-for every slide, say it simply in his words, and show it, so that he never
-has to decode, sort, or picture anything himself. Get the deck to him fast; he is
-usually waiting on it.
+he keeps one thing, and the headline frames everything under it. Your job is to
+decide what that one thing is for every slide, say it simply in his words, and
+show it, so that he never has to decode, sort, or picture anything himself. Get
+the deck to him fast; he is usually waiting on it.
 
-His test for every slide: "can I explain why a slide matters, what you
-recommend and what you need from me without asking you to translate it? If
-not, keep working on the explanation."
+The test for every slide: he should be able to tell why the slide matters, what
+you recommend, and what you need from him without asking you to translate it.
+If not, keep working on the explanation.
 
-## The five rules for every slide
+## The five principles for every slide
 
 1. **The headline is the one thing he should take away, said the way he would
-   say it.** "The heading should be one thing that you should take away." If
-   he read only that line, he would know the point and could say it back
-   without working anything out. He reads everything under the headline
+   say it.** If he read only that line, he would know the point and could say
+   it back without working anything out. He reads everything under the headline
    through it, so a headline with two findings makes him choose what the
    slide is about, and one he has to decode (a negative to flip, two numbers
    to compare, a share of a share) stops him. A second finding is a second
    slide.
-2. **A slide that tells him something new holds one thing.** "If it needs to
-   be two things then it's two slides." A slide he reads every day in the
-   same form, like the KPI scorecard, can hold many numbers, because he
-   already knows where to look.
+2. **A slide that tells him something new holds one thing.** If a slide needs
+   to carry two distinct new points, split it into two slides. A slide he reads
+   every day in the same form, like the KPI scorecard, can hold many numbers,
+   because he already knows where to look.
 3. **Under the headline goes the picture, not a paragraph.** At most one short
    line says what the picture counts, for whom, and over which days. A word
    that explains a number sits beside that number, in a few words.
@@ -40,8 +38,7 @@ not, keep working on the explanation."
    your global instructions says he reads names, taking each name from the
    product's word list (`$word-list` for Poker Skill) or his own messages.
    When neither has a name, say what the user does. Never coin a label, and
-   never fix one by defining it: "don't invent words use my words not
-   yours".
+   never keep an invented label by defining it — replace it with his words.
 5. **A headline that does not fit on one line at the template's 22 points
    (about 65 characters) holds more than one thing.** Cut it to the one
    thing by saying less, never by squeezing more in: a negative, a symbol or
@@ -70,9 +67,8 @@ like.
 
 - **Fast.** A good deck now beats a perfect one later. Build the smallest deck
   that answers the ask from evidence that already exists, send it, and improve
-  it from what he says: "If you make this thing be 'build the perfect deck'
-  and I wait for fucking an hour, you just actually made everything way
-  fucking worse."
+  it from what he says: making him wait an hour to over-polish a deck he needs
+  now hurts more than shipping a clear draft quickly.
 - **Every slide reads cold.** Each thing is named in full on the slide where
   it appears. No issue numbers without their plain name, no row or section
   numbers, no "the X" that points to another slide, plan, or conversation. A
@@ -82,18 +78,17 @@ like.
   release blockers, from the tracker"). A count of a group he only needs the
   size of, or a measurement, stands.
 - **Show the thing:** the real screen, ad, listing, chart of real data,
-  diagram, or a labeled mock. "You should never use words to describe an
-  image. You should always put the image." He can't judge a mock until he
-  knows what it is and where a person meets it: a screen in our app, a page
-  on our website, a post or ad on someone else's site, an email. The picture
-  shows that by itself, in that place's own frame (a website page in a
-  browser with the pokerskill.com address bar), and the slide says it in
-  words ("Mock · pokerskill.com · hand page"). A
-  concept with no home yet is not ready to mock: decide where it lives
-  first, from what it is for; that call is usually yours. Amir, October 23,
-  2026, of nine concept mocks drawn as free-standing pictures, which left
-  him to decide they belonged on our website: "I don't know if I'm looking
-  at a web page or an app or what the fuck these are." A plan is no
+  diagram, or a labeled mock. Never describe a visual in prose when you can
+  put the actual image on the slide. He can't judge a mock until he knows what
+  it is and where a person meets it: a screen in our app, a page on our
+  website, a post or ad on someone else's site, an email. The picture shows
+  that by itself, in that place's own frame (a website page in a browser with
+  the pokerskill.com address bar), and the slide says it in words ("Mock ·
+  pokerskill.com · hand page"). A concept with no home yet is not ready to
+  mock: decide where it lives first, from what it is for; that call is usually
+  yours. For example, nine concept mocks drawn as free-standing pictures with
+  no browser or app frame forced him to guess whether they belonged on the
+  website or inside the app before he could judge them. A plan is no
   exception: a plan for work on something he judges by eye shows the real
   screen, tile, or excerpt on each slide about it, even when nothing visible
   should change, because the picture is how he knows what is being touched.
@@ -126,14 +121,13 @@ clever contrast, or a hypothesis. On a growth deck, lead with the upside.
 
 Write it as you would tell him across the table: the plain sentence a person
 says out loud, about what is true and what it means for him, never how you
-measured it. Amir, October 14, after a morning of decks: "It's just really
-fucking confusingly long titles when it could say simple things." He reads
-twenty decks between other work and acts on what he takes from each line, so
-a headline he has to decode costs him a stop and can hide the news or say
-its opposite. That morning, "No user at the energy gate told us why they
-didn't convert: 0 of 1,288" hid that the app skips the question inside a
-lesson, and "No paywall after D0 is my lane's surest way to keep users
-active" reads as if no paywall works.
+measured it. Long, tangled titles bury simple news and slow him down across
+twenty morning decks — he acts on what he takes from each line, so a headline
+he has to decode costs him a stop and can hide the news or say its opposite.
+In one morning's decks, "No user at the energy gate told us why they didn't
+convert: 0 of 1,288" hid that the app skips the question inside a lesson, and
+"No paywall after D0 is my lane's surest way to keep users active" read as if
+no paywall works.
 
 The failures come from writing inside your own head and from fitting a full
 finding into one line: you found many true things, each feels important, and
@@ -218,7 +212,7 @@ The names you give things while you work ("free weeks", "next-day return", "a
 level") are yours. He meets them cold, has to translate each one, and the
 next deck invents another. Before you write headlines, list the things the
 deck names and take each name from the product's word list (`$word-list` for
-Poker Skill, which holds his rulings and the words decks wrote instead) or the
+Poker Skill, which holds his decisions and the words decks wrote instead) or the
 words in his own messages.
 
 When no source has a name, say what the user does ("users who cancel their
@@ -229,13 +223,13 @@ defining it keeps the word, and he trips on it again.
 ## The flow
 
 - **Open with the answer.** After the cover, a short version: the answer, the
-  recommendation, or his goals as you read them ("correct it if we read you
-  wrong"), simple enough to act on. When he is getting his bearings, the
-  answer is the picture of the whole and recommendations wait; when he is
-  running the business from the deck, the proposals come first. When the
-  deck has parts, the short version lists each part's one-sentence answer,
-  in divider order: what that part achieves, never a count of what it holds
-  ("two sets of actions").
+  recommendation, or his goals as you read them (stated clearly so he can
+  correct it right away if it missed his intent), simple enough to act on. When
+  he is getting his bearings, the answer is the picture of the whole and
+  recommendations wait; when he is running the business from the deck, the
+  proposals come first. When the deck has parts, the short version lists each
+  part's one-sentence answer, in divider order: what that part achieves, never
+  a count of what it holds ("two sets of actions").
 - **Group the rest by the question each part answers, and open every part with
   a divider:** its number, its plain name, one sentence on what it answers,
   and its slides with page numbers. Split a long part into subsections with
@@ -244,11 +238,11 @@ defining it keeps the word, and he trips on it again.
   deck" in [references/deck-shapes.md](references/deck-shapes.md).
 - **Order for the reader, not for the work.** His worry or the answer first,
   a simple picture before the deep dive, a complicated system built up a
-  layer per slide ("you need to ease me into the architecture"), cause before
-  effect, evidence before the proposal. Walk him through a product
-  experience in the order a person meets it, from where they arrive (a
-  Google search, an ad, a push): "Walk me through it so I can see it as a
-  fucking website."
+  layer per slide so he eases into the architecture instead of hitting the
+  full diagram cold, cause before effect, evidence before the proposal. Walk
+  him through a product experience in the order a person encounters it, from
+  where they arrive (a Google search, an ad, a push) through each screen, so
+  he can see it as a real flow end to end.
 - **Chain the headlines** by the order of the ideas, never by a word an
   earlier slide set up: he lands on slide 14 without slide 13, so "the same
   gap" names nothing. A total in the short version or on a divider
@@ -267,12 +261,13 @@ defining it keeps the word, and he trips on it again.
   chart of real data with its baseline; one big number when one fact decides
   the question; a plain native table for exact values, or for us beside
   others (a column each, ours first, a row per dimension); a native diagram
-  for a loop or mechanism; an
-  illustration for a strategic idea. Vary the form across unlike ideas; a run
-  of identical layouts makes his "brain glaze over". When a number or a row
-  changes, make the change large and colored and dim the rest; how a change
-  on a screen is marked is the product's own rule (for Poker Skill,
-  psbrain's `pods/procedures.md`, "A fully formed user journey").
+  for a loop or mechanism; an illustration for a strategic idea. Vary the form
+  across unlike ideas; a run of identical layouts makes the eye glaze over so
+  slides blend together. When a number or a row changes, make the change large
+  and colored and dim the rest; how a change on a screen is marked follows the
+  product's journey guidance (for Poker Skill, `$pod-system`'s
+  `references/processes-roadmaps-plans-procedures-people.md` and `PROC-2`,
+  "Prepare a user-facing feature for Amir's review").
 - **Words:** short lines that each make sense alone, as sentences. Plain is
   not short: a change slide he accepted had one sentence each for today,
   after, why, who, and when, each beside its label.
@@ -296,13 +291,14 @@ type new to you.
    feedback log for this deck. Ask one short question only if the ask is
    genuinely ambiguous. His corrections from other days on the same subject
    bind this deck too: a report card deck once argued from the comparison
-   with chess.com's game review that he had ruled out two weeks earlier.
+   with chess.com's game review that he had decided against two weeks earlier.
 2. **Use the evidence that exists:** numbers with their baselines, read from
    the project's record where it keeps one (Poker Skill: `pd read N-…`), real
    screens, and mocks from the study and the PRs that built the feature.
    Check a time-sensitive status claim against the live system. A mock a
    slide needs and nobody has made comes from wherever the product makes its
-   mocks (for Poker Skill, psbrain's `pods/procedures.md`, "A fully formed user journey").
+   mocks (for Poker Skill, `$pod-system`'s product journey guidance in
+   `references/processes-roadmaps-plans-procedures-people.md` and `PROC-2`).
 3. **Write the headline outline.** If you have not opened the images in
    [references/bad-and-good.md](references/bad-and-good.md) this session, do
    it now. List the things the deck names and settle each name. Then write the
@@ -327,20 +323,19 @@ type new to you.
    screenshots of other companies' apps, ads or published charts for an
    evidence slide are gathered as psbrain's `knowledge/published-screenshots.md`
    says.
-6. **Render and look, once.** Read each slide at full size. A headline that
-   wraps, or that a builder set below 22 points, holds two things: cut it. A
-   block of text under the headline or a number that runs past a short line
-   is a paragraph: make it another slide or move it to the notes. Then look
-   at the deck as a contact sheet for a wall with no dividers, one layout
-   repeated across unlike ideas, or a missing answer at the front. On a
-   sign-off deck, look instead for a slide that argues again what an earlier
-   one proved.
-7. **Cold read, once.** Read `../_shared/agent-orchestration-policy.md`, then
-   start a clean reviewer with none of your context, on the model and level
-   `$model-routing` gives a cold read unless he named another, and apply `$prompt-authoring` to its brief. Give it his
-   ask verbatim and the rendered slide images, nothing else. Ask it to read
-   each slide alone, as a busy founder seeing it for the first time, and
-   answer four questions per slide:
+6. **Render and look.** Read each slide at full size. A headline that wraps,
+   or that a builder set below 22 points, holds two things: cut it. A block of
+   text under the headline or a number that runs past a short line is a
+   paragraph: make it another slide or move it to the notes. Then look at the
+   deck as a contact sheet for a wall with no dividers, one layout repeated
+   across unlike ideas, or a missing answer at the front. On a sign-off deck,
+   look instead for a slide that argues again what an earlier one proved.
+7. **Cold read.** Read `../_shared/agent-orchestration-policy.md`, then start
+   a clean reviewer with none of your context, on the model and level
+   `$model-routing` gives a cold read unless he named another, and apply
+   `$prompt-authoring` to its brief. Give it his ask verbatim and the rendered
+   slide images, nothing else. Ask it to read each slide alone, as a busy
+   founder seeing it for the first time, and answer four questions per slide:
    1. In one sentence, what is this slide's one point?
    2. Does the headline say that point, and only that point, as plainly as
       your sentence?
@@ -354,11 +349,15 @@ type new to you.
    patient than he is and does not know his product. Where its one-sentence
    point is plainer than your headline, that sentence is usually the better
    headline. Fix each place by cutting, splitting the slide, or replacing a
-   word with his. Never fix one
-   by adding a definition, a count, or a caveat: the slide gets denser, and he
-   still stops at the first word he would not say himself. Whether a sentence
-   is true about the app is yours to check. Then send; no second cold read
-   before he has seen the deck.
+   word with his. Never fix one by adding a definition, a count, or a caveat:
+   the slide gets denser, and he still stops at the first word he would not
+   say himself. Whether a sentence is true about the app is yours to check.
+   Avoid spinning on extra review rounds for wording polish — once targeted
+   fixes are rendered and verified, ship the deck so he is not left waiting.
+   *Where it turns:* if fixes triggered a structural rewrite that changed the
+   deck's argument, split major sections, or altered the visual flow, run a
+   focused second check on the rewritten slides so structural breaks do not
+   reach him unchecked.
 8. **Deliver.** Send the link with one or two sentences: what the deck
    answers, what you need from him, and anything still rough. Keep the
    builder or spec, images, and a feedback log file next to the work.
@@ -393,7 +392,7 @@ type new to you.
 - [references/bad-and-good.md](references/bad-and-good.md): real bad slides
   from his morning decks beside the good versions he approved, as images.
 - [references/examples.md](references/examples.md): more real before-and-after
-  slides with what he said about each.
+  slides with why each failed and how it was fixed.
 - [references/deck-shapes.md](references/deck-shapes.md): density, length,
   order, and verdicts by audience and deck type.
 - [references/cobalt-google-slides.md](references/cobalt-google-slides.md):

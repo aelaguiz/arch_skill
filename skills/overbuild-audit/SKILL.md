@@ -49,9 +49,9 @@ What the user does not want:
 each piece, can you trace it to what the user asked for? If not, it goes.
 
 **The boundary:** excess is the problem, not ambition. Never cut what traces
-to the ask; the user gets angry when asked-for scope shrinks ("I didn't ask
-for cheap"). A cut that would remove asked-for behavior goes to the user as a
-question.
+to the ask; shrinking requested capabilities to save effort or cost breaks
+trust just as badly as padding scope. A cut that would remove asked-for
+behavior goes to the user as a question.
 
 ## When to use
 
@@ -312,9 +312,9 @@ caller keeps one; otherwise answer in chat.
 ## Reference map
 
 - [references/overbuild-types.md](references/overbuild-types.md): every type,
-  with the questions and many real examples. Each example gives what was
-  built, the user's words, and the simple version. The reference ends with
-  how the user phrases the question.
+  with diagnostic questions, real grounded cases (what was built, why it
+  failed, and the simple version), turning edges, and how to recognize an
+  overbuild ask and apply the bar.
 - [references/casebook.md](references/casebook.md): worked audits of plans
   and implementations, end to end, including a lean result and cases where
   cutting would have been wrong.

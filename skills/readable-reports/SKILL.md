@@ -13,10 +13,10 @@ a delivery report, a deck, a sheet's notes column, or a chat answer that
 reports state. The facts stay exactly as rich as they were. What changes is
 how much the reader has to reconstruct to understand them.
 
-The complaint this skill exists to end, in the reader's words: "I could parse
-it if I had to ... It's just fucking confusing." And its mirror: "It either
-treats me like a child or it writes it in a way that requires full
-concentration to even figure out what they're saying."
+Two failure modes this skill exists to end: dense, coded prose that forces an
+expert to stop everything and decode every sentence, and over-simplified prose
+that talks down to them by renaming real components or explaining basics they
+already know.
 
 The bar: a smart, engineering-minded executive can read it at a glance and
 understand it without dropping everything to focus on every word.
@@ -54,13 +54,14 @@ This is a prompt-only skill. It ships doctrine and worked repairs; no scripts.
 
 A senior engineer who owns or built the system and has not been inside this
 work today. He does not hold yesterday's plan, the agent's session, or the
-tool's vocabulary in working memory. He wants the plain sentence first and
-the exact term second: "what does that mean in plain English" and then "are
-you saying it's a reverse incompatible build?" He will not be told what any
-engineer knows, and he will not be made to look up what only the writer
-knows. He reads to decide. When the reader is Amir, "Writing to Amir" in your
-global instructions is how he reads; this skill is the craft of meeting it in
-a report's words.
+tool's vocabulary in working memory. He wants the plain sentence about what
+happened first and the exact technical term second — once he sees the change
+in plain English, he maps it straight onto the engineering reality (for
+instance, recognizing a reverse-incompatible build without needing the concept
+explained). He will not be told what any engineer knows, and he will not be
+made to look up what only the writer knows. He reads to decide. When the
+reader is Amir, "Writing to Amir" in your global instructions is how he reads;
+this skill is the craft of meeting it in a report's words.
 
 Two failures, one cause: the writer chunked the work into private labels
 (the stacked PR chain becomes "root" and "children"; GitHub's merge state
@@ -68,135 +69,139 @@ becomes "clean") and forgot the reader has not. Over-correcting produces the
 other failure: explaining what a pull request is. Never explain the field.
 Always name the thing.
 
-## Non-negotiables
+## How readable prose works
 
-- Prose and table cells are sentences with a subject and a verb. Column
-  headers, row labels, and source tails are labels, not sentences: write
-  "| Person | Where it stands | Next |", never "| Each person owns current
-  work. |". An imperative is a complete sentence ("Ship the purchase
-  repairs."). No arrow, slash, or "=" where a verb belongs. Name the actor:
-  "the player tapped one of the two buttons and the screen recovered", not
-  "a manual action was followed by recovery". When a sentence is too long,
-  cut a fact; never cut the grammar.
-- Do not make it wordier. A cell holds the state, not the history. A grid of
-  numbers stays a grid, with units in the header and one sentence above it
-  saying what the numbers show. A rewrite that comes out longer than the
-  original has almost always added something the reader did not ask for:
-  narrated sources, a repeated shape, restated numbers, hedges, or notes
-  about what was not checked. Find it and cut it. The exception is a
-  fragment that had to become a sentence.
-- Name the thing in the reader's words. The failure is the writer's private
-  label: a code minted or copied from a tool ("W3", "MW-064", CLEAN,
-  BLOCKED), a noun that only makes sense inside the writer's session
-  ("root", "children", "the reset", "the stack"), a coined metaphor ("three
-  links"), or a phrase lifted from a query column, a JSON field, a log, or
-  the writer's own method ("store grants", "client purchase completions",
-  "controls", "canonical terminal", "await integration"). Say what a person
-  did or saw: "29 people bought through the store and got Plus; the app
-  recorded none of them as a finished purchase." Put the code, number, or
-  exact term in parentheses after the plain name when someone will search
-  for it. The reader's own vocabulary is not the failure: his field's terms
-  (cohort, canonical, attribution, entitlement) need no explaining, and his
-  names for his product's things come from its word list where it has one
-  (`$word-list` for Poker Skill), never from a sample in this skill. The test
-  is ownership, not frequency: does this word come from the reader's world or
-  from the writer's process?
-- Every PR, issue, commit, document, dashboard, message, or file the text
-  mentions is a clickable link labeled with what it is and its number or
-  title. Never a bare number the reader has to go find. Never a raw URL as
-  the label. Link to what the reader can open from where he reads: the
-  GitHub, Slack, or Google URL first; an absolute local path only when no
-  URL exists.
-- A source is the specific thing: the message, the PR, a number's id on the
-  project's record (Poker Skill: its N-…), the row. Link it on the fact it supports, or in a short tail after the
-  cell. Never a sentence whose only job is to say a source supports the
-  claim, and never a generic pointer repeated on every cell ("Sources:
-  Communications evidence · Business metrics"); a collection the reader
-  cannot check a claim against is linked once, in the appendix, or not at
-  all. He does not care about receipts; he cares whether the sentence is
-  true and what to do.
-- Anything the report says the reader said, decided, or asked for is his
-  words, quoted, with the message linked, or it is cut. "Your later
-  assessment credits the partnership" with no quote is invented framing.
-- Tool states and system words become sentences about the work as the
-  reader would see it. "CLEAN" becomes "can merge now", not "approved" or
-  "shipped"; "BLOCKED" becomes "cannot merge until the base merges" when the
-  source shows the base is what blocks it; a flag name becomes what the user
-  now sees; a Sentry group id becomes the error it is. The sentence never
-  adds a cause, approval, or deployment the evidence does not show.
-- Every status carries the named subject, what is true now, why (the cause
-  or the blocker), and what happens next or who acts. Make the state visible
-  without reading the cell: lead with the state and its cause in a few
-  words ("Blocked: the two mission-event PRs have not shipped." "Merged,
-  not in a store build."), then the sentence with the names and links.
-  "Aligned; blocked" gives one of the four. When several items share one
-  state and cause, say it once and list the items.
-- Say what you know; stop there. Write "unknown" or "not checked" only where
-  the reader needs that answer to act: the cause of a blocker, the owner of
-  a next step, a number the decision turns on. A fact nobody asked about is
-  not announced as missing, and a status row never carries a note about
-  what the writer did not check. State findings the way a colleague would
-  say them out loud: "there was no broad paywall outage", not "the data
-  does not establish a broad paywall outage"; "Retry works around it; the
-  cause is not fixed", not "eventual pricing does not establish that the
-  provider cause is repaired". Qualify once, where the qualification
-  changes the decision, not in every sentence. He needs useful decisions,
-  not proof.
-- The answer comes first. One unhedged sentence on top carries the message.
-  Each section's first sentence is its message. A body heading is a short
-  message the reader can act on without the body ("Lifecycle is stuck on
-  two unshipped PRs"), not a thesis, not a topic label, not a noun stack;
-  appendix headings may be plain labels. If there is one caveat, the caveat
-  is the answer.
-- Numbers arrive with their comparison and their meaning in the same
-  sentence: the rate, its raw counts, the baseline, and what it means for
-  the decision. The plain comparison comes before any share derived from
-  it: "Android 20.7%, iOS 55.0%, and most of the difference is people
-  cancelling", not "cancellations account for 77.4% of the 34.3-point
-  gap". Do the division for the reader. Give a percent only when
-  the base supports it; "21 to 29" is eight people, not "up 38.1%". Keep
-  the precision the decision needs: "66 seconds", not "66.253 seconds".
-  Keep the statistical meaning: two points are not a trend, a snapshot is
-  not a trend, and a forecast keeps its anchor date and its condition. A
-  missing comparison basis goes back to whoever did the analysis, not into
-  the prose.
-- One idea per sentence. Bold the one line a skimmer must not miss, if any;
-  bolding several lines cancels all of them.
-- No repeated shape. Rows do not all open the same way, cells do not all
-  close the same way, recommendations are not all "X should Y". Write the
-  sentence the fact needs. If you notice you are swapping a name into the
-  sentence you just wrote, stop and say it once.
-- One voice. Pick "you" or the reader's name for him and keep it; third
-  person for everyone else; recommendations as imperatives in a row labeled
-  by person.
-- The report is about the business, not about itself. The body holds
-  everything he would act on or decide from, including the table that says
-  which theories are dead and which are alive. The appendix holds only what
-  he would use to check a claim: which sources were read, as of when, and
-  what each could not show. If he would never read it, it does not belong
-  on the page; link the working record instead. Render sizes, file hashes, run ids, model
-  names, which worker did what, rules applied, and what was suppressed are
-  not facts about the business and do not survive the rewrite. No sentence
-  describes the report's own behavior. The artifact stands alone: no
-  "earlier", "the previous turn", "above", or "below".
-- Do not talk down and do not editorialize. Keep real component names and
-  real numbers. No definitions of terms the reader uses, no analogies in
-  place of mechanisms, no stating the obvious as insight. Report what was
-  observed and how often; do not assert the business's intent, scold the
-  reader, or dramatize an expected cost.
-- One name per thing across the page and across reports. One clock per
-  page, the reader's, stated once. Newest first in vertical lists.
-- A question to the reader is one plain question with the choices in words
-  and what each one changes, answerable from that paragraph alone.
-- No em dashes anywhere. No AI tells: the measured AI vocabulary, negative
-  parallelism, triads, mirrored contrasts, reveal bridges, recap loops,
-  ceremonial closers. Remove a banned word by repairing the sentence, never
-  by swapping a synonym. The canonical banned list is one file; point at it,
-  do not copy it:
-  `/Users/aelaguiz/workspace/psagentspace/skills/fc-authored-copy/references/editorial-judgment.md`.
-- Preserve every fact about the business: number, name, date, finding,
-  decision, link. A rewrite that drops one to fit is a failure; a rewrite
-  that adds one the source does not support is worse.
+Treat these as ways of seeing what raises or lowers parse cost for an expert
+reader, rather than a mechanical style checklist. Every principle has a
+turning edge where applying it blindly makes the page worse.
+
+### 1. Lead with the answer and write complete sentences
+
+Open the report with one unhedged sentence that carries the takeaway, and let
+each body section open with its point; a body heading states something the
+reader can act on without reading underneath ("Lifecycle is stuck on two
+unshipped PRs"), not a vague topic label or noun stack. If a single caveat
+changes the decision, the caveat *is* the answer.
+
+Write prose and status cells as real sentences with a named actor and a verb
+("the player tapped one of the two buttons and the screen recovered", not
+passive abstractions or arrows, slashes, and `=` signs standing in for verbs).
+An imperative is a complete sentence ("Ship the purchase repairs."). When a
+sentence runs long, cut a secondary fact rather than stripping the grammar.
+
+*Where it turns:* column headers, row labels, appendix headings, and source
+tails stay crisp labels (`| Person | Where it stands | Next |`, never a
+sentence in a header). A grid of numbers stays a grid with units in the header
+and one summary sentence above it — never rewrite numeric cells into prose.
+Likewise, clarity does not mean padding: a rewrite that comes out longer than
+the original usually added narrated sources, repeated shapes, hedges, or notes
+about unchecked trivia; only expanding cryptic fragments into complete
+sentences earns extra words.
+
+### 2. Name things in the reader's world and link every object
+
+Replace the writer's private labels — minted codes (`W3`, `MW-064`), raw tool
+states (`CLEAN`, `BLOCKED`), session-local nouns (`root`, `children`, `the
+reset`, `the stack`), coined metaphors (`three links`), and internal query or
+JSON field names (`store grants`, `canonical terminal`) — with what a person
+did or saw ("29 people bought through the store and got Plus; the app recorded
+none of them as a finished purchase"). Put the exact code, number, or token in
+parentheses after the plain name when someone may search for it. Keep one
+plain name per thing across the page and across editions, one clock (the
+reader's, stated once), and newest items first in vertical lists.
+
+Make every PR, issue, commit, document, dashboard, message, or file a
+clickable link labeled with what it is and its number or title (linking the
+GitHub, Slack, or Google URL the reader can open, falling back to a local path
+only when no URL exists). Attach a specific source (such as a message, PR, or
+a Poker Skill record number ID like `N-…`) directly to the fact it supports or
+in a short tail after the cell — never write a whole sentence whose only job
+is claiming a source backs the line, and never repeat a generic source banner
+on every cell. Anything the report attributes to what the reader said,
+decided, or asked for must quote and link their actual message rather than
+paraphrasing invented framing.
+
+*Where it turns:* the test is ownership, not familiarity. Never dumb down or
+define the reader's own field vocabulary (`cohort`, `canonical`, `attribution`,
+`entitlement`), real component names, or product word-list names (`$word-list`
+for Poker Skill). Broad source collections that cannot verify a single claim
+belong once in an appendix, or off the page entirely.
+
+### 3. Make every status actionable and every number self-contained
+
+Translate tool states into what is true for the work without inventing causes,
+approvals, or releases the evidence does not prove (`CLEAN` means "can merge
+now", not "shipped"; `BLOCKED` means "cannot merge until the base merges" when
+the source shows that cause). Every status gives the named subject, what is
+true now, why (cause or blocker), and what happens next or who acts, leading
+with the state and cause in a few words so a skimmer sees it immediately
+("Blocked: the two mission-event PRs have not shipped."). When several items
+share one state and cause, state it once and list them together.
+
+State findings plainly as a colleague would ("there was no broad paywall
+outage", not hedged legalisms like "the data does not establish..."), and
+qualify once where a limit changes the decision rather than hedging every
+line. Write "unknown" or "not checked" only where the reader needs that fact
+to act (the cause of a blocker, the owner of a next step, a decision-driving
+number). When asking the reader a question, write one plain question with the
+choices in words and what each changes, answerable from that paragraph alone.
+
+Give every number its comparison and decision meaning in the same sentence:
+rate, raw counts, baseline, and what it means. Put the plain comparison before
+derived shares ("Android 20.7%, iOS 55.0%, and most of the difference is
+people cancelling", not "cancellations account for 77.4% of the 34.3-point
+gap"). Do the arithmetic for the reader, keep decision-level precision ("66
+seconds", not "66.253 seconds"), skip percentages on tiny bases ("21 to 29" is
+eight people, not "up 38.1%"), and respect statistical meaning (two points or a
+snapshot are not a trend; a forecast keeps its anchor date and condition). If
+a comparison baseline is missing, send it back to the analysis instead of
+patching over it in prose.
+
+*Where it turns:* do not announce missing facts nobody asked about, and do not
+editorialize on intent, dramatize expected costs, or scold the reader — report
+what was observed and how often, leaving priority judgments to them.
+
+### 4. Keep the report about the business, not about itself
+
+Put everything the reader decides from in the body, including which theories
+are ruled out and which remain alive. Move source coverage, as-of timestamps,
+and verification method to an appendix or linked working file. Strip process
+machinery that adds nothing to a business call: run IDs, model names, which
+worker did what, render sizes, file hashes, internal rules applied, what was
+suppressed, and self-referential navigation ("earlier", "the previous turn",
+"above", "below"). Every page must stand alone.
+
+Preserve every real business fact — number, name, date, finding, decision, and
+link. Dropping a fact to make prose tighter fails; inventing a fact the source
+does not support fails worse.
+
+*Where it turns:* when a methodological caveat changes how a headline number
+must be read (such as partial attribution or an incomplete feed), state that
+caveat once right beside the number rather than burying it in the appendix.
+
+### 5. Write plain, varied human prose rather than AI formulas
+
+Keep one idea per sentence and one consistent voice throughout (pick "you" or
+the reader's name and stick to it; third person for everyone else; imperatives
+for recommendations in a person-labeled row). Vary sentence openings and
+structures to fit each fact rather than stamping identical row patterns ("X
+should Y") across a table, and bold at most the single line a skimmer cannot
+miss — bolding several lines cancels all of them.
+
+Watch for formulaic AI mannerisms that make expert readers stop trusting a
+page: inflated filler vocabulary, dramatic negative parallelisms ("not just X,
+it's Y"), forced triads, mirrored contrasts, theatrical reveal bridges ("Here
+is the real issue"), recap loops, ceremonial closers, or heavy overuse of
+stylized punctuation such as em dashes. Fix stiff or padded phrasing by
+rewriting the sentence around the concrete fact rather than swapping words
+against a mechanical ban list. For Poker Skill public or house-editorial copy,
+consult the `fc-authored-copy` skill's `references/editorial-judgment.md` when
+available in the workspace.
+
+*Where it turns:* ordinary punctuation — including an occasional dash, colon,
+or parenthesis when it genuinely clarifies a sentence — is fine. The aim is
+direct, readable human prose, never policing individual punctuation marks or
+running mechanical word-replacement rules.
 
 ## The test
 
@@ -226,19 +231,20 @@ failures in this class are already short.
 5. Move method, coverage, run details, and verification to an appendix or a
    separate working file.
 6. Run the test on every sentence and cell. Classify each failure by
-   mechanism and repair it. Then sweep: em dashes, bare codes and numbers,
-   arrows and slashes, unlinked references, sentences that only cite a
-   source, column headers written as sentences, rows that share one shape,
-   unlabeled times, drifting names, AI tells, sentences about the report
-   itself. If the rewrite is longer than the original, find what you added
-   that the reader did not need and cut it.
+   mechanism and repair it. Then sweep for bare codes and numbers, arrows and
+   slashes standing in for verbs, unlinked references, sentences that only
+   cite a source, column headers written as sentences, rows that share one
+   repeated shape, unlabeled times, drifting names, formulaic AI phrasing or
+   overused dashes, and sentences about the report itself. If the rewrite is
+   longer than the original, find what you added that the reader did not need
+   and cut it.
 7. Read the whole thing once more as the reader: at reading speed, not study
    speed. Where you slowed down, repair again.
 
 ## Output expectations
 
-- Author: the finished artifact, in the requested format, meeting every
-  non-negotiable, with method in an appendix.
+- Author: the finished artifact, in the requested format, following every
+  clarity standard above, with method in an appendix.
 - Rewrite: the rewritten artifact with every business fact preserved, plus
   a short list (outside the artifact) of facts the source needed and did
   not contain. Only the ones the reader needs to act appear in the text,
@@ -253,7 +259,7 @@ failures in this class are already short.
   cost, why each costs, and before/after repairs drawn from real reports.
   Read it when a passage fails the test and the fix is not obvious, or
   before auditing.
-- `references/reader-and-shapes.md`: the reader's own words on both failure
-  edges, the calibration between them, and the page shapes he has accepted
-  for reports, status tables, numbers, decisions, and appendices. Read it
-  before authoring a report from scratch or when unsure how much to explain.
+- `references/reader-and-shapes.md`: the reader profile, both failure edges,
+  the calibration between them, and the page shapes that work for reports,
+  status tables, numbers, decisions, and appendices. Read it before authoring
+  a report from scratch or when unsure how much to explain.

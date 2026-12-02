@@ -68,9 +68,11 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
   this PR.`; or a quoted human waiver recorded verbatim. Exhaustive includes
   loaders, spinners, skeletons, empty states, error toasts, copy edits, layout
   shifts, color, animation, and timing changes, re-sequenced screens, and
-  removed states. Only a human can approve or waive the section: never write a
-  waiver the human did not utter, and never downgrade an enumerated list to
-  `None`.
+  removed states. Never write a waiver the decision owner did not give, and
+  never downgrade an enumerated list to `None`. Check the target repository's
+  `AGENTS.md` and merge contract for which approval or waiver labels a pod
+  agent may apply (and what documented approval they require) versus which
+  remain human-only.
 - Verify every embedded image URL before publishing: it must be HTTPS and
   return HTTP 200 with an image or video content type. `file://`, localhost,
   and local filesystem paths are forbidden. A dead image is a publication

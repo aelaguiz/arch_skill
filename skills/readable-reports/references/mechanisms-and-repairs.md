@@ -31,9 +31,8 @@ on top of it ([#5056](https://github.com/funcountry/psmobile/pull/5056) to
 [#5059](https://github.com/funcountry/psmobile/pull/5059)) cannot merge until
 it merges."
 
-Before: "Your language choice is confusing. Three links. What's a link? A link
-in a chain? A URL link?" (the reader, on a deck that coined "three links" for
-a three-stage funnel)
+Before: a deck coined "three links" for a three-stage funnel, forcing the
+reader to stop and guess whether "link" meant a URL or a link in a chain.
 
 Repair rule: say the idea in plain words and drop the coined term, or name the
 term after the idea. "The three stages from ad tap to install to first
@@ -69,8 +68,7 @@ it rows or bullets.
 name, a Sentry group.
 
 Why it costs: a number is a pointer, not a fact. Even the writer's own reader
-has to go look it up. "stop saying W3. I don't know what fucking W3 is. Talk in
-English."
+has to stop and look up what an internal code like `W3` refers to.
 
 Before: "#4792/#4807 open at 15:40, same code since September 2; Natasha still
 needs working events."
@@ -191,8 +189,8 @@ in one sentence.
 Run ids, model names, the rules the agent applied, what it suppressed, how
 many sources it read, and sentences that describe how a section behaves.
 
-Why it costs: the reader wades through the writer's day to reach the world.
-"that is just putting all sorts of unecessary cognitive load in the report."
+Why it costs: the reader wades through the writer's day to reach the world,
+adding unnecessary cognitive load before a single business fact lands.
 
 Before, at the top of a page: "Business outcomes first. Tasks last. Preserve
 continuity. GP is non-authoritative. Plans and decisions are not goals; no
@@ -273,10 +271,10 @@ Defining a pull request, CI, a cohort, or a rate for an engineer; an analogy
 in place of a mechanism; stating the obvious as insight; "simply",
 "basically".
 
-Why it costs: redundancy is load too, and it signals the text is not for
-this reader. "You're stating the obvious shit in a way like it's insightful
-before you give the actual feedback." Instructional support that helps
-novices measurably hurts experts.
+Why it costs: redundancy is load too, and presenting routine basics as if they
+were insights before giving the real feedback signals that the text is not
+written for this reader. Instructional support that helps novices measurably
+hurts experts.
 
 Repair rule: never explain the field and never define a word the reader
 uses himself (cohort, canonical, attribution). Name only the writer's
@@ -301,18 +299,21 @@ intent and priority to the reader.
 
 ## 15. AI tells and formula
 
-Em dashes; the measured AI vocabulary (delve, crucial, pivotal, landscape,
-underscore, testament, and the rest); negative parallelism ("not just X,
-it's Y"); triads; mirrored contrasts; reveal bridges ("Here is the real
-issue"); recap loops; ceremonial closers; the same sentence shape in every
-row.
+Inflated stock AI vocabulary (delve, crucial, pivotal, landscape, underscore,
+testament, and the like); dramatic negative parallelism ("not just X, it's
+Y"); forced triads; mirrored contrasts; theatrical reveal bridges ("Here is
+the real issue"); recap loops; ceremonial closers; repetitive row shapes; and
+heavy overuse of stylized dashes that gives prose a synthetic cadence.
 
-Why it costs: the reader stops trusting the page. "sounds like AI" is a hard
-fail from this reader, on sight.
+Why it costs: formulaic phrasing makes an attentive reader question whether
+the text was generated on autopilot rather than thought through.
 
-Repair rule: remove the word by repairing the sentence, not by swapping a
-synonym. The canonical list lives in one file:
-`/Users/aelaguiz/workspace/psagentspace/skills/fc-authored-copy/references/editorial-judgment.md`.
+Repair: fix stiff or synthetic phrasing by rebuilding the sentence around the
+concrete fact rather than swapping words against a mechanical ban list. An
+occasional dash or colon that genuinely clarifies a clause is fine; the target
+is direct, varied human prose. For Poker Skill public or editorial copy,
+consult the `fc-authored-copy` skill's `references/editorial-judgment.md` when
+available in the workspace.
 
 ## The worked row
 

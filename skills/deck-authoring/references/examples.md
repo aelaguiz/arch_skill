@@ -1,11 +1,12 @@
 # Before and after
 
-Real slides agents built for Amir, what he said, and the version he accepted.
-Each pair teaches one way of seeing; most bad slides fail several at once. Use
-them to calibrate your eye, not as templates to copy. For headlines and one
-thing per slide, start with the pictures in [bad-and-good.md](bad-and-good.md).
-The "After" versions here use the names he has since ruled on (users, iOS,
-Practice vs AI, D1, %), so copy their words as well as their shape.
+Real slides agents built for Amir, why each missed, and the version that
+worked. Each pair teaches one way of seeing; most bad slides fail several at
+once. Use them to calibrate your eye, not as templates to copy. For headlines
+and one thing per slide, start with the pictures in
+[bad-and-good.md](bad-and-good.md). The "After" versions here use the names he
+has settled on (users, iOS, Practice vs AI, D1, %), so copy their words as
+well as their shape.
 
 ## Contents
 
@@ -37,8 +38,9 @@ Practice vs AI, D1, %), so copy their words as well as their shape.
 "'Keep your streak!': agree, once the 10 PM warning replaces it" with the body
 "Section 8 lists it (push 48), under rule P-803." No pictures.
 
-**He said:** "once the 10 pm warning replaces it, what 10 pm warning?... What
-section 8 of what?... Make it blindingly easy."
+**What broke:** referencing an unseen 10 PM warning and an unlinked "Section 8"
+left a cold reader unable to tell what was replacing what or where the item
+lived, forcing extra questions before deciding.
 
 **After:** "'Keep your streak' stops, and a 10 PM streak warning replaces it",
 with a picture of today's notification and a picture of its replacement.
@@ -56,8 +58,9 @@ picture of today, a picture of after, and one plain why.
 bought" and "Ship one change that moves the exactly-one pool (27% of new users)
 to a second action".
 
-**He said:** "this copy is written so fucking bad. Can you rewrite this for
-human beings?"
+**What broke:** robotic internal labels ("cap wall", "exactly-one pool",
+"upgrade offer") forced the reader to decode invented jargon instead of
+reading plain product prose.
 
 **After:** "213 people hit the free limit last week, 6 saw the upgrade screen,
 nobody bought. Fix that." and "A quarter of new users do one thing and leave.
@@ -73,8 +76,9 @@ to the term ontology: 323 terms. 151 already match an entry by id or name; 172
 need one."), then a diagram titled "The crosswalk links each item to its
 partners in the other lists".
 
-**He said:** "Put a slide before this saying, 'I literally want to do these
-things: 1, 2, 3, 4.'... I don't know what the fuck you're proposing man."
+**What broke:** abstract jargon ("crosswalk", "term ontology") hid what work
+was actually being proposed, leaving the reader unable to see the concrete
+steps being asked for.
 
 **After:** "Step 2: what I literally want to do": 1. Give every journey concept
 one entry in the term ontology. 2. Remove what the journey doesn't have from
@@ -83,15 +87,17 @@ names only journey concepts. 4. Point the semantic taxonomy at the journey.
 "Done when every journey concept has one id."
 
 **Why it works:** plain is not short. The accepted version has more words and
-says exactly what will be done. He then argued about substance, not wording.
+says exactly what will be done. Once the literal tasks were listed, the
+conversation moved immediately to substance instead of wording.
 
 ## 4. Show the screen, today and proposed
 
 **Before:** "Build this week's paywalls where players run out; the lever is the
 tap on Plus", over two tables of counts.
 
-**He said:** "'The lever is the tap on Plus' means nothing to me without seeing
-the UI."
+**What broke:** describing a UI change ("the lever is the tap on Plus") in
+abstract words over tables gave the reader no way to judge what users would
+actually see or tap.
 
 **After:** kicker "Priority 3 · Needs your yes · Monetization"; headline "Out of
 energy, the sheet says 'Upgrade to Plus'; we propose 'Try for $0.00'". On the
@@ -109,8 +115,8 @@ as "Use three page families, not five separate products" with "[PRACTICE PAGE:
 poker practice / practice poker / Promise: practice real decisions]". Not one
 image of a listing.
 
-**He said:** "This is just words on a fucking screen. It doesn't propose the
-listing pages. It doesn't propose the imagery."
+**What broke:** seven slides of text cards proposed neither the actual store
+listing pages nor their imagery, leaving nothing visual to review or approve.
 
 **After:** a mockup of each page: the real title, the first-frame promise, four
 real product screenshots, and the exact copy for each keyword.
@@ -123,8 +129,8 @@ real product screenshots, and the exact copy for each keyword.
 explain." Four text columns of 13 bold-lead bullets ("22 in the week.", "Same
 traffic.", "Short.", "Monthly, fast.", "Poker players.") around one small chart.
 
-**He said:** "That slide design is fucking terrible and fucking overwhelming...
-Split it into multiple slides if you need to but this is overwhelming."
+**What broke:** packing four columns of dense bullets around a shrunken chart
+overwhelmed the eye on sight and buried three separate findings on one page.
 
 **After:** three slides, each with one message and its own chart: "A four-day
 burst: 17 direct purchases on Sep 17-20." (a large daily bar chart); "The
@@ -140,15 +146,17 @@ before you shrink.
 values | AppsFlyer, plus Meta's SDK reporter at its default | LATER", and a
 board of 7.5-point cards.
 
-**He said:** "I can't understand what you're saying to do... break this up
-into several slides".
+**What broke:** compressing ten operational changes into an 8-point table hid
+what each change actually did, so the reader could not tell what actions were
+being proposed.
 
 **After:** ten slides, one change each. "Meta's checkout event moves from the
 paywall to the tap on buy." TODAY: "When a user sees the paywall, AppsFlyer
 tells Meta the user started a checkout. When a user actually taps buy,
 Meta hears nothing." AFTER THE CHANGE: "The tap on buy reaches Meta as
 InitiateCheckout." Then WHY IT MATTERS, WHO DOES IT ("You: decide. Me: add the
-two rows"), and WHEN ("The morning you say go"). He approved them one by one.
+two rows"), and WHEN ("The morning you say go"). Each change could then be
+approved cleanly one by one.
 
 **Why it works:** a table that packs recommendations into rows hides each one.
 Full sentences per change, with today beside after, are readable at a glance.
@@ -159,8 +167,9 @@ Full sentences per change, with today beside after, are readable at a glance.
 ships; let an agent keep it", with five numbered moves, each with a two-line
 justification at 8.8 points.
 
-**He said:** "Is that the simple version of the proposal?... It should be
-really fucking simple."
+**What broke:** crowding five dense moves and tiny justifications onto the
+opening summary slide made the supposed short version harder to read than the
+proposal itself.
 
 **After:** "TL;DR · Build one skill. Amir runs it every time the store listing
 is updated." Three large boxes: "1 The listing is updated" then "2 Amir runs
@@ -175,8 +184,8 @@ follows for anyone who wants it.
 **Before:** a 36-slide pricing plan deck as one continuous run of content
 slides.
 
-**He said:** "can you save a repo rule that in slide decks we always break up
-the flow with subsection dividers? It's too much"
+**What broke:** thirty-six unbroken slides blurred topics together with no
+orientation points, making a long deck exhausting to navigate.
 
 **After:** the deck grouped by the question each part answers, each part opened
 by a divider with its number, its plain name, one sentence on what it answers,
@@ -192,9 +201,8 @@ what it is for, and where to jump.
 **Before:** a chart guide line labeled "50 / ad set"; a budget table with
 columns "At today's cost" and "Assume 25% lower cost".
 
-**He said:** "these numbers don't say per what. 50 / ad set...per day? week?
-year/" and "add at March's cost too as a starting column (left of today's
-cost)".
+**What broke:** "50 / ad set" omitted the time window (per day, week, or year),
+and the cost table omitted the March baseline needed to judge today's spend.
 
 **After:** "Events per week", with the line "50 events per ad set per week";
 columns March, then today, then the assumed improvement.
@@ -207,8 +215,9 @@ information.
 **Before:** "We're below benchmark on every money step", with "reaching the
 median alone takes payers per install from 0.9% to 2.15%".
 
-**He said:** "rather than 'we're below benchmark,' is just that we have a lot
-to gain from optimizing... how many more payers we'd be getting today".
+**What broke:** framing the slide negatively around trailing an abstract
+percentage benchmark hid the concrete upside — how many more paying users the
+same install volume would produce today.
 
 **After:** "Why now: we have a lot to gain from optimizing", with three bars of
 new payers a month at today's install volume: today about 75, at the median
@@ -223,8 +232,9 @@ is framed as the opportunity.
 cards and a footer, "The exclusion concern includes active users. This return
 metric misses them."
 
-**He said:** "Put it like that's almost the headline: the return rate will
-always fall because it's out of the dormant device pool, which is growing."
+**What broke:** hedging around what cannot be ruled out hid the actual
+mechanism — the return rate fell mechanically because the dormant denominator
+grew much faster than returns.
 
 **After:** "The rate fell because the dormant pool grew faster than returns",
 annotated "Rate -63% · returns +39% · pool +274%".
@@ -237,8 +247,8 @@ nothing. State the arithmetic.
 **Before:** kicker "2B · How do we monetize non-paying users?" over the
 headline "In short: we don't."
 
-**He said:** "Don't use the little title at the very top as part of the
-content."
+**What broke:** putting half the sentence in the small top kicker made the
+headline meaningless to anyone whose eye skipped straight to the title.
 
 **After:** kicker "2B · Non-paying users"; headline "We don't make any money
 from non-paying users yet." About 30 headlines in that deck were rewritten the
@@ -251,12 +261,13 @@ same way.
 **Before:** "If Meta stops: $140 a week to Apple US, $147 to a language test,
 $170 kept" and "Three edits in Poker Training Test, undone the same way".
 
-**He said:** "are you recommending that we stop it? Are you explaining a
-hypothetical? What's the actual claim?" and "Am I being asked to undo edits?"
+**What broke:** neither slide made clear whether it was a recommendation, a
+hypothetical scenario, or a request to approve an undo right now.
 
 **After:** kicker "Needs your yes"; "Pause Meta's two campaigns: saves about
 $525 a week, costs about 1 payer a week", followed by "The three settings,
-before and after, and how we'd roll them back". He answered "yes".
+before and after, and how we'd roll them back". With the ask explicit, the
+decision landed immediately.
 
 **Why it works:** the title is the action; the kicker is the status. He knows
 at once whether he is being informed, asked, or shown a hypothetical.
@@ -267,8 +278,9 @@ at once whether he is being informed, asked, or shown a hypothetical.
 there", with "META'S OTHER IPHONE ROUTE IS IN DOUBT: one record says never set
 up, another saw it eligible on September 5."
 
-**He said:** "If there's stuff you need to go check, then just go fucking check
-it. Don't tell me it needs to get checked."
+**What broke:** putting an unresolved internal contradiction onto a slide
+handed an unfinished lookup to the reader instead of checking the live system
+before presenting.
 
 **After:** "iOS runs on Meta's own measurement, and it works", with a bar
 chart of what Meta counted and the note "SKAN was switched off on purpose.
@@ -284,8 +296,8 @@ the game.", "PUZZLES / Test a decision.", "PLAY / With others or against AI."
 Most slides in that deck used the same headline, subline, and three-box
 layout.
 
-**He said:** "They are just highly repetetive so your brain glazes over you
-can't see a visual shift from slide to slide."
+**What broke:** repeating the identical dark-box layout across slide after
+slide flattened visual contrast so the eye glazed over between ideas.
 
 **After:** the same headline and the same lines beside an illustration of a
 three-legged stool with its legs labeled Learn, Puzzles, Play. Across the
@@ -302,9 +314,9 @@ see it, and the deck held attention when the form changed with the idea.
 **Before:** five table slides listing 38 features, with cells such as
 "Glossary | Live. Free." and "Tournaments | Not built."
 
-**He said:** "stop saying the word 'live' over and over again... make this one
-slide. You exhaustively listed every fucking feature as opposed to just the
-ones that fucking matter."
+**What broke:** exhaustively listing all 38 product features — repeating
+obvious status words like "Live" over and over — buried the eight features
+that actually affected the economy question.
 
 **After:** one slide, "The features that shape our economy, today and in the
 next version", with eight rows such as "Lessons | Energy: 1 per correct step,
@@ -318,12 +330,14 @@ is something he already knows.
 **Before:** "Intended journey at a glance" drawn in the same five-box layout as
 today's journey, with the changes only in small subtext.
 
-**He said:** "The differences between 9 and 11 are not clear enough."
+**What broke:** hiding the proposed changes in tiny subtext inside an identical
+five-box layout made the difference between today's journey and the proposal
+hard to spot without reading side by side.
 
 **After:** each change as large cyan text in its box ("Coached hand first",
 "Says back their goals", "A reward and a next step", "A personal journey"),
 the stage names small above, the unchanged stage dimmed and dashed, and one
-legend line. He later pointed agents at this slide as the model for drawing a
+legend line. That visual pattern became the standing model for drawing a
 journey.
 
 **Why it works:** the eye lands on what changes.
@@ -334,8 +348,9 @@ journey.
 Play vs AI with no cap", with a note beside it that this added 4 minutes a
 week.
 
-**He said:** "you show me there was an experiment but you didn't tell me
-anything about it... Is that during this capped period?"
+**What broke:** showing an experiment outcome without stating when it ran, who
+was in each group, or what condition was live forced the reader to stop and
+ask whether it overlapped a later cap change.
 
 **After:** "The Practice vs AI experiment ran August 7 to 27, before there was any
 game limit. A random half of new users got Practice vs AI with unlimited games;
@@ -355,9 +370,9 @@ another agent made.
 one name per thing): "A day without a lesson is a day the player passed over
 the default.", and several slides about "the lesson-day lead".
 
-**He said:** "What is a fucking lesson day? You're using terminology that
-makes no fucking sense... Your word choice is just fucking foreign and
-cryptic."
+**What broke:** inventing analysis-internal jargon ("lesson day", "lead",
+"passed over the default") sounded foreign and cryptic to a reader landing on
+the slide cold, even when used consistently across slides.
 
 **After:** no "lesson day", "lead", or "passed over the default" on any slide.
 "More users come back the day after a lesson: 75% against 61% after other
@@ -375,8 +390,9 @@ though it is longer.
 difference in how many players come back, and the headlines after it leaned
 on it: "Lessons the player went looking for show the same gap".
 
-**He said:** "You keep referring to this gap between slides 13 and 19 and I
-keep being confused by what gap you're talking about."
+**What broke:** carrying forward "this gap" across slides 13 to 19 forced a
+reader jumping into any slide to hunt backward to figure out which gap was
+being discussed.
 
 **After:** "Lessons users went looking for are followed by as many returns",
 "Energy explains about 3 of the 10 extra returns after a lesson", "Leave out

@@ -2,53 +2,47 @@
 
 ## Who is reading
 
-A senior engineer and the company's CEO. He built much of the system. He
-does not hold it in working memory today, and he says so:
+A senior engineer and the company's CEO. He built much of the system, yet he
+does not hold yesterday's plan, an agent's session, or an earlier draft in
+working memory when he opens a page. Every report and slide has to be
+self-contained in plain English as if he is arriving cold from unrelated work.
 
-- "pretend I'm not familiar with the fucking plan and just in plain English
-  what's going on."
-- "I know for you it's obvious because you're thinking linearly right now
-  but I've been working on this for 2 days. I don't know what an earlier
-  reconstruction is. The slide just has to be contained."
+He wants the plain sentence about what happened first and the exact technical
+term second — once a change is stated clearly (for example, explaining a pair
+of incompatible builds in plain English), he maps it straight onto the
+engineering reality without needing technical terms defined.
 
-He wants the plain sentence and then the exact term, in that order:
-
-- "what does that mean in plain english this pair thing" and then, once
-  told, "are you saying its a reverse incompatible build?"
-
-He reads to decide, not to admire coverage:
-
-- "I don't care about receipts. I care about good headlines and good copy."
-- "Just tell me the fucking caveat. I don't want to read all this."
-- "What's, in plain English, what's between us and the plan being done?"
+He reads to decide, not to admire coverage or audit receipts: lead with the
+direct takeaway, surface any decision-changing caveat immediately instead of
+burying it under pages of buildup, and state plainly what stands between today
+and done.
 
 ## The two edges
 
-Both of these are rejections. The skill has to avoid both at once.
+Both failure modes get rejected. Good prose avoids both at once.
 
-Too dense:
+**Too dense (writer-coded):**
+- Dropping bare internal labels like `W3` into prose forces the reader to stop
+  and ask what the label means.
+- Shortness alone never fixes density: a 54-word status post full of private
+  shorthand and compressed clauses still fails to parse.
+- Writing in internal pipeline jargon rather than user-facing behavior forces
+  the reader to reconstruct what users actually see.
+- Automated Slack alerts written in raw system telemetry read like machine
+  logs rather than human status.
 
-- "stop saying W3. I don't know what fucking W3 is. Talk in English."
-- "I can't even understand what the fuck you're saying. It's so confusing."
-  (on a 54-word post; shortness did not save it)
-- "you're not speaking in user facing terms it's hard to fucking understand
-  what you're saying"
-- "The problem is that the fucking alerts in Slack mean nothing. They're
-  written for robots not humans."
+**Too simple (talking down):**
+- Stripping real technical component names down to generic placeholders like
+  "App" and "Analytics" over-corrects and talks down to an engineering
+  founder.
+- Explaining elementary engineering or product concepts (defining how a pull
+  request or a funnel works) wastes attention.
+- Framing obvious facts as profound insights before delivering the actual
+  finding undermines trust.
 
-Too simple:
-
-- "yeah its like one tick too dumbed down. I'm an engineer I just don't want
-  to be overwhelmed all at once but I dont' want to be spoken to like a
-  child." (on a chart that renamed real components to "App" and "Analytics")
-- "you're literally defining a fucking wheel."
-- "You're stating the obvious shit in a way like it's insightful before you
-  give the actual feedback."
-
-Both at once, which is the usual shape of an agent report:
-
-- "You're over explaining and under explaining simultaneously." (method and
-  history piled up; the one load-bearing fact missing)
+**Both at once (the usual agent failure):**
+- Piling up method history and obvious context while leaving out the one
+  load-bearing business fact simultaneously over-explains and under-explains.
 
 The calibration that follows:
 
@@ -63,51 +57,52 @@ The line is ownership: his world's words need no help; the writer's process
 words need replacing. Keep the real component names. Simplify the sentence
 and the pacing, not the vocabulary of the field. Never make it wordier.
 
-## What he says when it is right
+## Examples that landed cleanly
 
-- "Great." after: "Direct answer: Yes, the Fully Activated source is
-  refreshing again. All three lookalike rings are Active/Normal. Only Android
-  0-1% is currently delivering. All performance analysis has been removed."
-  A direct answer, three short facts, nothing else.
-- "C is good post it" after the shortest of three drafts: "You're right,
-  that's a crash on our side and it's in our logs. Fix is in flight, probably
-  out tomorrow. Sorry about that one."
-- "yeah v3 is good post it" after a draft that deleted a coined term and
-  said the idea in plain words.
-- On a findings report: "not just 'I saw it 17 times,' but 'I check the data
-  and it seems like it happens a lot.' That's acceptable, right? It's useful
-  even." Observation plus frequency, in plain words, no verdict on intent.
+- **A direct answer with zero filler:** "Direct answer: Yes, the Fully
+  Activated source is refreshing again. All three lookalike rings are
+  Active/Normal. Only Android 0-1% is currently delivering. All performance
+  analysis has been removed." One direct answer, three concrete facts,
+  nothing else.
+- **Short, human ownership:** "You're right, that's a crash on our side and
+  it's in our logs. Fix is in flight, probably out tomorrow. Sorry about that
+  one." Chosen over longer, more hedged drafts.
+- **Plain phrasing over coined labels:** replacing a session-invented label
+  with a plain clause immediately unblocked approval on the next revision.
+- **Observation plus frequency, without guessing intent:** reporting both what
+  was seen in the data and how frequently it occurs gives the reader useful
+  signal without editorializing about why or lecturing on intent.
 
-## Shapes he has accepted
+## Shapes that work
 
-One unhedged sentence on top. "put a single top level commander's directive
-at the top. that should be one unmistakable sentence, not hedged, not said in
-soft language, and then put your tables beneath in your document." The
-message, not the damage: a bad number enters afterward as the priced cost of
-the story, never as the headline.
+**One unhedged sentence on top.** Open with a single unmistakable top-level
+directive or takeaway in plain, direct language, with supporting tables below
+it. Lead with the message rather than drama: a bad number enters afterward as
+the priced cost of the story, not as a sensationalized opener.
 
-Business outcome first, initiative second, tasks last. "It should just be
-simple tables and it should boil things down into what top-level initiative
-this fits under. We should think about tasks second and the business outcome
-first."
+**Business outcome first, initiative second, tasks last.** Organize simple
+tables around the top-level business outcome and initiative first, putting
+execution tasks underneath rather than opening with a flat list of chores.
 
-Tables for the status of many things. Every cell a sentence. "Give me a
-table, easy to read." For notes columns: "a few words, five or seven words,"
-with a separate detail column if needed.
+**Tables for the status of many things.** Keep every status cell readable and
+complete; for compact notes columns, hold entries to roughly five to seven
+words and move longer context into a separate detail column when needed.
 
-Numbered steps for plans; numbered answers to numbered questions. "show me
-the plan in numbered steps, simple to understand."
+**Numbered steps for plans; numbered answers to numbered questions.** Keep
+plans easy to follow in ordered steps so the reader can refer to any step by
+number.
 
-Method at the bottom or in a separate file. "Just the process up top and
-then a sample report at the bottom was fine." Do not churn the structure
-between editions.
+**Method at the bottom or in a separate file.** Put the substance and process
+up top and place sample outputs or methodology at the bottom, keeping the
+structure stable across recurring editions rather than churning the layout.
 
-Time tables: weeks or months across the top, newest on the left, metrics as
-rows. Vertical lists newest first. Charts flow left to right in time.
+**Time tables and direction.** Weeks or months run across the top with newest
+on the left and metrics as rows. Vertical lists run newest first. Charts flow
+left to right in time.
 
-Decisions: one plain question, the two or three choices in words, what each
-one changes. "What the fuck are you asking me in plain English?" is the
-response to anything else.
+**Decisions.** Ask one plain question with the two or three real choices in
+words and what each one changes. Anything more convoluted leaves the reader
+wondering what decision is actually being requested.
 
 ## A status row, built to the shape
 
@@ -160,12 +155,10 @@ all cancellations, not errors.
 | Android | 353 | 73 (20.7%) | 232 (65.7%) | 17 (4.8%) | 31 (8.8%) |
 | iOS | 222 | 122 (55.0%) | 87 (39.2%) | 4 (1.8%) | 9 (4.1%) |
 
-## The one he pointed at
+## A model daily update
 
-On 2026-08-11 an automated Slack update posted this, and he replied to the
-whole channel: "this is my actual morning report I look at its designed to
-make sense to human beings." Verbatim (source:
-`/Users/aelaguiz/workspace/psagentspace/research/2026-08-17-weekly-comms/slack-2026-08-10_to_2026-08-17.md`):
+An automated morning Slack update (August 11, 2026) that landed cleanly as a
+human-readable report worth reading every morning:
 
 > **Daily update: app + revenue health** (automated morning sweep; full detail in the link at the bottom)
 >

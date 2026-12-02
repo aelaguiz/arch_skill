@@ -68,11 +68,14 @@ make install
   user-visible change absent from the enumerated list, or a dead embedded
   image means not merge-ready. Open every embedded image, confirm it renders,
   and confirm it plausibly shows what its caption claims.
-- Never apply, remove, or edit user-facing approval or waiver labels (for
-  example `ufc-approved` / `ufc-waived`); those are human-only. A push that
-  changes user-facing surfaces after approval invalidates that approval: flag
-  that the PR needs fresh human review of the updated screenshots instead of
-  treating it as merge-ready.
+- Check the target repository's `AGENTS.md` and merge contract for which
+  user-facing approval or waiver labels (for example `ufc-approved` /
+  `ufc-waived`) a pod agent may apply — and what documented approval evidence
+  that requires — versus which labels remain human-only. Never apply a label
+  whose contract test is not met, and never fabricate approval. A push that
+  changes user-facing surfaces after approval invalidates that approval: update
+  the screenshots and obtain fresh review and approval under the repo's
+  contract instead of treating the PR as merge-ready.
 - Prefer one branch, one PR, one coherent follow-through loop. Do not fork the work into side branches or parallel PRs unless the user explicitly wants that.
 - After each accepted change, run the smallest relevant verification, push to the same PR branch, and continue polling.
 - Stop at merge-ready. Do not click merge, enable auto-merge, or queue the PR unless the user separately asks for that.
@@ -162,8 +165,8 @@ Consider the loop complete only when all of these are true:
 - Required checks are green, or otherwise in the repo's accepted merge-ready state.
 - The branch is mergeable, not conflicted, and not blocked on being behind base.
 - The `## User-Facing Changes` section matches the current head: the list is
-  complete, every image renders, and any required human approval or waiver
-  label is in place for this head, not an earlier one.
+  complete, every image renders, and any required approval or waiver label
+  is in place under the repo's contract for this head, not an earlier one.
 - Every accepted, partially accepted, declined, or already-fixed review item has a reply on the thread that raised it.
 
 ## Output expectations

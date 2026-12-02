@@ -16,12 +16,12 @@ with it, and blend shapes when a deck serves two jobs.
 - A deck that orients Amir on something new
 - A deck for a teammate
 - How dense, measured
-- How his apparent contradictions resolve
+- How apparent tensions resolve
 
 ## An advisor or investor meeting
 
-- **Density:** the lowest of any deck. "Focus on clarity around the few most
-  fundamental things rather than lots of detail."
+- **Density:** the lowest of any deck — focus on crisp clarity around the few
+  most fundamental things rather than piling on supporting detail.
 - **Opens with** the reader's worry, answered, then the story. If they are
   coming in worried about money, money comes first.
 - **Numbers:** measured results only. A seed-stage company does not put
@@ -41,7 +41,8 @@ with it, and blend shapes when a deck serves two jobs.
 ## The team's weekly focus deck
 
 - **Co-authored.** Build the front simply and leave later slides as titled
-  placeholders until he settles the front. "You went too far without me." His
+  placeholders until he settles the front — filling out the full downstream
+  deck ahead of him locks in assumptions he has not signed off on. His
   thinking out loud is thinking, not an instruction; he did not name owners
   just because he mentioned names.
 - **His words.** The whys, the outcomes, and the priorities are his lines.
@@ -55,8 +56,9 @@ with it, and blend shapes when a deck serves two jobs.
 
 ## A decision or approval deck
 
-- **Opens with** his goals as you read them ("correct it if we read you
-  wrong"), then the priorities ranked by the size of the opportunity.
+- **Opens with** his goals as you read them (stated clearly so he can correct
+  your reading immediately if it missed), then the priorities ranked by the
+  size of the opportunity.
 - **One decision per slide**, each carrying its status in the kicker, the
   recommendation as the headline, the economics (cost beside the payers it
   brings; for moving money, where from, where to, how much), how it differs
@@ -66,8 +68,8 @@ with it, and blend shapes when a deck serves two jobs.
 - **Commit.** Give the likely read and a recommendation on every open
   question. About 70% sure is enough to recommend at this stage. Firm is not
   bare: the slide shows what you looked at and what it showed, then what you
-  propose. A confident line with a light reason under it reads to him as
-  "just designing what seems good".
+  propose. A confident headline with thin reasoning underneath reads like
+  arbitrary taste rather than evidence-backed design.
 - **Long is fine** when every slide is one clear decision. A deck he signs as
   a whole is the exception (next section).
 - **Planning is not deciding.** While he is still shaping a plan, explain it
@@ -94,9 +96,11 @@ hunting for what changed.
 ## A research deck
 
 - **Complete.** One case per slide, the real screens in journey order, the
-  real numbers. "a complete unpack, not one slide with fucking assertions".
-- **Findings, few verdicts.** "give me all the information you can find. I
-  will make my own judgements." A short version still opens the deck.
+  real numbers — unpack every real example thoroughly rather than compressing
+  assertions onto a single slide.
+- **Findings, few verdicts.** Surface all the concrete evidence you found so
+  he can draw his own conclusions, while still opening with a crisp short
+  version.
 - **Their business, not ours.** A report about competitors covers the
   competitors; our opportunity goes in a separate deck or section when asked.
 - **Estimates over "unknown"**, each labeled as an estimate with its company,
@@ -109,8 +113,10 @@ hunting for what changed.
 
 - **Four parts, in order:** the goal and what it must account for; the user
   journey; the mocks in journey order; the supporting analysis. Superseded
-  drafts go to the back. What makes a journey whole, and how it is drawn, is
-  the product's own rule: for Poker Skill, psbrain's `pods/procedures.md`, "A fully formed user journey".
+  drafts go to the back. What makes a journey whole, and how it is drawn,
+  follows the product's journey guidance: for Poker Skill, `$pod-system`'s
+  `references/processes-roadmaps-plans-procedures-people.md` and `PROC-2`,
+  "Prepare a user-facing feature for Amir's review".
 - **Today, then ours.** Show what exists today (ours or a competitor's, real
   captures), then what replaces it (or a plain "nothing" when it goes),
   each proposal as a mock in our app's own style, as many
@@ -121,23 +127,24 @@ hunting for what changed.
 
 ## A deck that orients Amir on something new
 
-- **Short and visual.** "Make it so that it's not text-dense and it's more
-  visual and easy to follow for me."
+- **Short and visual.** Keep slides visual and easy to follow rather than
+  packing them with dense explanatory text.
 - **Describe before prescribing.** While he is still forming the picture,
   show what exists and how it works; hold next steps until he asks for them.
 - **Simple first, then a layer at a time.** Open on the plainest picture of
   the whole, add one piece per slide, and show the full system only after its
-  pieces. The whole flow on one slide is "way too complicated". Spend slides
-  where several pieces interact; a routine step needs none.
-- **Known problems are a plain list, not the headline.** "I know there's
-  plenty of fucking bugs. That's not the headline. That's just a slide that
-  lists them out". They come after the picture of how it works. A finding
-  that overturns something he is building on still goes first.
+  pieces. Dumping the entire flow onto one slide overwhelms on sight. Spend
+  slides where several pieces interact; a routine step needs none.
+- **Known problems are a plain list, not the headline.** Put known bugs on a
+  plain summary slide after showing how the system works rather than leading
+  with them as the story. A finding that overturns something he is building on
+  still goes first.
 - **When he is stuck on a question, lay out the problem, not your answer:**
   what he is trying to get, what pulls against what, the unknowns, and the
   assumptions, so that he can reason his way to it and trust where he lands.
-- **Assume no memory of it.** "assume I completely forgot what the fuck is in
-  this entire feature stack over the last week."
+- **Assume no memory of it.** Write as if he has completely forgotten every
+  detail of the feature stack since last week, so every slide stands on its
+  own.
 
 ## A deck for a teammate
 
@@ -167,24 +174,26 @@ paragraph: a daily deck whose slides carry about 160 words in caption
 paragraphs and two-finding headlines is the deck he could not read. A dense
 slide still says one thing in its headline.
 
-## How his apparent contradictions resolve
+## How apparent tensions resolve
 
-- **"Overly concise" and "too dense."** Both were fixed the same way: more
-  slides, each holding one step or one change in full sentences. Add slides,
-  not words per slide, and never remove the context a reader needs.
-- **"200 clear slides" and "about 20 slides."** Both say don't stuff. A
-  decision deck is long because each idea gets its own slide; a meeting deck
-  has a short main story and an appendix deck.
-- **"Make it visual" and "too stylized."** Visual means the real thing shown
-  faithfully. A model whose credibility matters is a plain table; a strategic
-  idea can be an illustration.
-- **"Just a table" and "unreadable rows."** Tables hold exact values and
-  atomic data. Findings and recommendations never get compressed into rows.
-- **Verdicts.** Decision decks recommend. Research and orientation decks
-  present what is known until he opens a decision. No deck project-manages.
-  "No verdicts" never means no reading: a deck whose titles only name the
-  data is "a data dump". He wants the data on the slide and what you make of
-  it beside it, so he can see for himself whether you are right.
+- **Too terse vs. too dense.** Both have the same fix: add slides, each
+  holding one step or one change in full sentences. Never stuff more words
+  onto one slide, and never strip out the context a cold reader needs.
+- **Long decks vs. short decks.** Both avoid stuffing. A decision or research
+  deck can run long because each idea earns its own clear slide; a meeting
+  deck keeps a short main story and moves detail into a linked appendix deck.
+- **Visual vs. over-stylized.** Visual means showing the real thing
+  faithfully. A financial or metric model whose credibility matters belongs in
+  a plain table; a strategic concept benefits from a clean illustration.
+- **Clean tables vs. unreadable rows.** Tables hold exact values and atomic
+  data. Findings and recommendations belong as separate slides rather than
+  packed into cramped table rows.
+- **Verdicts vs. open evidence.** Decision decks recommend; research and
+  orientation decks lay out what is known until he opens a decision. No deck
+  project-manages. Holding back verdicts never means skipping interpretation:
+  a deck whose titles only name tables reads like a raw data dump. Put the
+  data on the slide and your reading beside it so he can check whether your
+  reading holds.
 - **His words in the deck, your bookkeeping out of it.** His goals, his
   limits, his to-dos, and the assumptions he has to settle go at the front,
   in his terms, when he asks for them there. A log of your own changes is
@@ -194,9 +203,9 @@ slide still says one thing in its headline.
   number honest ("worst case", "hypothetical") stays on the slide.
 - **The past.** History is evidence of what is achievable at our best. It is
   never the frame the deck is narrated against.
-- **An early "great".** A first "This is great" approves the concept and the
-  shape, not the density. He rejected the same mock's six-row recommendation
-  table a day later.
+- **Early approval of concept vs. final density.** Initial enthusiasm approves
+  the concept and overall direction, not dense slide layouts — a six-row
+  recommendation table on an otherwise approved mock was rejected a day later.
 - **One deck or a new one.** Updates to a project go into that project's deck.
   A new research question, or a plan that would be buried, gets its own deck,
   linked from both.

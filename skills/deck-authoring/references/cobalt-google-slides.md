@@ -25,8 +25,8 @@ slides exist and look right.
   deck, contents, section divider, answer with supporting text, stat tiles and
   a hero number, paired chart cards, full-width chart, table, callouts and
   status, palette, sources and closing. Slides 2 and 11 are guides; never ship
-  them. The template supplies the look, not the story: "the template's a look
-  and feel not a narrative flow."
+  them. The template supplies the visual look and feel, not a fixed narrative
+  flow.
 - **No theme to import.** Every Cobalt deck, the template included, is Simple
   Light with explicitly styled elements on BLANK slides. You copy the deck or
   draw slides in its style.
@@ -40,8 +40,8 @@ slides exist and look right.
   headline, the content, then a footer with a hairline: "Poker Skill · <deck
   name>" on the left, the section and page number on the right. When a pod
   sends the deck, its name goes in that footer ("Poker Skill · Growth pod ·
-  <deck name>") and on the cover, so he knows whose deck it is before its
-  first claim (Amir, November 12: "so I don't have to guess").
+  <deck name>") and on the cover, so he knows which pod sent the deck before
+  its first claim without having to guess.
 - **Us beside others:** our column first, marked with a Cobalt blue header
   and tinted cells.
 - **Charts:** the palette in fixed order starting at `#0D89AB` (then
@@ -50,7 +50,8 @@ slides exist and look right.
   label beside them. A chart image has no title or source of its own, since
   the headline and the notes carry them, and is drawn at the size of the box
   it fills so its labels are not shrunk below the slide's text.
-- **Copy rules:** "Poker Skill" is two words. No em dashes in slide text.
+- **Copy house style:** "Poker Skill" is two words; keep slide text direct and
+  free of formulaic filler or cluttered punctuation (`$readable-reports`).
 
 ## Making a new deck
 
@@ -71,25 +72,25 @@ slides exist and look right.
 
 ## Building slides from code
 
-- **Primitives:** `/Users/aelaguiz/workspace/psbrain/scripts/cobalt_slides/cobalt.py`
+- **Primitives:** psbrain's `scripts/cobalt_slides/cobalt.py`
   draws Cobalt slides on BLANK pages: `Slide.frame` (kicker, headline,
   footer), `Slide.divider` (number, title, one sentence, the part's slides),
   `text`, `table`, `image`, `box` and `line` for native diagrams, `callout`,
   `pill`, `numbered`, and `batch` for the API call with retries. Its footer
   label is hard-coded; set your own. The psbrain house footer
-  (`/Users/aelaguiz/workspace/psbrain/projects/milkshake/pricing-comps/deck/helpers.py`)
+  (psbrain's `projects/milkshake/pricing-comps/deck/helpers.py`)
   prints each slide's number when the builder sets `helpers.PAGE` to a function
   from slide id to slide number before building; a builder without it must draw
   the number itself.
 - **A complete builder to copy from:**
-  `/Users/aelaguiz/workspace/psagentspace/research/2026-10-02-energy-lesson-start/deck/build.py`
+  psagentspace's `research/2026-10-02-energy-lesson-start/deck/build.py`
   creates the deck from the template, keeps the deck ID in `deck.json`,
   shares images only while they are placed, writes speaker notes, audits text
   fit on `--dry`, rebuilds single slides with `--only=`, and renders with
   `--render`. Its `upload_images.py` resizes and uploads screenshots and saves
   the file map after every upload. Copy the mechanics; write your own slides.
 - **Words-file decks:**
-  `/Users/aelaguiz/workspace/psagentspace/scripts/growth_deck/growth_deck.py`
+  psagentspace's `scripts/growth_deck/growth_deck.py`
   builds a deck from a Markdown words file (cover, numbered calls, tables,
   two-column slides with charts and big numbers) and renders it. It draws no
   pictures and no dividers, so it suits text-and-number decks such as the
@@ -98,7 +99,7 @@ slides exist and look right.
   and one ordered list of slides grouped into sections, so the dividers, the
   cover's contents, the footers, and every cross-reference come from the same
   list. Run
-  `python3 /Users/aelaguiz/workspace/psbrain/scripts/cobalt_slides/text_fit.py <requests.json>`
+  `python3 <psbrain>/scripts/cobalt_slides/text_fit.py <requests.json>`
   on the dry run's request dump and build only at zero issues. It measures
   text with the real fonts and flags wrapped headlines and labels, text
   running past its box or into the footer, overlaps, and text off the edges.
@@ -123,9 +124,11 @@ slides exist and look right.
 - **Mocks:** GPT Image copies text from its references and drifts in
   characters and palette, so read every mock's on-screen copy at slide size
   before it goes on, and label each mock on the slide.
-- **Marking a real screenshot:** when the product's own rule calls for a mark
-  (for Poker Skill, psbrain's `pods/procedures.md`, "A fully formed user journey", says when), draw it as a native shape over
-  the placed image; never edit its pixels by hand.
+- **Marking a real screenshot:** when the product's journey guidance calls for
+  a mark (for Poker Skill, `$pod-system`'s
+  `references/processes-roadmaps-plans-procedures-people.md` and `PROC-2`),
+  draw it as a native shape over the placed image; never edit its pixels by
+  hand.
 - **Alt text:** `createImage` sets none. Follow each one with an
   `updatePageElementAltText` request on the same object ID whose description
   says what the image shows.
@@ -150,10 +153,10 @@ renders are for looking.
   the whole deck (`$contact-sheet-builder`, or six pages to a sheet) to judge
   the sequence.
 - The export refuses very large or image-heavy decks
-  (`exportSizeLimitExceeded`). Then use
-  `/Users/aelaguiz/workspace/psbrain/scripts/cobalt_slides/split_export.py`,
-  which exports the deck in slices, or `thumbs.py` beside it for a few slides.
-  Per-slide `getThumbnail` calls are quota-limited and stall after a few dozen.
+  (`exportSizeLimitExceeded`). Then use psbrain's
+  `scripts/cobalt_slides/split_export.py`, which exports the deck in slices,
+  or `thumbs.py` beside it for a few slides. Per-slide `getThumbnail` calls
+  are quota-limited and stall after a few dozen.
 - The rendered PNGs are also what the cold reader gets.
 
 ## Revising a live deck
@@ -176,9 +179,9 @@ renders are for looking.
   build fails instead of landing on an edit made while it ran.
 - Rebuild only the slides that changed. Inserting or removing a slide shifts
   every later page number: rewrite the other footers in place with one
-  page-scoped `replaceAllText` each instead of rebuilding the deck. A small
-  edit that turns into a full rebuild costs him time ("wtf 18 minutes to put
-  in fucking dividers").
+  page-scoped `replaceAllText` each instead of rebuilding the deck. Letting a
+  small divider insertion trigger a full deck rebuild wastes 15 to 20 minutes
+  when in-place footer replacement finishes in under two.
 - Make a backup copy with `gws drive files copy` before replacing a deck's
   slides wholesale.
 
