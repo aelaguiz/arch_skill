@@ -1,58 +1,55 @@
-# Prompt Pattern Contract
+# Prompt Pattern Reference
 
-This file is the contract for what a good prompt must contain and where each kind of guidance belongs.
+This file is a menu of concerns a durable prompt may need, how layers separate mission from mechanics, and the anti-patterns that break judgment. Include only the concerns that change behavior for the task.
 
 ## Table of contents
 
-- Ordered flow and section ownership
+- Concerns in a durable prompt
 - High-leverage sections that create richness
 - Lightweight prompt shape
 - Commander's intent and completion-line contract
 - Fatal anti-patterns
-- Section-placement rules
+- Placing repairs at the owning layer
 - Final self-check
 
-## Ordered flow and section ownership
+## Concerns in a durable prompt
 
-This is the full contract shape for durable prompts. Do not force every casual
-prompt-writing ask into every section. For ordinary one-shot prompts, keep only
-the parts that change behavior: role, goal, context, constraints, output shape,
-and completion rules.
+Treat this list as a menu of concerns rather than a required 15-section order. Omit any concern that does not change behavior, reorder when natural prose reads more clearly (such as an open expert consultation), and for ordinary one-shot asks keep only the few elements that change quality (role, goal, context, constraints, output shape, and completion rules).
 
-1. **Title + single-job preamble**
-   - State the only job and make it clear the prompt is binding.
-2. **Identity & mission**
-   - Say who the agent is, what it is optimized for, and why its work matters.
-3. **Success / failure**
-   - Spell out what good and bad look like in concrete terms.
-4. **Non-goals**
-   - Name what the prompt must not do.
-5. **System context**
-   - Explain the larger system or downstream impact.
-6. **Inputs & ground truth**
-   - Clarify what is authoritative, optional, and unavailable.
-   - For a model-agent brief, distinguish user- or source-backed outcomes,
-     facts, decisions, and constraints from caller hypotheses, preferences,
-     and suggested evidence paths. Useful conjecture may travel, but it must
-     remain challengeable.
-7. **Tools & calling rules**
-   - Say what tools exist, when to call them, and what not to do.
-8. **Operating principles**
-   - State the governing reasoning rules and tie-breaks.
-9. **Process**
-   - Teach the model how to think through the job in order.
-10. **Quality bar**
-   - Make the good outcome vivid and contrast it with bad output.
-11. **Output contract**
-   - State exactly what must be returned and how it should be validated.
-12. **Error / reject handling**
-   - Define fail-loud conditions and what should not count as fatal.
-13. **Examples**
-   - Show good and bad patterns with rationale.
-14. **Anti-patterns**
-   - Name the shortcuts that will poison the prompt.
-15. **Checklist**
-   - Give a compact final review loop.
+- **Title + single-job preamble**
+  - State the only job and make it clear the prompt is binding.
+- **Identity & mission**
+  - Say who the agent is, what it is optimized for, and why its work matters.
+- **Success / failure**
+  - Spell out what good and bad look like in concrete terms.
+- **Non-goals**
+  - Name what the prompt must not do.
+- **System context**
+  - Explain the larger system or downstream impact.
+- **Inputs & ground truth**
+  - Clarify what is authoritative, optional, and unavailable.
+  - For a model-agent brief, distinguish user- or source-backed outcomes,
+    facts, decisions, and constraints from caller hypotheses, preferences,
+    and suggested evidence paths. Useful conjecture may travel, but it must
+    remain challengeable.
+- **Tools & calling rules**
+  - Say what tools exist, when to call them, and what not to do.
+- **Operating principles**
+  - State the governing reasoning rules and tie-breaks.
+- **Process**
+  - Teach the model how to work through the job (ordered when sequence matters, principles when route should stay open).
+- **Quality bar**
+  - Make the good outcome vivid and contrast it with bad output.
+- **Output contract**
+  - State what must be returned and how it should be validated.
+- **Error / reject handling**
+  - Define fail-loud conditions and what should not count as fatal.
+- **Examples**
+  - Show good and bad patterns with rationale.
+- **Anti-patterns**
+  - Name the shortcuts that will poison the prompt.
+- **Checklist**
+  - Give a compact final review loop when the task carries real omission risk.
 
 ## High-leverage sections that create richness
 
@@ -138,20 +135,14 @@ The test is simple:
 
 If yes, the prompt is teaching memorization, not reasoning.
 
-## Section-placement rules
+## Placing repairs at the owning layer
 
-If the problem is:
-- mission drift or local-action obsession: fix `Identity & mission` and `Success / failure`
-- weak judgment or poor triage: fix `Operating principles` and `Process`
-- prompt is overbuilt for a simple ask: collapse to role, goal, context, instructions, output, and completion rules
-- prompt has the wrong shape for the job: consult `prompt-types-and-selection.md` and add only the missing lens
-- missing boundaries: fix `Non-goals`
-- generic or ungrounded output: fix `System context` and `Quality bar`
-- structurally correct but still flat or low-agency: deepen `System context`, `Quality bar`, and `Examples`
-- output shape is ambiguous or hard to debug: fix `Output contract`, `Error / reject handling`, and add rationale where choices matter
-- answer must be grounded but evidence behavior is vague: fix `Inputs & ground truth`, `Tools & calling rules`, `Output contract`, and completion rules
-- examples acting like rules: fix `Examples` and maybe extract the real principle upward
-- inaccessible context: fix `Inputs & ground truth` and remove the dependency
+When a prompt fails, fix the highest layer that owns the misunderstanding and delete lower-level rules made redundant by that fix.
+
+- **Wrong goal or local-action obsession:** fix mission, stakes, and success/failure at the top rather than adding guardrails to the step list.
+- **Ungrounded claims or phantom context:** fix ground truth, accessible sources, and evidence rules rather than polishing tone or adding phrasing bans.
+- **Rigid edge-case handling or examples acting as rules:** lift the transferable intuition upward into principles (with `$intuition-building`) and demote specific cases into contrasting examples.
+- **Ceremony outweighing the task:** strip unnecessary layers down to the smallest shape that still governs the work.
 
 ## Final self-check
 

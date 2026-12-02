@@ -69,32 +69,40 @@ next time: python3 <script> read <full id> --after <last time>
 - When AI Manager left copies of one session in several account folders, the
   most recently written copy is read and the others are listed.
 - `context` entries are text the runtime injected rather than anyone typing
-  it: Codex environment and instruction blocks, Claude meta messages. Claude
-  `<system-reminder>` blocks are removed from user turns. Reasoning and
-  thinking blocks are left out.
+  it: Codex XML context/instruction envelopes, Claude meta messages and XML
+  task/command notices. Claude `<system-reminder>` blocks are removed from
+  user turns. Pi and Prime non-accounting `custom_message` entries appear
+  labelled `custom:<customType>` and `agent_status` entries appear as
+  `status`. Reasoning and thinking blocks are left out.
 - `continues:` comes from the summary a continued Claude session opens with,
   which names the transcript it came from ("read the full transcript at:").
-  Each earlier session is opened the same way, nearest first. One that is no
-  longer on this machine prints `(not on this machine: <path>)`.
+  Each earlier session is opened the same way, nearest first, back to the
+  start (cycle-guarded). One that is no longer on this machine prints
+  `(not on this machine: <path>)`.
 - `--yours` prints only what the user typed, in this session and every
   earlier one it continues, oldest first, each line tagged with its session.
-  Tool output, compaction summaries, notifications and injected context are
-  left out, and a slash command prints as `/name args`. A message sent while
-  a turn was running, which Claude stores as a queue entry rather than an
-  ordinary message, is included at the time it arrived. It prints every
-  message (`--last` still limits it), with up to 2,000 characters each, and
-  writes them in full to `yours.md`. Its `next time:` line keeps `--yours`.
+  Tool output, compaction summaries, runtime XML notifications, and injected
+  context are left out, and a slash command prints as `/name args`. A message
+  sent while a turn was running, which Claude stores as a queue entry rather
+  than an ordinary message, is included at the time it arrived. On stdout it
+  prints every message (`--last` still limits it), with up to 2,000 characters
+  each (unless `--full` or `--max-preview-chars 0` is passed), and writes them
+  untruncated to `yours.md` and `entries.jsonl`. Its `next time:` line keeps
+  `--yours`.
 - `memory:` lists Claude memory folders with anything in them, for the
   project folder and each folder above it, since Claude keys memory by the
   repo root. `instructions:` lists `AGENTS.md` and `CLAUDE.md` in those
   folders, plus the user's Claude or Codex instructions file.
 - `--after <time>` keeps entries after that time, compared to the second.
-  `--last <n>` sets how many entries print (default 40; `0` prints all).
-  `--max-preview-chars` sets each printed line's length (default 300).
-- The run folder holds `transcript.md` (every entry, or every entry after
-  `--after`, with long entries cut: tool calls and results at 1,500
-  characters, replies at 4,000, prompts at 6,000, compaction summaries at
-  8,000), `entries.jsonl`, and `errors.jsonl`.
+  `--last <n>` sets how many entries print on stdout (default 40; `0` prints
+  all). `--max-preview-chars <n>` sets each printed stdout line's length
+  (default 300, or 2,000 for `--yours`; `0` disables stdout truncation).
+  `--full` prints full untruncated entry text and full tool-call payloads to
+  stdout as well.
+- The run folder holds `transcript.md` (or `yours.md` with `--yours`: every
+  matching entry, untruncated, with full tool-call payloads), `entries.jsonl`
+  (untruncated, with full tool-call payloads), and `errors.jsonl`. Truncation
+  and compact tool-argument previews apply to stdout only.
 - `--claude-home`, `--codex-home`, `--agy-home`, `--prime-home`, `--pi-home`,
   and `--output-root` work as they do for the search commands.
 
@@ -102,7 +110,7 @@ next time: python3 <script> read <full id> --after <last time>
 
 Use `--machine <id or alias>` on any command. Quote names with spaces. The helper reads the installed machines skill’s `references/machines.json`, takes its SSH route, and uses the installed history helper on that machine. `--machine local` works independently of the inventory. Ordinary commands default to local. `locate` defaults to all eligible machines. Use `--machine local` on `locate` to check only this host.
 
-`--machine all` supports lookup and discovery commands. Each machine returns its own page of up to 20 hits; use a smaller `--limit` for an initial search. Choose a specific machine for `read` or `show`. A project beneath the caller’s home maps to the same relative folder under the target user’s home. An absolute path outside the caller’s home is used literally. Use `--scope all-projects` when the project is unknown. Dates such as `today` use each selected machine’s clock.
+`--machine all` supports lookup and discovery commands. Each machine returns its own page (default 20 hits via `--limit`; pass a smaller `--limit` for an initial scan or a larger one when you need more hits per machine). Choose a specific machine for `read` or `show`. A project beneath the caller’s home maps to the same relative folder under the target user’s home. An absolute path outside the caller’s home is used literally. Use `--scope all-projects` when the project is unknown. Dates such as `today` use each selected machine’s clock.
 
 In JSONL each remote hit carries `machine`, and a search hit also carries `run` for `show --machine <machine> --run <run> --id <row id>`. Full search artifacts and readable copies stay on the machine that holds the history. A complete ID lookup with no transcript exits 1. A partially searched fleet exits 3 and writes the missing machines to stderr. Matches from responding machines are still usable.
 
@@ -126,8 +134,8 @@ In JSONL each remote hit carries `machine`, and a search hit also carries `run` 
 - `--include-sidechains`: include Claude subagent JSONL, Prime `sub-*` child
   transcripts, and agy subagent conversations.
 - `--limit <n>`: default 20.
-- `--max-results <n>`: default 2000. Bounds how many results are retained and
-  written to disk; the newest are kept.
+- `--max-results <n>`: default 2000 (`0` disables the cap). Bounds how many
+  results are retained and written to disk; the newest are kept.
 - `--page <n>`: default 1.
 - `--format summary|jsonl`: default `summary`.
 - `--max-preview-chars <n>`: default bounded preview.
@@ -190,7 +198,7 @@ Each run writes:
 
 - `manifest.json`: runtime, command, cwd, scope, time range, source counts, and
   errors count.
-- `results.jsonl`: one result per line.
+- `results.jsonl`: one result per line, with untruncated `text` (`show --raw` prints it in full; default `show` bounds stdout with `--max-chars`).
 - `sources.jsonl`: stores inspected.
 - `errors.jsonl`: recoverable parse/read errors.
 

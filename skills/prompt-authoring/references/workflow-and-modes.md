@@ -1,7 +1,8 @@
 # Workflow And Internal Lanes
 
-Always read `prompt-pattern-contract.md` first. Then use this file to choose the
-right internal work lane.
+Use this file to choose the right internal work lane; read
+`prompt-pattern-contract.md` when the ask calls for a durable multi-section
+prompt or layer diagnosis.
 
 These lanes are for the agent, not the user. The user can ask in normal
 language: "write me a prompt that does this," "fix this prompt," "make this
@@ -104,7 +105,7 @@ patch it. If the failure is structural, lead with findings before rewriting.
 ## Concrete use cases
 
 1. A user says "write me a prompt that helps a support bot decide refunds." Create a compact outcome-first prompt with evidence and escalation rules if the brief implies them.
-2. A new reviewer prompt needs the preferred pattern from scratch. Create a reusable contract.
+2. A new reviewer prompt needs durable structure from scratch. Create a reusable contract from the concerns that actually change reviewer behavior.
 3. A solid prompt starts strong but devolves into keyword rules near the bottom. Refactor the brittle rules into principles, examples, or recognition tests.
 4. A prompt feels vague, repetitive, or too local-action-heavy. Audit, then patch only the failing section.
 5. A prompt has the right headings but still feels generic and low-agency. Edit or refactor, then deepen the rich sections instead of rewriting everything.

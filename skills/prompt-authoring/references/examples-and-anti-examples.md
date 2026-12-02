@@ -297,8 +297,8 @@ Why the better shape works:
   they serve the outcome instead of becoming a checklist
 - rich docs stay authoritative instead of being copied into a brittle goal
 - rich goals can live in Markdown prompt files, while paste-sized `/goal` text
-  stays inside the 4,000-character hard cap and usually closer to the
-  2,000-3,000 character working range
+  leaves comfortable headroom under Codex's 4,000-character hard cap by pointing
+  to rich source docs instead of copying them
 
 Transferable principle:
 - goal prompts should be adaptive mission briefs; use structure only where it

@@ -177,3 +177,12 @@ sys.exit(subprocess.run(['/bin/sh', '-c', sys.argv[-1]], env=env, cwd=env['HOME'
         self.agy(self.local, "one", ID)
         self.assertEqual(self.call("locate", ID, "--machine", "local").returncode, 0)
         self.assertEqual(self.call("locate", ID).returncode, 2)
+
+    def test_fleet_search_allows_limit_above_20_and_rejects_non_positive(self):
+        self.agy(self.remote, "managed", ID)
+        root = str(self.root / "runs")
+        high = self.call("sessions", "--runtime", "agy", "--machine", "all", "--limit", "50", "--output-root", root)
+        self.assertEqual(high.returncode, 0, high.stdout + high.stderr)
+        self.assertIn(ID, high.stdout)
+        zero = self.call("sessions", "--runtime", "agy", "--machine", "all", "--limit", "0", "--output-root", root)
+        self.assertEqual(zero.returncode, 2)

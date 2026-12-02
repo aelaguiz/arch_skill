@@ -1136,6 +1136,336 @@ class ReadAndHomeDiscoveryTests(unittest.TestCase):
             self.assertIn("Ask from boss.", narrowed.stdout)
             self.assertNotIn("Ask from pro3.", narrowed.stdout)
 
+    def test_full_tool_payloads_and_untruncated_disk_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home, project = Path(tmp), Path(tmp) / "project"
+            project.mkdir()
+            long_prompt = "BEGIN_LONG_USER " + ("u" * 12000) + " END_LONG_USER"
+            long_reply = "BEGIN_LONG_ASSISTANT " + ("a" * 12000) + " END_LONG_ASSISTANT"
+            path = home / ".claude" / "projects" / "-tmp-project" / f"{CLAUDE_ID}.jsonl"
+            write_jsonl(
+                path,
+                [
+                    {
+                        "type": "user",
+                        "sessionId": CLAUDE_ID,
+                        "cwd": str(project),
+                        "timestamp": now_iso(),
+                        "message": {"role": "user", "content": long_prompt},
+                    },
+                    {
+                        "type": "assistant",
+                        "sessionId": CLAUDE_ID,
+                        "cwd": str(project),
+                        "timestamp": now_iso(),
+                        "message": {
+                            "role": "assistant",
+                            "content": [
+                                {"type": "text", "text": long_reply},
+                                {
+                                    "type": "tool_use",
+                                    "id": "e1",
+                                    "name": "Edit",
+                                    "input": {
+                                        "file_path": "/tmp/demo.py",
+                                        "old_string": "OLD_SENTINEL_VALUE",
+                                        "new_string": "NEW_SENTINEL_VALUE",
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                ],
+            )
+            runs = str(home / "runs")
+            read = self.run_in_home(home, "read", CLAUDE_ID, "--output-root", runs)
+            self.assertEqual(read.returncode, 0, read.stdout + read.stderr)
+            # Compact stdout keeps file_path summary while disk artifacts keep every argument untruncated.
+            self.assertIn("| tool call | Edit: /tmp/demo.py", read.stdout)
+            run_dir = Path(re.search(r"run=(\S+)", read.stdout).group(1))
+            entries = [json.loads(line) for line in (run_dir / "entries.jsonl").read_text().splitlines()]
+            tool_entry = next(e for e in entries if e["role"] == "tool call")
+            self.assertIn("OLD_SENTINEL_VALUE", tool_entry["text"])
+            self.assertIn("NEW_SENTINEL_VALUE", tool_entry["text"])
+            transcript_text = (run_dir / "transcript.md").read_text()
+            self.assertIn("OLD_SENTINEL_VALUE", transcript_text)
+            self.assertIn("END_LONG_USER", transcript_text)
+            self.assertIn("END_LONG_ASSISTANT", transcript_text)
+
+            full_read = self.run_in_home(home, "read", CLAUDE_ID, "--full", "--output-root", runs)
+            self.assertEqual(full_read.returncode, 0, full_read.stdout + full_read.stderr)
+            self.assertIn("OLD_SENTINEL_VALUE", full_read.stdout)
+            self.assertIn("END_LONG_ASSISTANT", full_read.stdout)
+
+            yours = self.run_in_home(home, "read", CLAUDE_ID, "--yours", "--output-root", runs)
+            self.assertEqual(yours.returncode, 0, yours.stdout + yours.stderr)
+            yours_md = Path(re.search(r"readable copy: (\S+)", yours.stdout).group(1)).read_text()
+            self.assertIn("END_LONG_USER", yours_md)
+
+            search = self.run_in_home(
+                home,
+                "search",
+                "--runtime",
+                "claude",
+                "--cwd",
+                str(project),
+                "--output-root",
+                runs,
+                "END_LONG_USER",
+            )
+            self.assertEqual(search.returncode, 0, search.stdout + search.stderr)
+            search_run = Path(re.search(r"run=(\S+)", search.stdout).group(1))
+            show_raw = self.run_in_home(home, "show", "--run", str(search_run), "--id", "r0001", "--raw")
+            self.assertEqual(show_raw.returncode, 0, show_raw.stdout + show_raw.stderr)
+            self.assertIn("END_LONG_USER", show_raw.stdout)
+
+    def test_claude_continuation_chain_exceeds_20_links(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home, project = Path(tmp), Path(tmp) / "project"
+            project.mkdir()
+            ids = [f"11111111-0000-4000-8000-{i:012d}" for i in range(23)]
+            proj_dir = home / ".claude" / "projects" / "-tmp-project"
+            for i, sid in enumerate(ids):
+                rows = []
+                if i > 0:
+                    prev_path = proj_dir / f"{ids[i - 1]}.jsonl"
+                    rows.append(
+                        {
+                            "type": "user",
+                            "sessionId": sid,
+                            "cwd": str(project),
+                            "timestamp": f"2026-10-15T10:{i:02d}:00Z",
+                            "isCompactSummary": True,
+                            "message": {
+                                "role": "user",
+                                "content": f"Continued summary. read the full transcript at: {prev_path}",
+                            },
+                        }
+                    )
+                rows.append(
+                    {
+                        "type": "user",
+                        "sessionId": sid,
+                        "cwd": str(project),
+                        "timestamp": f"2026-10-15T10:{i:02d}:05Z",
+                        "message": {"role": "user", "content": f"Turn {i} from user"},
+                    }
+                )
+                write_jsonl(proj_dir / f"{sid}.jsonl", rows)
+            yours = self.run_in_home(home, "read", ids[-1], "--yours", "--output-root", str(home / "runs"))
+            self.assertEqual(yours.returncode, 0, yours.stdout + yours.stderr)
+            self.assertIn("23 messages from the user", yours.stdout)
+            self.assertIn("Turn 0 from user", yours.stdout)
+            self.assertIn(ids[0], yours.stdout)
+
+    def test_structured_filters_preserve_user_prose_and_exclude_tool_results(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home, project = Path(tmp), Path(tmp) / "project"
+            project.mkdir()
+            claude_path = home / ".claude" / "projects" / "-tmp-project" / f"{CLAUDE_ID}.jsonl"
+            write_jsonl(
+                claude_path,
+                [
+                    {
+                        "type": "user",
+                        "sessionId": CLAUDE_ID,
+                        "cwd": str(project),
+                        "timestamp": now_iso(),
+                        "message": {
+                            "role": "user",
+                            "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "plain stdout from tool"}],
+                        },
+                    },
+                    {
+                        "type": "user",
+                        "sessionId": CLAUDE_ID,
+                        "cwd": str(project),
+                        "timestamp": now_iso(),
+                        "message": {
+                            "role": "user",
+                            "content": [{"type": "text", "text": "tool_result handling dropped my message"}],
+                        },
+                    },
+                    {
+                        "type": "user",
+                        "sessionId": CLAUDE_ID,
+                        "cwd": str(project),
+                        "timestamp": now_iso(),
+                        "message": {"role": "user", "content": "Caveat: keep this user message."},
+                    },
+                    {
+                        "type": "user",
+                        "sessionId": CLAUDE_ID,
+                        "cwd": str(project),
+                        "timestamp": now_iso(),
+                        "message": {"role": "user", "content": "[Request interrupted by user]"},
+                    },
+                ],
+            )
+            runs = str(home / "runs")
+            prompts = self.run_in_home(
+                home, "prompts", "--runtime", "claude", "--cwd", str(project), "--output-root", runs
+            )
+            self.assertEqual(prompts.returncode, 0, prompts.stdout + prompts.stderr)
+            self.assertNotIn("plain stdout from tool", prompts.stdout)
+            self.assertIn("tool_result handling dropped my message", prompts.stdout)
+
+            yours = self.run_in_home(home, "read", CLAUDE_ID, "--yours", "--output-root", runs)
+            self.assertEqual(yours.returncode, 0, yours.stdout + yours.stderr)
+            self.assertIn("Caveat: keep this user message.", yours.stdout)
+            self.assertNotIn("[Request interrupted by user]", yours.stdout)
+
+            rollout = home / ".codex" / "sessions" / "2026" / "10" / "15" / f"rollout-2026-10-15T07-00-00-{CODEX_ID}.jsonl"
+            write_jsonl(
+                rollout,
+                [
+                    {"timestamp": now_iso(), "type": "session_meta", "payload": {"id": CODEX_ID, "cwd": str(project)}},
+                    {
+                        "timestamp": now_iso(),
+                        "type": "response_item",
+                        "payload": {
+                            "type": "message",
+                            "role": "user",
+                            "content": [
+                                {
+                                    "type": "input_text",
+                                    "text": "# AGENTS.md instructions for /tmp/project\n\n<INSTRUCTIONS>\nInjected\n</INSTRUCTIONS>",
+                                }
+                            ],
+                        },
+                    },
+                    {
+                        "timestamp": now_iso(),
+                        "type": "response_item",
+                        "payload": {
+                            "type": "message",
+                            "role": "user",
+                            "content": [{"type": "input_text", "text": "# AGENTS.md has a typo in section 2"}],
+                        },
+                    },
+                ],
+            )
+            codex_yours = self.run_in_home(home, "read", CODEX_ID, "--yours", "--output-root", runs)
+            self.assertEqual(codex_yours.returncode, 0, codex_yours.stdout + codex_yours.stderr)
+            self.assertIn("# AGENTS.md has a typo in section 2", codex_yours.stdout)
+            self.assertNotIn("Injected", codex_yours.stdout)
+
+    def test_prime_read_custom_messages_deep_search_and_newest_cap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "project"
+            project.mkdir()
+            prime_home = root / "prime"
+            sid = "019ff047-07a1-713e-b276-6267b0e671f3"
+            deep_items = [f"filler-{i}" for i in range(45)] + ["DEEP_PAYLOAD_NEEDLE"]
+            write_jsonl(
+                prime_home / "agent" / "sessions" / f"{sid}.jsonl",
+                [
+                    {"type": "session", "version": 3, "id": sid, "timestamp": "2026-10-15T10:00:00Z", "cwd": str(project)},
+                    {
+                        "type": "message",
+                        "timestamp": "2026-10-15T10:01:00Z",
+                        "message": {"role": "user", "content": [{"type": "text", "text": "OLDER_MATCH needle"}]},
+                    },
+                    {
+                        "type": "custom_message",
+                        "customType": "session_slash_command",
+                        "timestamp": "2026-10-15T10:02:00Z",
+                        "content": "/compact",
+                        "details": {"command": {"text": "/compact"}},
+                    },
+                    {
+                        "type": "custom_message",
+                        "customType": "rlm_child_terminal_notice",
+                        "timestamp": "2026-10-15T10:03:00Z",
+                        "content": "child worker crashed before replying",
+                    },
+                    {
+                        "type": "agent_status",
+                        "timestamp": "2026-10-15T10:04:00Z",
+                        "status": {"taskState": "running", "summary": "waiting on staging checks"},
+                    },
+                    {
+                        "type": "custom",
+                        "customType": "deep_event",
+                        "timestamp": "2026-10-15T10:05:00Z",
+                        "data": {"items": deep_items},
+                    },
+                    {
+                        "type": "message",
+                        "timestamp": "2026-10-15T10:06:00Z",
+                        "message": {"role": "user", "content": [{"type": "text", "text": "NEWEST_MATCH needle"}]},
+                    },
+                ],
+            )
+            runs = str(root / "runs")
+            read = self.run_tool("read", sid, "--runtime", "prime", "--prime-home", str(prime_home), "--output-root", runs)
+            self.assertEqual(read.returncode, 0, read.stdout + read.stderr)
+            self.assertIn("| custom:session_slash_command | /compact", read.stdout)
+            self.assertIn("| custom:rlm_child_terminal_notice | child worker crashed before replying", read.stdout)
+            self.assertIn("| status | running | waiting on staging checks", read.stdout)
+
+            deep = self.run_tool(
+                "search",
+                "--runtime",
+                "prime",
+                "--prime-home",
+                str(prime_home),
+                "--cwd",
+                str(project),
+                "--since",
+                "2026-01-01",
+                "--output-root",
+                runs,
+                "DEEP_PAYLOAD_NEEDLE",
+            )
+            self.assertEqual(deep.returncode, 0, deep.stdout + deep.stderr)
+            self.assertIn("1 matches", deep.stdout)
+            deep_run = Path(re.search(r"run=(\S+)", deep.stdout).group(1))
+            deep_show = self.run_tool("show", "--run", str(deep_run), "--id", "r0001", "--raw")
+            self.assertEqual(deep_show.returncode, 0, deep_show.stdout + deep_show.stderr)
+            self.assertIn("DEEP_PAYLOAD_NEEDLE", deep_show.stdout)
+
+            capped = self.run_tool(
+                "search",
+                "--runtime",
+                "prime",
+                "--prime-home",
+                str(prime_home),
+                "--cwd",
+                str(project),
+                "--since",
+                "2026-01-01",
+                "--max-results",
+                "1",
+                "--output-root",
+                runs,
+                "needle",
+            )
+            self.assertEqual(capped.returncode, 0, capped.stdout + capped.stderr)
+            self.assertIn("NEWEST_MATCH needle", capped.stdout)
+            self.assertNotIn("OLDER_MATCH needle", capped.stdout)
+
+            uncapped = self.run_tool(
+                "search",
+                "--runtime",
+                "prime",
+                "--prime-home",
+                str(prime_home),
+                "--cwd",
+                str(project),
+                "--since",
+                "2026-01-01",
+                "--max-results",
+                "0",
+                "--output-root",
+                runs,
+                "needle",
+            )
+            self.assertEqual(uncapped.returncode, 0, uncapped.stdout + uncapped.stderr)
+            self.assertIn("NEWEST_MATCH needle", uncapped.stdout)
+            self.assertIn("OLDER_MATCH needle", uncapped.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

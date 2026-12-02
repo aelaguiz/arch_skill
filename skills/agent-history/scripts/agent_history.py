@@ -350,11 +350,11 @@ def content_to_text(content: Any) -> str:
     return "\n".join(part for part in parts if part)
 
 
-def recursively_collect_strings(value: Any, limit: int = 30) -> list[str]:
+def recursively_collect_strings(value: Any, limit: int | None = None) -> list[str]:
     found: list[str] = []
 
     def walk(item: Any) -> None:
-        if len(found) >= limit:
+        if limit is not None and len(found) >= limit:
             return
         if isinstance(item, str):
             if item.strip():
@@ -368,6 +368,25 @@ def recursively_collect_strings(value: Any, limit: int = 30) -> list[str]:
 
     walk(value)
     return found
+
+
+def claude_user_prompt_text(content: Any) -> str:
+    """Extract user-authored text from a Claude user message, ignoring tool_result blocks."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts: list[str] = []
+        for block in content:
+            if isinstance(block, str):
+                parts.append(block)
+            elif isinstance(block, dict) and block.get("type") == "text" and isinstance(block.get("text"), str):
+                parts.append(block["text"])
+        return "\n".join(part for part in parts if part)
+    if isinstance(content, dict) and content.get("type") != "tool_result":
+        for key in ("text", "content"):
+            if isinstance(content.get(key), str):
+                return content[key]
+    return ""
 
 
 def make_result(
@@ -386,7 +405,6 @@ def make_result(
     role: str | None = None,
     context: str | None = None,
 ) -> dict[str, Any]:
-    text_body, text_capped = cap_text(text)
     return {
         "runtime": ctx.runtime,
         "kind": kind,
@@ -399,9 +417,9 @@ def make_result(
         "path": str(path) if path else "",
         "line": line,
         "role": role or "",
-        "preview": preview_text(text_body, ctx.max_preview_chars),
-        "text": text_body,
-        "text_capped": text_capped,
+        "preview": preview_text(text, ctx.max_preview_chars),
+        "text": text,
+        "text_capped": False,
         "context": context or "",
     }
 
@@ -474,7 +492,7 @@ def print_summary(
         searched = f"{searched} ({len(sources)} stores)"
     if results:
         capped = (
-            f" (capped at {ctx.max_results}; narrow --since or add terms)" if ctx.truncated else ""
+            f" (capped at {ctx.max_results}; pass --max-results 0 for all, or narrow --since)" if ctx.truncated else ""
         )
         print(
             f"OK agent-history {ctx.command}: {len(results)} matches{capped}; "
@@ -1011,41 +1029,45 @@ def collect_claude_project_records(
             elif record_type in {"user", "assistant"}:
                 message = row.get("message") if isinstance(row.get("message"), dict) else {}
                 role = str(message.get("role") or record_type)
-                text = content_to_text(message.get("content"))
-                if not text:
-                    continue
-                if mode == "prompts" and record_type == "user" and "tool_result" not in text[:80]:
-                    results.append(
-                        make_result(
-                            ctx=ctx,
-                            kind="prompt",
-                            source="claude_project.user",
-                            confidence="exact",
-                            timestamp=ts,
-                            path=path,
-                            line=line_no,
-                            text=text,
-                            session_id=session_id,
-                            cwd=cwd,
-                            role=role,
+                content = message.get("content")
+                if mode == "prompts" and record_type == "user":
+                    if row.get("isMeta") or row.get("isCompactSummary"):
+                        continue
+                    prompt_text = claude_user_prompt_text(content)
+                    if prompt_text.strip():
+                        results.append(
+                            make_result(
+                                ctx=ctx,
+                                kind="prompt",
+                                source="claude_project.user",
+                                confidence="exact",
+                                timestamp=ts,
+                                path=path,
+                                line=line_no,
+                                text=prompt_text,
+                                session_id=session_id,
+                                cwd=cwd,
+                                role=role,
+                            )
                         )
-                    )
-                elif mode == "search" and matcher(text):
-                    results.append(
-                        make_result(
-                            ctx=ctx,
-                            kind="message",
-                            source=f"claude_project.{record_type}",
-                            confidence="exact",
-                            timestamp=ts,
-                            path=path,
-                            line=line_no,
-                            text=text,
-                            session_id=session_id,
-                            cwd=cwd,
-                            role=role,
+                elif mode == "search":
+                    text = content_to_text(content)
+                    if text and matcher(text):
+                        results.append(
+                            make_result(
+                                ctx=ctx,
+                                kind="message",
+                                source=f"claude_project.{record_type}",
+                                confidence="exact",
+                                timestamp=ts,
+                                path=path,
+                                line=line_no,
+                                text=text,
+                                session_id=session_id,
+                                cwd=cwd,
+                                role=role,
+                            )
                         )
-                    )
 
     if mode == "sessions":
         for session in sessions.values():
@@ -1279,9 +1301,6 @@ def collect_pi_prime_records(
 
     truncated = False
     for line_no, row in read_jsonl(path, errors):
-        if max_results is not None and len(results) >= max_results:
-            truncated = True
-            break
         row_type = str(row.get("type") or "")
         if row_type in SESSION_SKIP_TYPES:
             continue
@@ -1433,6 +1452,12 @@ def collect_pi_prime_records(
             text=f"{name or session_id} ({', '.join(detail)})",
         )
 
+    if max_results is not None and len(results) > max_results:
+        # Keep the newest matches inside this session rather than stopping at the oldest lines.
+        results.sort(key=lambda item: (item.get("timestamp") or "", item.get("line") or 0), reverse=True)
+        results = results[:max_results]
+        truncated = True
+
     stats: dict[str, Any] = {
         "session_id": session_id,
         "messages": messages,
@@ -1470,10 +1495,10 @@ def collect_pi_prime(
                 "note": "no goal store in this runtime; /goal command text only",
             }
         )
-    # Newest session first, so a capped scan keeps the most recent evidence.
+    # Most recently active session first, so a capped scan keeps the newest evidence.
     def recency(candidate: SessionCandidate) -> str:
-        started = parse_timestamp(candidate.header.get("timestamp")) or file_mtime(candidate.path)
-        return iso_or_empty(started)
+        latest = file_mtime(candidate.path) or parse_timestamp(candidate.header.get("timestamp"))
+        return iso_or_empty(latest)
 
     ordered = sorted(candidates, key=recency, reverse=True)
     remaining = max(ctx.max_results, 0) if ctx.max_results else None
@@ -1909,20 +1934,27 @@ def cmd_show(args: argparse.Namespace) -> int:
 READ_RUNTIMES = ("claude", "codex", "agy", "prime", "pi")
 READ_DEFAULT_LAST = 40
 READ_PREVIEW_CHARS = 300
-# How much of each entry the readable transcript keeps. Tool output is the
-# bulk of most sessions and is rarely needed whole to follow what happened.
-READ_CAPS = {
-    "user": 6000,
-    "assistant": 4000,
-    "compaction": 8000,
-    "tool call": 1500,
-    "tool result": 1500,
-    "context": 600,
-}
 UUID_AT_END = re.compile(r"([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\.jsonl$")
 SYSTEM_REMINDER_RE = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
-CODEX_CONTEXT_PREFIXES = ("<environment_context>", "<user_instructions>", "<INSTRUCTIONS>", "# AGENTS.md", "<permissions")
+CODEX_CONTEXT_XML_PREFIXES = (
+    "<environment_context>",
+    "<user_instructions>",
+    "<INSTRUCTIONS>",
+    "<permissions",
+    "<skill>",
+)
+CODEX_AGENTS_WRAPPER_RE = re.compile(r"^# AGENTS\.md instructions[^\n]*\n+<INSTRUCTIONS>(?:\s|$)")
+# Keys surfaced first on compact stdout preview lines for tool calls; disk
+# artifacts (`entries.jsonl`, `transcript.md`) and `--full` keep every argument.
 TOOL_INPUT_KEYS = ("command", "cmd", "file_path", "path", "pattern", "url", "query", "skill", "description", "prompt")
+
+
+def is_codex_injected_context(text: str) -> bool:
+    """Identify Codex-injected context envelopes by strict XML tags rather than plain prose prefixes."""
+    stripped = text.strip()
+    if stripped.startswith(CODEX_CONTEXT_XML_PREFIXES):
+        return True
+    return bool(CODEX_AGENTS_WRAPPER_RE.match(stripped) and stripped.endswith("</INSTRUCTIONS>"))
 
 
 @dataclass
@@ -1977,7 +2009,21 @@ def find_session_files(args: argparse.Namespace, ident: str, runtimes: Iterable[
     return found, searched
 
 
+def tool_call_full_text(name: str, payload: Any) -> str:
+    """Render a tool call with its complete argument payload intact."""
+    if isinstance(payload, str):
+        try:
+            parsed = json.loads(payload)
+        except json.JSONDecodeError:
+            return f"{name}: {payload}"
+        return f"{name}: {json.dumps(parsed, sort_keys=True, ensure_ascii=False, default=str)}"
+    if isinstance(payload, (dict, list)):
+        return f"{name}: {json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str)}"
+    return f"{name}: {payload}" if payload is not None else name
+
+
 def tool_input_summary(name: str, payload: Any) -> str:
+    """Compact one-line summary for stdout preview only."""
     if isinstance(payload, str):
         try:
             payload = json.loads(payload)
@@ -1996,10 +2042,21 @@ class EntryLog:
         self.entries: list[dict[str, Any]] = []
         self.meta: dict[str, Any] = {"cwd": "", "title": ""}
 
-    def add(self, ts: dt.datetime | None, role: str, text: str, line: int | None) -> None:
+    def add(
+        self,
+        ts: dt.datetime | None,
+        role: str,
+        text: str,
+        line: int | None,
+        *,
+        preview: str | None = None,
+    ) -> None:
         text = (text or "").strip()
         if text:
-            self.entries.append({"ts": ts, "role": role, "text": text, "line": line})
+            entry: dict[str, Any] = {"ts": ts, "role": role, "text": text, "line": line}
+            if preview:
+                entry["preview"] = preview.strip()
+            self.entries.append(entry)
 
     def note_cwd(self, cwd: Any) -> None:
         if cwd and not self.meta["cwd"]:
@@ -2023,7 +2080,7 @@ def claude_entries(path: Path, errors: list[dict[str, Any]]) -> EntryLog:
         if record_type == "queue-operation":
             if row.get("operation") == "remove" and row.get("reason") == "absorbed_mid_turn":
                 text = str(row.get("content") or "")
-                log.add(ts, "context" if text.lstrip().startswith(NOT_TYPED_PREFIXES) else "user", text, line_no)
+                log.add(ts, "context" if is_claude_non_typed(text) else "user", text, line_no)
             continue
         if record_type not in {"user", "assistant"}:
             continue
@@ -2046,7 +2103,15 @@ def claude_entries(path: Path, errors: list[dict[str, Any]]) -> EntryLog:
                     text = SYSTEM_REMINDER_RE.sub("", text)
                 log.add(ts, speaker, text, line_no)
             elif block_type == "tool_use":
-                log.add(ts, "tool call", tool_input_summary(str(block.get("name") or "tool"), block.get("input")), line_no)
+                name = str(block.get("name") or "tool")
+                inp = block.get("input")
+                log.add(
+                    ts,
+                    "tool call",
+                    tool_call_full_text(name, inp),
+                    line_no,
+                    preview=tool_input_summary(name, inp),
+                )
             elif block_type == "tool_result":
                 text = content_to_text(block.get("content"))
                 log.add(ts, "tool result", f"error: {text}" if block.get("is_error") else text, line_no)
@@ -2086,21 +2151,41 @@ def codex_entries(path: Path, errors: list[dict[str, Any]]) -> EntryLog:
             role = str(payload.get("role") or "")
             text = content_to_text(payload.get("content"))
             if role == "user":
-                log.add(ts, "context" if text.lstrip().startswith(CODEX_CONTEXT_PREFIXES) else "user", text, line_no)
+                log.add(ts, "context" if is_codex_injected_context(text) else "user", text, line_no)
             elif role == "assistant":
                 log.add(ts, "assistant", text, line_no)
             else:
                 log.add(ts, "context", text, line_no)
         elif payload_type in {"function_call", "custom_tool_call"}:
             name = str(payload.get("name") or "tool")
-            log.add(ts, "tool call", tool_input_summary(name, payload.get("arguments", payload.get("input"))), line_no)
+            raw_args = payload.get("arguments", payload.get("input"))
+            log.add(
+                ts,
+                "tool call",
+                tool_call_full_text(name, raw_args),
+                line_no,
+                preview=tool_input_summary(name, raw_args),
+            )
         elif payload_type == "local_shell_call":
             action = payload.get("action") if isinstance(payload.get("action"), dict) else {}
-            log.add(ts, "tool call", tool_input_summary("shell", action), line_no)
+            log.add(
+                ts,
+                "tool call",
+                tool_call_full_text("shell", action),
+                line_no,
+                preview=tool_input_summary("shell", action),
+            )
         elif payload_type in {"function_call_output", "custom_tool_call_output", "local_shell_call_output"}:
             log.add(ts, "tool result", codex_output_text(payload.get("output")), line_no)
         elif payload_type == "web_search_call":
-            log.add(ts, "tool call", tool_input_summary("web_search", payload.get("action")), line_no)
+            action = payload.get("action")
+            log.add(
+                ts,
+                "tool call",
+                tool_call_full_text("web_search", action),
+                line_no,
+                preview=tool_input_summary("web_search", action),
+            )
     return log
 
 
@@ -2128,6 +2213,8 @@ def pi_prime_entries(path: Path, errors: list[dict[str, Any]]) -> EntryLog:
     log = EntryLog()
     for line_no, row in read_jsonl(path, errors):
         row_type = str(row.get("type") or "")
+        if row_type in SESSION_SKIP_TYPES:
+            continue
         ts = parse_timestamp(row.get("timestamp"))
         if row_type == "session":
             log.note_cwd(row.get("cwd"))
@@ -2145,9 +2232,35 @@ def pi_prime_entries(path: Path, errors: list[dict[str, Any]]) -> EntryLog:
             log.add(ts, "user" if role == "user" else "assistant", session_message_text(content, text_only=True), line_no)
             for block in content if isinstance(content, list) else []:
                 if isinstance(block, dict) and block.get("type") == "toolCall":
-                    log.add(ts, "tool call", tool_input_summary(str(block.get("name") or "tool"), block.get("arguments")), line_no)
-        elif row_type == "custom_message" and row.get("customType") == "agent_message":
-            log.add(ts, "context", session_message_text(row.get("content")), line_no)
+                    name = str(block.get("name") or "tool")
+                    args = block.get("arguments")
+                    log.add(
+                        ts,
+                        "tool call",
+                        tool_call_full_text(name, args),
+                        line_no,
+                        preview=tool_input_summary(name, args),
+                    )
+        elif row_type == "custom_message":
+            custom_type = str(row.get("customType") or "custom_message")
+            if custom_type in SESSION_SKIP_TYPES:
+                continue
+            details = row.get("details") if isinstance(row.get("details"), dict) else {}
+            if custom_type == "session_slash_command":
+                command = details.get("command") if isinstance(details.get("command"), dict) else {}
+                text = str(command.get("text") or session_message_text(row.get("content")))
+            else:
+                text = session_message_text(row.get("content"))
+                if not text and details:
+                    text = json.dumps(details, sort_keys=True, ensure_ascii=False, default=str)
+            log.add(ts, f"custom:{custom_type}", text, line_no)
+        elif row_type == "agent_status":
+            status = row.get("status") if isinstance(row.get("status"), dict) else {}
+            task_state = str(status.get("taskState") or "")
+            summary = str(status.get("summary") or "")
+            parts = [part for part in (task_state, summary) if part]
+            if parts:
+                log.add(ts, "status", " | ".join(parts), line_no)
     return log
 
 
@@ -2177,8 +2290,18 @@ def file_newest_first(files: list[SessionFile]) -> list[SessionFile]:
 # A continued Claude session opens with a summary that names the transcript it
 # came from: "... read the full transcript at: /path/<id>.jsonl".
 FULL_TRANSCRIPT_RE = re.compile(r"full transcript at:\s*`?(\S+?\.jsonl)`?")
-NOT_TYPED_PREFIXES = ("<task-notification", "<local-command", "Caveat:", "[Request interrupted")
+CLAUDE_NON_TYPED_XML_PREFIXES = ("<task-notification", "<local-command")
+CLAUDE_INTERRUPTED_SENTINELS = {
+    "[Request interrupted by user]",
+    "[Request interrupted by user for tool use]",
+}
 COMMAND_RE = re.compile(r"<command-name>\s*(\S+?)\s*</command-name>(?:.*?<command-args>(.*?)</command-args>)?", re.S)
+
+
+def is_claude_non_typed(text: str) -> bool:
+    """Identify runtime-injected Claude notices by strict XML tags or exact interrupt sentinels."""
+    stripped = text.strip()
+    return stripped.startswith(CLAUDE_NON_TYPED_XML_PREFIXES) or stripped in CLAUDE_INTERRUPTED_SENTINELS
 
 
 def earlier_transcript(log: EntryLog, session_id: str) -> Path | None:
@@ -2197,7 +2320,7 @@ def session_chain(args: argparse.Namespace, runtime: str, session_id: str, log: 
     chain: list[dict[str, Any]] = []
     seen = {session_id}
     current_log, current_id = log, session_id
-    while runtime == "claude" and len(chain) < 20:
+    while runtime == "claude":
         named = earlier_transcript(current_log, current_id)
         if named is None:
             break
@@ -2264,7 +2387,7 @@ def typed_messages(sources: list[tuple[str, EntryLog]]) -> list[dict[str, Any]]:
             if entry["role"] != "user":
                 continue
             text = entry["text"].strip()
-            if text.startswith(NOT_TYPED_PREFIXES):
+            if is_claude_non_typed(text):
                 continue
             command = COMMAND_RE.search(text) if text.startswith("<command-") else None
             if command:
@@ -2354,7 +2477,7 @@ def cmd_read(args: argparse.Namespace) -> int:
         # entry of the previous read comes back again.
         entries = [entry for entry in entries if entry["ts"] is not None and entry["ts"].replace(microsecond=0) > after]
     last_n = args.last if args.last is not None else (0 if args.yours else READ_DEFAULT_LAST)
-    preview_chars = args.max_preview_chars or (2000 if args.yours else READ_PREVIEW_CHARS)
+    preview_chars = args.max_preview_chars if args.max_preview_chars is not None else (2000 if args.yours else READ_PREVIEW_CHARS)
     shown = entries[-last_n:] if last_n > 0 else entries
 
     ctx = RunContext(
@@ -2403,18 +2526,16 @@ def cmd_read(args: argparse.Namespace) -> int:
         handle.write("\n".join(f"- {line}" for line in header[1:]) + "\n")
         scope_note = f"entries after {iso_or_empty(after)}" if after else "every entry"
         what = "the user's own messages, from the first session on" if args.yours else scope_note
-        handle.write(f"- this file: {what}; long entries are cut\n\n")
+        handle.write(f"- this file: {what}, untruncated\n\n")
         for entry in entries:
-            cap = READ_CAPS.get(entry["role"], 2000)
-            if entry["role"] == "tool result":
-                text = cap_keeping_ends(entry["text"], cap)
-            else:
-                text, _ = cap_text(entry["text"], cap)
             where = f" · {entry['session']}" if args.yours else ""
-            handle.write(f"### {iso_or_empty(entry['ts']) or 'unknown-time'} · {entry['role']}{where}\n\n{text}\n\n")
+            handle.write(f"### {iso_or_empty(entry['ts']) or 'unknown-time'} · {entry['role']}{where}\n\n{entry['text']}\n\n")
     write_jsonl(
         run_dir / "entries.jsonl",
-        [dict(entry, ts=iso_or_empty(entry["ts"]), text=cap_text(entry["text"])[0]) for entry in entries],
+        [
+            {k: (iso_or_empty(v) if k == "ts" else v) for k, v in entry.items() if k != "preview"}
+            for entry in entries
+        ],
     )
     write_jsonl(run_dir / "errors.jsonl", errors)
 
@@ -2429,11 +2550,15 @@ def cmd_read(args: argparse.Namespace) -> int:
     print(f"readable copy: {transcript_md}")
     print("")
     for entry in shown:
-        text = entry["text"]
-        if entry["role"] == "tool result":
-            text = cap_keeping_ends(re.sub(r"\s+", " ", text).strip(), preview_chars)
         who = f"{entry['session'][:8]} | user" if args.yours else entry["role"]
-        print(f"{iso_or_empty(entry['ts']) or 'unknown-time'} | {who} | {preview_text(text, preview_chars + 40)}")
+        if args.full or preview_chars <= 0:
+            rendered = entry["text"]
+        else:
+            text = entry.get("preview") or entry["text"]
+            if entry["role"] == "tool result":
+                text = cap_keeping_ends(re.sub(r"\s+", " ", text).strip(), preview_chars)
+            rendered = preview_text(text, preview_chars + 40)
+        print(f"{iso_or_empty(entry['ts']) or 'unknown-time'} | {who} | {rendered}")
     print("")
     if len(shown) < len(entries):
         print(f"earlier entries: {transcript_md}")
@@ -2488,7 +2613,8 @@ def build_parser() -> argparse.ArgumentParser:
     read.add_argument("--after", default=None, help="only entries after this time, e.g. the 'next time' value of the last read")
     read.add_argument("--yours", action="store_true", help="only what the user typed, across this session and the earlier sessions it continues")
     read.add_argument("--last", type=int, default=None, help=f"entries to print; 0 prints all (default {READ_DEFAULT_LAST}, all with --yours)")
-    read.add_argument("--max-preview-chars", type=int, default=None)
+    read.add_argument("--max-preview-chars", type=int, default=None, help="stdout preview width; 0 disables stdout truncation")
+    read.add_argument("--full", action="store_true", help="print untruncated entry text and full tool-call arguments to stdout")
     add_home_options(read)
     read.set_defaults(func=cmd_read)
 

@@ -27,11 +27,14 @@ Machine names, aliases, routes and eligibility come from the **machines** skill.
 
 - `read` and `locate` accept a full ID or its first eight or more characters. The normal lookup includes Claude account folders, Codex shared and account history, and native Antigravity account folders, including retained history. A user who supplies an ID need not know the account label.
 - It prints where the session is (title, project, first and last activity,
-  transcript path) and its latest 40 entries in order: prompts, replies, tool
-  calls, tool results, and compactions. The whole session goes into a
-  readable `transcript.md`, whose path it prints. Read that file when you
-  need the full story, such as the first time you review a session; long
-  tool output in it is cut.
+  transcript path) and compact previews of its latest 40 entries in order:
+  prompts, replies, tool calls (key arguments on stdout), tool results (middle
+  trimmed on stdout), and compactions. The complete, untruncated session —
+  including full tool-call payloads and full tool output — goes into
+  `transcript.md` and `entries.jsonl` (whose paths it prints; pass `--full`
+  to print untruncated entries to stdout too). Read `transcript.md` or
+  `entries.jsonl` when you need the full story, such as the first time you
+  review a session.
 - To come back to the same session later, run the `next time:` command it
   printed (`read <id> --after <time>`). You see only what happened since.
 - A session often continues earlier ones: a Claude transcript that opens with
@@ -39,8 +42,9 @@ Machine names, aliases, routes and eligibility come from the **machines** skill.
   the agent's summary of the ask, not the ask. The header names each earlier
   session (`continues:`), back to where the work started. The user's real
   words are there.
-- `read <id> --yours` prints only what the user typed, across this session
-  and every earlier one it continues, oldest first. It is the cheap way to
+- `read <id> --yours` prints previews of only what the user typed, across this
+  session and every earlier one it continues, oldest first, and writes every
+  message in full to `yours.md` and `entries.jsonl`. It is the cheap way to
   see what was actually asked, and to reread it.
 - The header also names the memory folders and instruction files
   (`memory:`, `instructions:`) that hold the user's standing rules for this
@@ -88,12 +92,13 @@ around it.
   decision.
 - **Your own parsing is a last resort.** Use it only for something the helper
   cannot show, and say what the helper could not do.
-- **Limits.** Pi, Prime, and agy keep no goal store, so goals there come from
-  transcript text only; agy results from a shortened transcript are
-  `best_effort`. Say so rather than reporting a clean absence.
-- **Labels.** Mark evidence `exact` (stored text), `inferred` (implied by
-  stored state), `best_effort` (logs or partial traces), or
-  `not_found_after_search` (searched and absent, with what was searched).
+- **Limits and honesty.** Pi, Prime, and agy keep no goal store, so goals there come from
+  transcript text only; agy results from a shortened `transcript.jsonl` (rather than
+  `transcript_full.jsonl`) may carry truncated fields. State plainly how direct your
+  evidence is: whether you read the exact stored text, inferred it from mutable state
+  (such as Codex's `thread_goals`), read a compacted or truncated log, or searched
+  specific stores and found nothing. Never present an inferred or partial trace as exact,
+  or an incomplete search as a clean absence.
 - **Privacy.** Quote short, relevant snippets unless the user asks for raw
   history.
 
@@ -101,7 +106,8 @@ around it.
 
 Lead with the answer. Give the assumed runtime, project, and time window when
 the user did not. For each hit that matters, give the machine, runtime, time, session id,
-project, transcript path, a short quote, and the evidence label. For no
+project, transcript path, a short quote, and in plain English how direct the evidence is
+(exact stored text, inferred from state, or from a compacted/partial trace). For no
 match, say which stores were searched and how strong the absence is.
 
 ## References

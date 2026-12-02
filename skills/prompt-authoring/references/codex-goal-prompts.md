@@ -56,12 +56,12 @@ Use paste-sized `/goal` text when the user asks for pasteable output, the host
 surface requires direct `/goal` entry, or the goal is small enough that a file
 would add ceremony.
 
-Paste-sized Codex `/goal` prompts have a hard cap of 4,000 characters. Treat
-that as an emergency ceiling, not the target.
+Paste-sized Codex `/goal` prompts have a hard platform cap of 4,000 characters.
+Treat that as an emergency ceiling, not the target.
 
-- Complex goals should usually land around 2,000-3,000 characters.
-- Goals that point at a rich source doc should usually be 800-1,800 characters.
-- Small repair goals can be one paragraph.
+- Leave comfortable headroom under Codex's 4,000-character `/goal` limit; point
+  to rich source docs by path instead of copying them, and keep small repair
+  goals to a single paragraph.
 - If drafting paste-sized `/goal` text in a file or shell and the prompt may be
   near the ceiling, check it with `wc -m` or an equivalent character count
   before handing it back.
@@ -313,9 +313,11 @@ Done means the repo contains model prompts/outputs, consensus synthesis, epic de
 Why this works: it names the planning destination and the depth-first quality
 bar without copying the whole pack.
 
-Planning-only goals are the exception: if the user asked only for a plan,
-the artifact may surface a remaining user-owned product choice. Execution and
-repair goals should not use that shape.
+Planning-only goals differ from execution goals: when the user asked only for a
+plan, surfacing a remaining user-owned product choice is a valid outcome.
+Execution and repair goals keep moving through implementation and repair until
+the target state works, stopping for a human decision only on unapproved new
+scope or genuinely user-owned product choices.
 
 ### Cross-layer diagnosis
 
@@ -385,8 +387,8 @@ staying small enough to paste into `/goal`.
 - Does the first sentence name the desired world state?
 - Did you choose the right medium: Markdown prompt file for rich goals,
   paste-sized `/goal` only when needed?
-- If paste-sized, is the goal under 4,000 characters, and preferably
-  2,000-3,000 or less?
+- If paste-sized, does the goal stay comfortably under Codex's 4,000-character
+  `/goal` limit without copying linked source docs?
 - If Markdown-backed, is the extra space used for completion clarity rather
   than copied source truth?
 - If a rich source doc exists, does the goal reference it instead of duplicating

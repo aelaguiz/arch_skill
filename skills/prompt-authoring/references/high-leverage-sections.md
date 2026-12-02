@@ -105,7 +105,7 @@ Litmus tests:
 The process section should teach the model how to think through the job and what to do when the first pass is not good enough.
 
 Make it do real work:
-- use a numbered sequence
+- use an ordered sequence when order genuinely matters (fragile workflows, verify-and-repair loops, or safety-critical gates), and plain operating principles when the model should choose its own route to the destination
 - tell the model what to inspect, compare, validate, and repair
 - encourage one more obvious in-scope improvement before returning
 - never turn "one more improvement" or reviewer rejection into scope expansion;

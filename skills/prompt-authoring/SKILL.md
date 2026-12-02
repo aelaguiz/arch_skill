@@ -48,52 +48,16 @@ make install
 
 ## Non-negotiables
 
-- Push back against heuristic and myopic prompt design aggressively.
-- Do not make the user classify the prompt. Infer the job from normal language and use prompt-type doctrine only as an internal lens.
-- If several prompt shapes apply, blend the useful guidance instead of forcing a choice.
-- Do not delay casual prompt-writing asks because optional details are missing. Make the best reasonable prompt, then name assumptions briefly if they matter.
-- Keep simple relays and same-role revisions to the short audited delta. Use
-  a full reusable contract only when the task needs it. Sequencing an approved
-  architecture preserves its final destination; it does not authorize redesign.
-- Keep commander’s intent mission-level; push concrete behaviors lower into success/failure, recognition tests, process, and examples.
-- For Codex goal prompts, prefer a Markdown prompt file when the goal is source-doc-backed, long-running, reviewer-gated, architecture-heavy, or likely to exceed paste-sized form. Use paste-sized `/goal` text only when the user asks for it or the host surface requires it.
-- For paste-sized `/goal` prompts, respect the form factor: 4,000 characters is a hard cap, 2,000-3,000 is the usual ceiling for complex goals, and source-doc-heavy goals should usually be shorter.
-- For all Codex goal prompts, write a mission brief that teaches judgment; do not turn the goal into a rigid field form, prompt-runner checklist, or duplicated plan doc.
-- For execution or repair goal prompts, preserve the user's actual desired world state. Do not soften "make it work" into "diagnose why it did not work" or into a tidy report about non-completion.
-- For execution or repair goal prompts, make forward motion explicit: when the path is unclear, the agent should read source truth, form sharper theories, build disproof tests, inspect the real path, use required reviewers to choose the next move, and keep repairing until the desired state is real.
-- Teach principles and recognition tests, not keyword lists, lookup tables, or canned action menus.
-- When a prompt creates, resumes, replaces, or coordinates another model agent, read the installed sibling policy at `../_shared/agent-orchestration-policy.md` and use its seven dispatch dimensions as the authoring and audit lens: role, transport, starting context, continuation, isolation and capabilities, topology, and return contract.
-- Apply that audit to the actual populated child brief before first dispatch
-  and after a material reframe, not only to the reusable skeleton. Preserve
-  independent judgment by separating authoritative outcomes, facts, decisions,
-  and constraints from the caller's hypotheses, preferences, and proposed
-  evidence path. The recipient must be free to reject caller conjecture and
-  still satisfy the authoritative task.
-- For a consultation with GPT-6 Astra Pro, or an audit brief
-  under `$delegated-implementation`, the user's phrasing supersedes this
-  skill's scaffold. Write it as he would say it to a colleague, in sentences
-  rather than labeled sections: open with what we are building and what the
-  finished thing will contain, hand over the sources whole, offer the status
-  as a belief, ask one question about intent and say what to look for. No
-  verdict token, no answer cap, no scope fence, no commit SHA. Where something
-  is being authored, the recipient writes it and the caller asks the
-  questions. The family shapes live in
-  `../chatgpt-web/references/consultation-templates.md`. A lane the user
-  selected for a strict verdict, such as `$fresh-consult` or
-  `$codex-review-yolo`, keeps its footer.
-- Treat bare `fresh`, `fork`, `resume`, or `parallel` language as ambiguous in an agent prompt unless the prompt gives it an operational meaning or clearly delegates that meaning to the shared policy. Do not infer context, isolation, continuation, or topology from one of those words alone.
-- Keep the prompt's role, task-local workflow, and acceptance evidence local. Let the shared policy own reusable cross-skill orchestration semantics instead of copying a mini-policy into the prompt.
-- Treat skill prose as prompt prose. Keep it intent-driven and anti-heuristic; leave packaging, trigger metadata, and runtime boundaries to `$skill-authoring`.
-- Fix the right section instead of smearing new guidance across the whole prompt.
-- Preserve useful prompt magic during refactors by extracting the durable principle and demoting brittle heuristics into examples, rationale, or litmus tests.
-- When a prompt has to give the agent judgment, or a correction, review finding, or lesson is being turned into prompt, skill, or brief text, build it with `$intuition-building`: what matters and why, with examples, not a rule shaped like the case.
-- Work only from the prompt and the references listed here; do not assume hidden supporting material.
-- If an edit or audit needs missing prompt text, ask for that text. If a creation ask gives a useful brief, proceed from the brief instead of inventing prerequisites.
+- **Infer the job and match structure to stakes.** Do not make the user classify a prompt or wait on optional details: infer the job from normal language, blend prompt-type lenses when several apply, choose the lightest shape that can work, and name only material assumptions. Keep simple relays and same-role revisions to short deltas; use a fuller contract only when durability, reuse, tools, validation, or risk justifies it. Sequencing an approved architecture preserves its final destination rather than authorizing redesign.
+- **Teach destination, stakes, and judgment over mechanical rules.** Keep commander's intent at the mission level, build any judgment the prompt must carry with `$intuition-building` (stakes, why, turning edges, examples and counterexamples), and push back hard against keyword lists, lookup tables, canned action menus, and myopic heuristics. When refactoring, preserve useful prompt magic by lifting the durable principle upward and demoting heuristics into illustrative examples or recognition tests. Treat skill prose as prompt prose (leaving packaging, trigger metadata, and runtime boundaries to `$skill-authoring`).
+- **Keep recipient judgment independent and open when judgment is the point.** Whenever a prompt creates, resumes, replaces, or coordinates another model agent, apply `../_shared/agent-orchestration-policy.md` to the actual populated brief (not only the skeleton): make its seven dispatch dimensions coherent, give bare `fresh`, `fork`, `resume`, or `parallel` terms an operational meaning (or delegate to the shared policy), separate authoritative facts and decisions from caller conjecture so the recipient can overturn caller framing, and let the shared policy own cross-skill semantics. For any open expert consultation (any model), hand over canonical sources whole rather than summarizing them, state your current status as a challengeable belief, ask about real intent and risks (see `references/examples-and-anti-examples.md` Cases 16–17 and `../chatgpt-web/references/consultation-templates.md`), and avoid verdict tokens, answer caps, scope fences, or commit SHA pins whenever they would trade genuine judgment for an easy summary; keep strict footers, caps, or revision pins only when the lane or question genuinely depends on them (such as `$fresh-consult`, `$codex-review-yolo`, or a regression tied to a specific commit).
+- **Point to source truth instead of duplicating it, and keep goals real.** Work only from accessible prompt text and sources (ask when prompt text to edit or audit is missing; proceed from a useful brief when creating). For Codex goal prompts (`references/codex-goal-prompts.md`), prefer a Markdown file for rich or long-running goals and paste-sized `/goal` text only when needed (leaving headroom under Codex's 4,000-character `/goal` limit), reference authoritative docs instead of copying them, preserve the user's real desired world state rather than softening execution into diagnosis, and teach forward motion through deeper reads, disproof tests, and required review.
+- **Fix the highest layer that owns the misunderstanding.** Do not smear patches across a prompt or bolt local rules onto lower sections when the mission, stakes, or ground truth at the top is what broke; repair the owning layer and remove lower rules made redundant.
 
 ## First move
 
 1. Infer the job from the user's natural language: create, patch, restructure, or audit. Do not ask the user to choose a lane.
-2. Read `references/prompt-pattern-contract.md`.
+2. Read `references/prompt-pattern-contract.md` when authoring or auditing a durable multi-section prompt, or pick the lightest shape that fits the ask.
 3. Silently identify the prompt shape or blended shapes: reusable contract, personality/collaboration, outcome-first task, evidence/retrieval, creative drafting, formatting/audience, tool-use/workflow, validation, runtime communication, or implementation planning.
 4. If the target prompt dispatches model agents, read `../_shared/agent-orchestration-policy.md` before drafting or auditing it.
 5. Read the smallest additional reference that matches the job:
@@ -119,7 +83,7 @@ make install
 5. Keep commander’s intent and success/failure higher than process mechanics.
 6. Make the rich sections carry real weight: system context, quality bar, output contract, evidence policy, completion rules, and error handling should teach stakes and judgment, not just fill space.
 7. For goal prompts, put the desired world state first, then only add context, workflow rules, signoff, and evidence requirements that change behavior. Reference authoritative docs by path instead of restating them.
-8. Place or repair sections in preferred-pattern order rather than patching opportunistically.
+8. Repair the highest layer that owns the misunderstanding (mission, stakes, or ground truth before local steps) and remove lower rules made redundant.
 9. Use examples and rationale to illustrate the principle, never to replace the principle.
 10. Run the anti-heuristic, overbuild, and hidden-context checks before returning.
 
@@ -135,7 +99,7 @@ make install
 - `references/workflow-and-modes.md` — choose the internal work lane and keep the output shape honest without making users name modes.
 - `references/codex-goal-prompts.md` — write Codex goal prompt files and paste-sized `/goal` prompts as outcome-driven mission briefs with source truth pointers, quality bars, evidence, persistence rules, first-class signoff, and no competing source-of-truth duplication.
 - `references/prompt-types-and-selection.md` — use prompt types as internal lenses for general-purpose asks, blended prompt shapes, evidence rules, drafting guardrails, runtime communication, validation, and completion behavior.
-- `references/prompt-pattern-contract.md` — the contract for section order, ownership, and anti-pattern bans.
+- `references/prompt-pattern-contract.md` — a menu of concerns durable prompts may need, layer ownership, and common anti-patterns.
 - `references/high-leverage-sections.md` — how to make system context, quality bar, schema, and rationale sections actually teach.
 - `references/edit-refactor-audit.md` — how to repair prompts without flattening them.
 - `references/examples-and-anti-examples.md` — real repo-derived examples and anti-examples; use them to teach, not to cargo-cult.

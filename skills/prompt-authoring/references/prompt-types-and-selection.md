@@ -127,9 +127,8 @@ guide many future turns. When writing one, use `codex-goal-prompts.md`; keep it
 as a mission brief, not a fixed schema or duplicated plan doc. Prefer a
 Markdown prompt file for substantial source-doc-backed, reviewer-gated, or
 architecture-heavy goals. Use paste-sized `/goal` text only when needed; that
-form has a 4,000-character hard cap, complex paste-sized goals should usually
-stay around 2,000-3,000, and rich source docs should be referenced by path
-instead of restated. Execution and repair goals must make non-completion
+form has a 4,000-character hard cap, so leave comfortable headroom and reference
+rich source docs by path instead of restating them. Execution and repair goals must make non-completion
 unattractive: unclear evidence should lead to deeper source reading, sharper
 tests, instrumentation, review, and repair, not a tidy explanation of why the
 outcome was not achieved.

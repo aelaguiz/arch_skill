@@ -84,8 +84,8 @@ def dispatch(args, argv: list[str], selector: str) -> int:
     if multiple:
         if args.command in {"read", "show"}:
             raise ValueError("choose one machine to read a transcript or show a hit; locate <id> finds its machine")
-        if hasattr(args, "limit") and not 1 <= args.limit <= 20:
-            raise ValueError("fleet search shows 1 to 20 hits per machine; use --page or select one machine")
+        if hasattr(args, "limit") and args.limit < 1:
+            raise ValueError("fleet search requires --limit >= 1")
         targets = [m for m in machines if m.get("agent_work", True)]
     else:
         targets = [m for m in machines if normalize(selector) in names(m)]
