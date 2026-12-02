@@ -44,7 +44,8 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 | Judge writing against a standard | Opus 5.5 medium | Sol 6.2 high |
 | Review code or a plan against its spec | Opus 5.5 high | Sol 6.2 high |
 | Check in on running work | Opus 5.5 medium | Sol 6.2 high |
-| Plan or design | Opus 5.5 high | Sol 6.2 high |
+| Technical plan or system design (non-visual) | Opus 5.5 high | Sol 6.2 high |
+| Design or build a deck, slides, or visual UI/UX | Opus 5.5 high | Never Codex: OpenAI models pack slides with dense, hard-to-follow text and miss visual hierarchy and taste (ST-9342, Dec 1 & Nov 25, 2026); implementing a fully specified code-only script or approved UI spec still goes to Codex |
 | Write short copy people read | Opus 5.5 high | Sol 6.2 medium |
 | Build a content item through its steps | Opus 5.5 high | Sol 6.2 xhigh |
 | Translate text users read | Opus 5.5 xhigh | Sol 6.2 xhigh, untested: lower levels misled on 2 of 5 |
