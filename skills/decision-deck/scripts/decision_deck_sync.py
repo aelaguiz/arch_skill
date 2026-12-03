@@ -75,14 +75,27 @@ SYNC = r"""
     send('pick', id, { decision_id: id, option_id: optId, note: note, ts: now() }, mark);
     refresh(id);
     const btn = $('[data-choose="' + id + '|' + optId + '"]'); if (btn) { btn.classList.add('flash'); setTimeout(() => btn.classList.remove('flash'), 900); btn.focus({ preventScroll: true }); }
-    if (o.ask_note && !note && b) {
-      renderStatus(it, '<span><strong>Say what should change</strong> in the comment; it goes straight to the session.</span>');
-      live(o.label + ' sent. Say what should change in the comment.'); b.focus(); return;
-    }
-    const i = ITEMS.indexOf(it) + 1;
-    renderStatus(it, '<span>Next slide <span class="adv" aria-hidden="true"><i style="--d:' + T.advance + 'ms"></i></span></span>');
-    S.adv = setTimeout(() => { S.adv = null; show(i + 1, true); }, T.advance);
+    // An answer that asks for a comment moves on too, only later (T.noteAdvance); C or opening the box holds the slide.
+    const ask = !!(o.ask_note && !note && b), wait = ask ? T.noteAdvance : T.advance, i = ITEMS.indexOf(it) + 1;
+    hold();                         // a pending advance goes, and with it another slide's comment prompt
+    S.hint = ask ? { id: id, at: Date.now(), wait: wait } : null;
+    S.adv = setTimeout(() => { S.adv = null; show(i + 1, true); }, wait);
+    renderStatus(it, ask ? noteHint(id) : '<span>Next slide <span class="adv" aria-hidden="true"><i style="--d:' + wait + 'ms"></i></span></span>');
+    if (ask) live(o.label + ' sent. Say what should change in the comment; press C or open the comment box to stay on this slide.');
   }
+  // The comment prompt stays through every redraw while its advance is pending, its bar going on from where it was.
+  function noteHint(id) {
+    const h = S.hint; if (!S.adv || !h || h.id !== id) return '';
+    return '<span><strong>Say what should change</strong> in the comment; <kbd>C</kbd> or a click on the box holds this slide. Next slide <span class="adv" aria-hidden="true"><i style="--d:' + h.wait + 'ms;animation-delay:-' + (Date.now() - h.at) + 'ms"></i></span></span>';
+  }
+  // Every way off a pending advance comes here (a move to another slide by key, dot or scroll, typing, C): the
+  // timer goes and the prompt with its bar is cleared from the slide it was on.
+  function hold() {
+    clearTimeout(S.adv); S.adv = null;
+    const h = S.hint; S.hint = null; if (h && itemOf(h.id)) renderStatus(itemOf(h.id));
+  }
+  // Opening a comment box (click, tap or C) holds the slide.
+  document.addEventListener('focusin', (e) => { if (e.target.dataset && e.target.dataset.item) hold(); });
   function finish() { if (S.state.done && !S.done) return; const mark = {}; S.done = mark; send('done', null, { ts: now() }, mark); renderClosing(); live('Done sent.'); }
   async function poll() {
     try {

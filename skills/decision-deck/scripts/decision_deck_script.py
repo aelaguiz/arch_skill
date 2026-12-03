@@ -24,7 +24,7 @@ HEAD = r"""
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const STACK = window.matchMedia('(max-width: 899px), (orientation: portrait)');
-  const T = Object.assign({ advance: 900, idle: 1800, poll: 2000, deadline: 10000, retry: [1000, 2000, 4000, 8000, 15000] }, window.__deckT || {});
+  const T = Object.assign({ advance: 900, noteAdvance: 2700, idle: 1800, poll: 2000, deadline: 10000, retry: [1000, 2000, 4000, 8000, 15000] }, window.__deckT || {});
   const API = { pick: '/api/pick', comment: '/api/comment', done: '/api/done' };
   const ITEMS = D.items, N = ITEMS.length, LAST = N + 1;
   const S = { cur: D.start, state: D.state, known: D.n, gen: D.gen || 0, lines: D.lines.slice(), ui: {}, pend: {}, draft: {},
@@ -91,7 +91,7 @@ HEAD = r"""
     else if (p.commentErr) parts.push(pill('failed', 'Comment not saved') + '<span>' + esc(p.commentErr) + '</span>');
     else if ((d.comment || '').trim()) parts.push(pill('commented', 'Comment sent'));
     if (d.reply && !typed(it.id) && !p.comment) parts.push('<span class="reply">' + linkify(d.reply) + '</span>');
-    el.innerHTML = parts.join('') + (extra || '');
+    el.innerHTML = parts.join('') + (extra || noteHint(it.id));
   }
   function renderClosing() {
     let d = 0, c = 0;
@@ -150,7 +150,7 @@ HEAD = r"""
   function show(i, focus, how) {
     i = Math.max(0, Math.min(LAST, i));
     if (how !== 'jump') land = 0;
-    if (S.adv) { clearTimeout(S.adv); S.adv = null; }
+    hold();
     mark(i);
     if (STACK.matches && how !== true) {
       const sl = $('#sl-' + i);
@@ -176,7 +176,7 @@ HEAD = r"""
     $$('.slide').forEach((s) => { if (s.getBoundingClientRect().top <= line) i = +s.dataset.i; });
     if (aim !== null && i !== aim) return;
     aim = null;
-    if (i !== S.cur) mark(i);
+    if (i !== S.cur) { hold(); mark(i); }   // a scroll to another slide drops a pending advance
   }
   function waitSettle() { clearTimeout(still); still = setTimeout(() => { aim = null; track(); }, 400); }
   function onScroll() {
@@ -215,7 +215,7 @@ TAIL = r"""
   document.addEventListener('input', (e) => {
     const id = e.target.dataset && e.target.dataset.item; if (!id || !S.pend[id]) return;
     S.draft[id] = e.target.value;
-    if (S.adv) { clearTimeout(S.adv); S.adv = null; }
+    hold();
     if (S.idle[id]) clearTimeout(S.idle[id]);
     S.idle[id] = setTimeout(() => sendComment(id), T.idle);
     renderStatus(itemOf(id)); renderBar();
@@ -243,7 +243,7 @@ TAIL = r"""
     if (!it) return;
     const o = it.options.find((x) => x.key === low || x.alt === low);
     if (o) { e.preventDefault(); choose(it.id, o.id); return; }
-    if (low === 'c' && box(it.id)) { e.preventDefault(); if (S.adv) { clearTimeout(S.adv); S.adv = null; } box(it.id).focus(); return; }
+    if (low === 'c' && box(it.id)) { e.preventDefault(); hold(); box(it.id).focus(); return; }
     if (it.kind === 'images') {
       if (low === 'f') { e.preventDefault(); flip(it.id); return; }
       if (low === 'b') { e.preventDefault(); setUI(it.id, { mode: 'pair', col: 0 }); return; }

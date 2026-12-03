@@ -78,8 +78,9 @@ Spec (JSON; "?" marks an optional key, every other key is required):
     "references_title"? (default "Reference, layout only (not an option)"),
     "options": [{"id", "label", "images"?: [paths relative to the spec's folder], "caption"?,
                  "pros"?: [strings], "cons"?: [strings], "key"?: one letter that also answers it (digits 1-9
-                 answer by position; j k c v f b z d are taken), "ask_note"?: true (picking it asks for a comment
-                 when none is typed, such as "Needs change")}]}]}
+                 answer by position; j k c v f b z d are taken), "ask_note"?: true (picking it with no comment typed
+                 shows a prompt to comment, such as "Needs change", and moves on after about 3 seconds unless the
+                 comment box is opened)}]}]}
   Evidence kinds (one per decision, drawn in the slide's evidence zone):
     {"kind": "images", "views"?: [tab label per picture index], "density"?: 1|2|3 (image pixels per screen pixel,
      so Zoom shows real size), "shared"?, "references"?, "references_title"? (here or on the decision, not both)}:
