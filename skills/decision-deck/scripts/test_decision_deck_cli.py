@@ -3,6 +3,7 @@ and serve (the bind rule, the stamp warning, a live round stopped with SIGTERM).
 import json
 import os
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -225,6 +226,18 @@ class ServeTest(CliCase):
         self.assertEqual(err.count("warning: no check stamp"), 1)
         self.assertFalse(core.state_path(self.ledger).exists())
         self.assertEqual(lg.current_picks(self.load(), lg.read_records(self.ledger))["D1"]["option_id"], "split")
+
+
+class BindRefusalTest(CliCase):
+    def test_a_port_in_use_is_one_line_and_exit_2(self):
+        with socket.socket() as taken:
+            taken.bind(("127.0.0.1", 0))
+            taken.listen()
+            run = self.run_tool("serve", "--spec", self.spec_path, "--ledger", self.ledger, "--port",
+                                taken.getsockname()[1])
+        self.assertEqual(run.returncode, 2, run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+        self.assertTrue(run.stderr.splitlines()[-1].startswith("decision_deck serve: refused: "), run.stderr)
 
 
 class StampTest(CliCase):

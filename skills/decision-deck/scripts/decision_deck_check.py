@@ -29,7 +29,8 @@ import decision_deck_check_video as video  # noqa: E402
 import decision_deck_stamp as stamp  # noqa: E402
 from decision_deck_check_fit import PROBE  # noqa: E402
 from decision_deck_check_help import CODES, SHORT  # noqa: E402
-from decision_deck_check_spec import spec_lines  # noqa: E402
+from decision_deck_attachments import snapshot as attachment_snapshot  # noqa: E402
+from decision_deck_check_spec import probe, spec_lines  # noqa: E402
 from decision_deck_check_text import LIMITS, READ_PROBE  # noqa: E402
 from decision_deck_spec import SpecError, load_spec  # noqa: E402
 from decision_deck_text import deck_text, text_sha256  # noqa: E402
@@ -78,8 +79,8 @@ def shot_names(spec: dict, sizes: dict | None = None) -> list[str]:
 class _Served:
     """The deck served in this process on 127.0.0.1, with its ledger in a temp folder that goes on exit."""
 
-    def __init__(self, spec: dict, source: str = ""):
-        self.spec, self.source = spec, source
+    def __init__(self, spec: dict, source: str = "", attachments: dict | None = None):
+        self.spec, self.source, self.attachments = spec, source, attachments
 
     def __enter__(self):
         from decision_deck_routes import Handler
@@ -90,11 +91,21 @@ class _Served:
                 pass
 
         self.tmp = tempfile.TemporaryDirectory(prefix="decision-deck-check-")
-        self.srv = make_server(self.spec, Path(self.tmp.name) / "ledger.jsonl", "127.0.0.1", 0, source=self.source)
+        self.srv = make_server(self.spec, Path(self.tmp.name) / "ledger.jsonl", "127.0.0.1", 0, source=self.source,
+                               attachments=self.attachments)
         self.srv.RequestHandlerClass = Quiet
         self.thread = threading.Thread(target=self.srv.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True)
         self.thread.start()
         return self.srv.url.rstrip("/")
+
+    def attachment_problems(self, base: str) -> list[str]:
+        """A DEADLINK line for each attachment its URL does not serve (HEAD on this check's server)."""
+        problems = []
+        for (did, key), url in self.srv.attachment_urls.items():
+            why = probe(base + url, method="HEAD")
+            if why:
+                problems.append(f"DEADLINK {did}: attachment {self.srv.attachments[did, key].label!r} ({why})")
+        return problems
 
     def __exit__(self, *exc):
         self.srv.finished.set()
@@ -103,16 +114,20 @@ class _Served:
         self.tmp.cleanup()
 
 
-def check(spec: dict, out: Path | None = None, sizes: dict | None = None, source: str = "") -> list[str]:
+def check(spec: dict, out: Path | None = None, sizes: dict | None = None, source: str = "",
+          attachments: dict | None = None) -> list[str]:
     """Every problem as one line, `<KIND> <route> <width> <selector>: <what>`; raises ImportError without Playwright.
-    `source` is the header's source line, as serve --source would set it."""
+    `source` is the header's source line, as serve --source would set it; `attachments` the snapshot to serve (read
+    now when not given), so the bytes checked are the bytes stamped."""
     from playwright.sync_api import sync_playwright
 
     sizes = sizes or SIZES
     problems = []
     if out:
         out.mkdir(parents=True, exist_ok=True)
-    with _Served(spec, source) as base, sync_playwright() as p:
+    served = _Served(spec, source, attachment_snapshot(spec) if attachments is None else attachments)
+    with served as base, sync_playwright() as p:
+        problems += served.attachment_problems(base)
         # draw the scrollbars, as a reader sees; a video deck runs in Google Chrome (decision_deck_check_video.py)
         browser = p.chromium.launch(ignore_default_args=["--hide-scrollbars"], **video.launch_options(spec))
         try:
@@ -150,7 +165,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", help="folder for one PNG per route and width (made if missing), with its PNG manifest; "
                                   "a later run into it prints the PNGS line")
     ap.add_argument("--codes", action="store_true", help="print every problem KIND and output line, then exit")
-    ap.add_argument("--no-link-probe", action="store_true", help="do not fetch the spec's URLs (offline runs)")
+    ap.add_argument("--no-link-probe", action="store_true", help="do not fetch the spec's URLs (offline runs); attachments "
+                                                                 "are still checked on the check's own server")
     ap.add_argument("--source", metavar="TEXT", default="",
                     help="the header's source line to render with, as serve --source would set it (default: none)")
     args = ap.parse_args(argv)
@@ -162,7 +178,8 @@ def main(argv=None) -> int:
     try:
         before = stamp.digest(load_spec(args.spec))     # the inputs just before the load the checks use
         spec = load_spec(args.spec)
-        checked = stamp.digest(spec)                    # and right after it; the stamp is only for these bytes
+        attachments = attachment_snapshot(spec)
+        checked = stamp.digest(spec, attachments=attachments)   # and right after it; the stamp is only for these bytes
     except SpecError as exc:
         sys.stderr.write(f"decision_deck_check: {exc}\n")
         return 2
@@ -182,7 +199,7 @@ def main(argv=None) -> int:
     found, warnings = spec_lines(spec, links=not args.no_link_probe)
     out = Path(args.out).expanduser() if args.out else None
     try:
-        problems = found + check(spec, out, source=args.source)
+        problems = found + check(spec, out, source=args.source, attachments=attachments)
         changed = pngs.report(out, shot_names(spec)) if out else None     # never a problem; None on a first run
     except PlaywrightError as exc:      # no Chromium, a launch or page failure: say so, not a traceback
         first = (str(exc).strip().splitlines() or [type(exc).__name__])[0]

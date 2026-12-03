@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from decision_deck_attachments import text_lines as attachment_lines  # noqa: E402
 from decision_deck_chart import chart_lines  # noqa: E402
 from decision_deck_deck import context_text  # noqa: E402
 from decision_deck_diff import align, paragraphs  # noqa: E402
@@ -67,7 +68,7 @@ def evidence_lines(dec: dict) -> list[str]:
                 out.append(f"{'Was' if new is not None else 'Removed'}: {_rule(old)}")
             if new is not None:
                 out.append(f"{'Now' if old is not None else 'Added'}: {_rule(new)}")
-        return out
+        return out + attachment_lines(dec)
     if kind == "video":
         return video_lines(ev, _flat)
     if kind == "images":                # validated: with more than one picture, one per view in every column

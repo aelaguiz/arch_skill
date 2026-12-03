@@ -25,6 +25,7 @@ from decision_deck_ledger import (  # noqa: E402
     current_comment, current_picks, current_skips, deck_state, is_skip, make_comment, make_done, make_record,
     make_reply, make_status, read_records, status_pick)
 from decision_deck_video import routes_of as clip_routes, snapshot as clip_snapshot  # noqa: E402
+from decision_deck_attachments import routes_of as attachment_routes, snapshot as attachment_snapshot  # noqa: E402
 
 RID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")     # the page's id for one user action, reused on every retry
 BATCH_JOBS_MAX = 256                              # actions in one POST /api/batch
@@ -72,14 +73,23 @@ class DeckServer(ThreadingHTTPServer):
     allow_reuse_address = True
     request_queue_size = 128    # a deck page asks for every image at once; a backlog of 5 resets some connections
 
-    def __init__(self, spec, ledger, host, port, grace_s, max_s, source="", clips=None):
+    def __init__(self, spec, ledger, host, port, grace_s, max_s, source="", clips=None, attachments=None):
         from decision_deck_routes import Handler, allowed_hosts  # the handler imports the page renderer
         host = validate_bind_host(host)             # canonical form: "localhost" binds and is named as 127.0.0.1
         # a video decision's clips, read once before binding (or by serve, before its stamp check)
         clip_files = clip_snapshot(spec) if clips is None else clips
+        self.attachments = attachment_snapshot(spec) if attachments is None else attachments   # likewise
         if ":" in host:                 # the socket family must match the address; the base class defaults to IPv4
             self.address_family = socket.AF_INET6
         super().__init__((host, port), Handler)
+        try:
+            self._setup(spec, ledger, host, grace_s, max_s, source, clip_files, allowed_hosts)
+        except BaseException:           # bound but not set up: nothing keeps the port
+            self.server_close()
+            raise
+        threading.Thread(target=self._timer, name="decision-deck-timer", daemon=True).start()
+
+    def _setup(self, spec, ledger, host, grace_s, max_s, source, clip_files, allowed_hosts) -> None:
         self.spec = spec
         self.source = source             # the header's source line (serve --source), fixed at serve time
         self.host = host
@@ -94,6 +104,7 @@ class DeckServer(ThreadingHTTPServer):
         self.image_of = image_ids(spec)                                      # spec-relative path -> sha16
         self.images = {sha: rel for rel, sha in self.image_of.items()}      # /img/<sha16> -> spec-relative path
         self.clip_urls, self.clip_by_name = clip_routes(clip_files)        # /clip/<sha16>.<ext> serves them
+        self.attachment_urls, self.attachment_by_name = attachment_routes(self.attachments)  # /attachment/<sha16>.<ext>
         name = f"[{host}]" if ":" in host else host
         self.url = f"http://{name}:{self.server_address[1]}/"
         self.allowed_hosts = allowed_hosts(host, self.server_address[1])     # Host and Origin checks (routes)
@@ -111,7 +122,6 @@ class DeckServer(ThreadingHTTPServer):
             "url": self.url, "pid": os.getpid(), "host": host, "port": self.server_address[1],
             "spec": str(spec["path"]), "ledger": str(self.ledger.resolve()), "started": utc_now(),
             "grace_s": grace_s, "max_s": max_s, "token": self.token, "source": source})
-        threading.Thread(target=self._timer, name="decision-deck-timer", daemon=True).start()
 
     def _stat(self):
         try:
@@ -315,7 +325,8 @@ def rid_map(records: list) -> dict:
 
 
 def make_server(spec, ledger, host, port, grace_s=DEFAULT_GRACE_MIN * 60, max_s=DEFAULT_MAX_HOURS * 3600, source="",
-                clips=None):
-    """The deck server, bound and with its state file written; call serve_forever() to run it. `clips` is the clips
-    snapshot serve already checked against the stamp (decision_deck_video.snapshot), else taken now."""
-    return DeckServer(spec, ledger, host, port, grace_s, max_s, source, clips)
+                clips=None, attachments=None):
+    """The deck server, bound and with its state file written; call serve_forever() to run it. `clips` and
+    `attachments` are the snapshots serve already checked against the stamp (decision_deck_video.snapshot,
+    decision_deck_attachments.snapshot), else taken now."""
+    return DeckServer(spec, ledger, host, port, grace_s, max_s, source, clips, attachments)

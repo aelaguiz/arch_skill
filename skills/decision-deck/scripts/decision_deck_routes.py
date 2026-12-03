@@ -1,5 +1,5 @@
-"""Decision deck routes: the request handler for decision_deck_server.DeckServer (the deck, pictures, clips, the API,
-events)."""
+"""Decision deck routes: the request handler for decision_deck_server.DeckServer (the deck, pictures, clips,
+attachments, the API, events)."""
 from __future__ import annotations
 
 import hashlib
@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import decision_deck_render as render  # noqa: E402
+from decision_deck_attachments import CSP as ATTACHMENT_CSP, PREFIX as ATTACHMENT_PREFIX, lookup as attachment  # noqa: E402
 from decision_deck_core import BODY_MAX, MIME, safe_file  # noqa: E402
 from decision_deck_ledger import deck_state, read_records  # noqa: E402
 from decision_deck_video_serve import NAME_RE as CLIP_RE, send_clip  # noqa: E402
@@ -134,7 +135,8 @@ class Handler(BaseHTTPRequestHandler):
         srv = self.server
         gen = srv.ledger_gen()
         self._html(200, render.deck_page(srv.spec, read_records(srv.ledger), start=start, image_of=srv.image_of,
-                                         gen=gen, source=srv.source, clips=srv.clip_urls))
+                                         gen=gen, source=srv.source, clips=srv.clip_urls,
+                                         attachment_urls=srv.attachment_urls))
 
     def do_HEAD(self):  # noqa: N802
         self.do_GET()
@@ -172,6 +174,10 @@ class Handler(BaseHTTPRequestHandler):
         m = CLIP_RE.fullmatch(path)
         if m and m.group(1) in srv.clip_by_name:    # a video decision's clip, from the bytes read at start, with ranges
             return send_clip(self, *srv.clip_by_name[m.group(1)])
+        if path.startswith(ATTACHMENT_PREFIX):      # a diff decision's attachment, from the bytes read at start
+            found = attachment(path, srv.attachment_by_name)
+            if found is not None:
+                return self._send(200, found.body, found.mime, extra={"Content-Security-Policy": ATTACHMENT_CSP})
         return self._html(404, render.not_found(srv.spec))
 
     def _events(self, since: int, gen) -> None:

@@ -44,6 +44,7 @@ from decision_deck_server import make_server, remove_own_state  # noqa: E402
 from decision_deck_spec import SpecError, load_spec  # noqa: E402
 from decision_deck_stamp import serve_gate  # noqa: E402
 from decision_deck_video import snapshot as clip_snapshot  # noqa: E402
+from decision_deck_attachments import snapshot as attachment_snapshot  # noqa: E402
 
 
 # ------------------------------------------------------------------ CLI
@@ -83,18 +84,23 @@ def cmd_serve(args) -> int:
         return 2
     try:
         clips = clip_snapshot(spec)     # a video decision's clips, read once: the bytes checked and then served
+        attachments = attachment_snapshot(spec)     # a diff decision's attachments, likewise
     except OSError as exc:              # unreadable, reached through a symlink, or over the caps
         sys.stderr.write(f"decision_deck serve: refused: {exc}\n")
         return 2
-    if not serve_gate(spec, args.require_checked, clips):     # a CLEAN check stamp; else a warning, or a refusal
+    if not serve_gate(spec, args.require_checked, clips, attachments):     # a CLEAN check stamp; else a warning, or a refusal
         return 2
     ledger = _ledger_for(args)
     signal.signal(signal.SIGTERM, _raise_terminated)   # before the state file exists, so an early TERM cleans up too
     srv, reason = None, ""
     try:
         source = (args.source or "").strip()
-        srv = make_server(spec, ledger, host, args.port, grace_s=args.grace_min * 60, max_s=args.max_hours * 3600,
-                          source=source, clips=clips)
+        try:
+            srv = make_server(spec, ledger, host, args.port, grace_s=args.grace_min * 60,
+                              max_s=args.max_hours * 3600, source=source, clips=clips, attachments=attachments)
+        except OSError as exc:          # a port in use or an unwritable --ledger: one line, not a traceback
+            sys.stderr.write(f"decision_deck serve: refused: {exc}\n")
+            return 2
         # one write: the two lines stay together in a log another launch appends to (decision_deck_detach.own_lines)
         sys.stdout.write(f"URL {srv.url}\nPID {os.getpid()}  ledger {ledger.resolve()}  "
                          f"state {state_path(ledger).resolve()}\n")

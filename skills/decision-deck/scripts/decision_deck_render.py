@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from decision_deck_attachments import links_html  # noqa: E402
 from decision_deck_core import image_ids  # noqa: E402
 from decision_deck_deck import context_text, ctx_row, e, evidence_html, keep_whole, linked  # noqa: E402
 from decision_deck_ledger import deck_state  # noqa: E402
@@ -88,7 +89,8 @@ def _choices(dec: dict, item: dict) -> str:
     return "".join(out)
 
 
-def decision_slide(dec: dict, i: int, total: int, item: dict, comment: str, clips: dict | None = None) -> str:
+def decision_slide(dec: dict, i: int, total: int, item: dict, comment: str, clips: dict | None = None,
+                   attachments: str = "") -> str:
     title, moved = shown_title(dec)
     rec = dec["recommendation"]
     if rec.get("option"):
@@ -103,7 +105,8 @@ def decision_slide(dec: dict, i: int, total: int, item: dict, comment: str, clip
             f'aria-keyshortcuts="C" placeholder="Comment (C)">{e(comment)}</textarea></div>' if note else "")
     src = f'<p class="src">Source: {linked(ev["source"])}</p>' if ev.get("source") else ""
     inner = (f'<h2 class="title" tabindex="-1" title="{e(dec["question"])}">{linked(title)}</h2><div class="trule"></div>'
-             f'<p class="rec">{why}</p>{evidence_html(dec["id"], ev, clips)}{ctx_row(dec["id"], context_text(dec, moved))}'
+             f'<p class="rec">{why}</p>{evidence_html(dec["id"], ev, clips)}{attachments}'
+             f'{ctx_row(dec["id"], context_text(dec, moved))}'
              f'<div class="grow"></div><div class="dock{"" if note else " nonote"}">{cbox}<div class="choices" role="group" '
              f'aria-label="Your answer" data-choices="{e(dec["id"])}">{_choices(dec, item)}</div>'
              f'<p class="status" data-status="{e(dec["id"])}" aria-live="polite"></p></div>{src}')
@@ -153,10 +156,12 @@ def _dots(items: list, start: int) -> str:
 
 
 def deck_page(spec: dict, records: list, start: int = 0, image_of: dict | None = None, gen: int = 0,
-              source: str = "", clips: dict | None = None) -> str:
+              source: str = "", clips: dict | None = None, attachment_urls: dict | None = None) -> str:
     """The whole deck. `source` is the header's second line, where the deck comes from (serve --source); empty
     shows the title alone. `clips` is the serving server's {clip path: /clip/ URL} (decision_deck_video.routes_of);
-    None reads the clips now. Only a deck with a video decision gets the video look, key and script."""
+    None reads the clips now. Only a deck with a video decision gets the video look, key and script.
+    `attachment_urls` is the serving server's {(decision id, attachment id): URL} (decision_deck_attachments); a
+    page rendered without a server links none."""
     image_of = image_ids(spec) if image_of is None else image_of
     decisions = spec["decisions"]
     n = len(decisions)
@@ -169,7 +174,8 @@ def deck_page(spec: dict, records: list, start: int = 0, image_of: dict | None =
     items, slides = [], [cover_slide(spec, total)]
     for k, dec in enumerate(decisions, 1):
         items.append(item_data(dec, image_of))
-        slides.append(decision_slide(dec, k, total, items[-1], state["decisions"][dec["id"]]["comment"], clips))
+        slides.append(decision_slide(dec, k, total, items[-1], state["decisions"][dec["id"]]["comment"], clips,
+                                     links_html(dec, attachment_urls or {})))
     slides.append(closing_slide(spec, n + 1, total))
     data = {"title": spec["title"], "items": items, "state": state, "n": state["n"], "gen": gen, "lines": records,
             "start": start}

@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from decision_deck_attachments import check_declaration as check_attachments  # noqa: E402
 from decision_deck_core import ID_RE, MIME, SKIP_ID  # noqa: E402
 from decision_deck_video import check_video, clips_of  # noqa: E402
 
@@ -276,6 +277,7 @@ def validate_spec(data, root: Path) -> list[str]:
         if "references_title" in dec:
             _text(dec, "references_title", where, errors)
         _evidence(dec, where, root, errors, clips)
+        check_attachments(dec, root, where, errors)
         _picture_columns(dec, where, errors)
         rec = dec.get("recommendation")
         if not isinstance(rec, dict):

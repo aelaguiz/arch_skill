@@ -58,7 +58,8 @@ muted), since Playwright's own Chromium plays no H.264 or AAC; every other deck 
 Before the render the spec itself is checked; these lines are `<KIND> <decision id>:` (`deck` for the round's own
 text):
   DEADLINK  an http(s) URL in the spec's text that answers with an error status or not at all (GET, 5 s timeout,
-            redirects followed); a link the reader clicks must open
+            redirects followed); a link the reader clicks must open. Also a diff decision's attachment that its
+            URL does not serve on the check's own server (HEAD), with or without --no-link-probe
   TOOBIG    a diff whose before or after has more than 8 paragraphs (blank-line separated): show a shared change
             once as a rule and keep only the lines that need judgment
   NORECAP   a diff decision whose context is missing or under 20 characters: recap what changed there
@@ -79,8 +80,8 @@ PNGs whose bytes changed or are new, then `; <m> removed: <names>` for any made 
 count left byte-identical. It is never a problem. The first run, or a run after an unreadable or malformed manifest
 (said on stderr), prints no PNGS line.
 
-The stamp: a CLEAN run writes `<spec stem>.checked.json` beside the spec, one SHA-256 over the spec and every picture
-and video clip the deck shows (with each clip's own hash, so a changed clip is named), taken when the check loaded them; a change during the check writes no stamp (exit 2). `serve` warns
+The stamp: a CLEAN run writes `<spec stem>.checked.json` beside the spec, one SHA-256 over the spec and every picture,
+video clip and attachment the deck shows (with each clip's and attachment's own hash, so a changed one is named), taken when the check loaded them; a change during the check writes no stamp (exit 2). `serve` warns
 about a spec without a matching stamp, or refuses it with --require-checked, so any edit means a new checked run.
 A CLEAN run also writes one `NEXT:` line on stderr (stdout still ends in CLEAN): the cold read comes next, with the
 TEXT_SHA256 of the deck's words as `decision_deck.py text` prints it, so a read of the same words is reused.

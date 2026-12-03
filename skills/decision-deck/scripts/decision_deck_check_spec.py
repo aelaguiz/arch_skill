@@ -45,7 +45,7 @@ def _strings(node):
         yield node
     elif isinstance(node, dict):
         for key, val in node.items():
-            if key not in SKIP_KEYS:
+            if key not in SKIP_KEYS and key != "attachments":     # file names and link labels, not deck text
                 yield from _strings(val)
     elif isinstance(node, list):
         for val in node:
@@ -82,11 +82,16 @@ def is_local(url: str) -> bool:
         return False
 
 
-def probe(url: str, timeout: float = TIMEOUT_S) -> str:
-    """"" when the URL answers 2xx or 3xx (after redirects), else why not ("HTTP 404", "no answer: ...")."""
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))     # no proxy: for this machine's own URLs
+
+
+def probe(url: str, timeout: float = TIMEOUT_S, *, method: str = "GET") -> str:
+    """"" when the URL answers 2xx or 3xx (after redirects), else why not ("HTTP 404", "no answer: ..."). A loopback
+    URL is fetched directly, never through a configured proxy."""
     try:                                # a malformed URL or answer is a dead link, never a traceback
-        req = urllib.request.Request(url, method="GET", headers={"User-Agent": AGENT, "Accept": "*/*"})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:     # closed unread: no body kept
+        req = urllib.request.Request(url, method=method, headers={"User-Agent": AGENT, "Accept": "*/*"})
+        fetch = DIRECT.open if is_local(url) else urllib.request.urlopen
+        with fetch(req, timeout=timeout) as resp:                      # closed unread: no body kept
             code = resp.status
     except urllib.error.HTTPError as exc:
         exc.close()

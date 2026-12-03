@@ -51,7 +51,10 @@ words; the checker refuses a diff without one (`NORECAP`). More than eight
 changed paragraphs is too many to judge on one slide (`TOOBIG`): when the same
 change repeats across many places, ask it once as a rule with two or three
 examples and a count, and the checker refuses the same change shown twice
-(`REPEAT`).
+(`REPEAT`). When judging the change needs the whole document it edits, or the
+source it quotes, declare each under `attachments` (`.txt`, `.md` or `.html`
+under the spec's folder); the slide links them under the redline by label, so
+the redline stays the part that changes.
 
 **Chart.** One bar per option or outcome, with a unit, the recommended bar
 emphasised, and a `source` line saying where the numbers come from. Use a

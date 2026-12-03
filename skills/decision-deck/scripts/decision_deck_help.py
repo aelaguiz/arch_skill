@@ -78,6 +78,10 @@ Spec (JSON; "?" marks an optional key, every other key is required):
     "context"?, "allow_note"? (default true: a comment box; false hides it and drops notes),
     "recommendation": {"option": <option id or null>, "why"} (the callout carries the why; the button its mark),
     "evidence"?: one kind, below; without it, options with images make a picture decision,
+    "attachments"?: {"files": [{"id", "label", "file"}]} (a diff decision only: the whole documents behind the
+      redline, each a visible .txt, .md or .html path relative to the spec's folder with no symlink, ids unique
+      within the decision; the slide links each by its label under the redline, served by content hash from the
+      bytes read at start, HTML in a sandbox with no script; never put the URLs in the spec),
     "shared"?: [{"image", "caption"?}] (pictures that apply to every option, shown as the "Ours" column),
     "references"?: [{"image", "caption"?}] (screenshots to compare against, never an option),
     "references_title"? (default "Reference, layout only (not an option)"),
@@ -158,7 +162,9 @@ Ledger records (one JSON line each; `<ledger>` default ledger.jsonl beside the s
 Routes: GET / (the deck; /d/<n> opens slide n, /summary the summary; the address follows the slide shown),
   GET /img/<sha16> (pictures by content hash; 404 once the file no longer hashes to that name; sent with a bare
   CSP sandbox, so an SVG opened on its own runs no script), GET /clip/<sha16>.<ext> (a video decision's clips,
-  with byte ranges: 206 for one range, 416 past the end, 200 whole without one), POST /api/pick, /api/comment, /api/done (each appends
+  with byte ranges: 206 for one range, 416 past the end, 200 whole without one), GET
+  /attachment/<sha16>.<ext> (a diff decision's attachments by content hash, from the bytes read at start; any
+  other name is a 404), POST /api/pick, /api/comment, /api/done (each appends
   one line and returns the decision's state and "gen"; optional "rid"), POST /api/batch {"jobs": [{"kind":
   pick|comment|done, "body"}]} (what a page leaves with: all land in order under one lock, each as its own route
   would, a bad one skipped with its error in "results"), POST /api/status (from this machine only, with header

@@ -9,7 +9,8 @@ open_under(): a read-only descriptor on a file under a folder, reached race-free
   for a symlink since is refused too. A ".." part is refused before anything is opened. Each folder on the way is
   opened for search only where the system allows it (O_SEARCH, else Linux's O_PATH), so a folder this user may pass
   through but not list does not stop the walk; the file itself is opened for reading.
-The video kind (decision_deck_video.py) reads its clips through it. Stdlib only, so decision_deck.py stays stdlib only.
+Video clips (decision_deck_video.py) and attachments (decision_deck_attachments.py) are read through it. Stdlib
+only, so decision_deck.py stays stdlib only.
 """
 from __future__ import annotations
 
