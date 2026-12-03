@@ -140,7 +140,9 @@ STEADY = r"""
     if (nums[0]) return;                   // no label column: the auto layout
     if (hint && !phone) hint.hidden = true;  // measured without the hint line; hints() puts it back
     const fits = () => phone || (box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1);
-    const W = box.clientWidth, main = Array.from(t.rows[0].cells).map((c) => c.offsetWidth);
+    // the room inside the box's padding: clientWidth counts the padding, and a table that wide scrolls the box sideways
+    const bs = getComputedStyle(box), W = box.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight);
+    const main = Array.from(t.rows[0].cells).map((c) => c.offsetWidth);
     const auto = { ws: null, h: t.offsetHeight, fit: fits(), name: 'auto' };
     t.classList.add('steady');
     const mx = colWidths(t, 'max-content'), mn = colWidths(t, 'min-content');

@@ -88,7 +88,7 @@ HEAD = r"""
       parts.push(pill(k, SAY[k]));
       if (k !== 'recorded' && d.result) parts.push('<span>' + linkify(d.result) + '</span>');
     }
-    if (typed(it.id)) parts.push('<span>Comment sends when you pause</span>');
+    if (typed(it.id)) parts.push('<span>Comment sends after a pause</span>');
     else if (p.comment) parts.push(S.down && p.pick ? '' : p.comment.fail || S.down ? unsaved('Comment not saved, retrying') : '<span>Sending comment…</span>');   // one notice
     else if (p.commentErr) parts.push(pill('failed', 'Comment not saved') + '<span>' + esc(p.commentErr) + '</span>');
     else if ((d.comment || '').trim()) parts.push(pill('commented', 'Comment sent'));

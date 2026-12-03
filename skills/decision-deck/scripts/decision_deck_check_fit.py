@@ -8,6 +8,7 @@ decision_deck_check.HELP describes each kind for the caller:
   WIDE     phone: an element wider than the viewport (or the page scrolling sideways)
   NESTED   phone: a scroll box inside the evidence zone
   SCROLLS  desktop: more than one scroll box in one evidence zone
+  SIDEWAYS desktop: a box in an evidence zone that scrolls sideways while its content would fit in it
 READ_PROBE (decision_deck_check_text.py) runs after it on the same slide.
 """
 
@@ -36,6 +37,37 @@ PROBE = r"""
           x = /auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1;
     return (x || y) ? (y ? 'scrolls ' + px(el.scrollHeight - el.clientHeight) + ' (content ' + px(el.scrollHeight) + ', box ' + px(el.clientHeight) + ')'
                          : 'scrolls sideways ' + px(el.scrollWidth - el.clientWidth) + ' (content ' + px(el.scrollWidth) + ', box ' + px(el.clientWidth) + ')') : '';
+  };
+  // The widest the content of a box that scrolls sideways needs at its narrowest, or null when it cannot be read
+  // (a frame, clip or plugin a copy would load again). Each child is copied beside itself, unseen, at min-content,
+  // without inline styles or the deck's measured column widths (decision_deck_steady_js.py), so the box's own rules
+  // still apply; a picture keeps its real size. A box that lays its children out in one row (a flex row that does not
+  // wrap) needs their widths summed; a grid or a no-wrap line is not read (null).
+  const narrowest = (box) => {
+    if (box.querySelector('iframe, video, audio, object, embed')) return null;
+    const bs = getComputedStyle(box);
+    if (/grid/.test(bs.display) || (!/flex/.test(bs.display) && /^(nowrap|pre)$/.test(bs.whiteSpace))) return null;
+    const row = /flex/.test(bs.display) && /^row/.test(bs.flexDirection) && bs.flexWrap === 'nowrap';
+    let most = 0, sum = 0, count = 0;
+    for (const n of [...box.childNodes]) {
+      if (n.nodeType === 3 && !n.textContent.trim()) continue;
+      if (n.nodeType !== 1 && n.nodeType !== 3) continue;
+      const c = n.nodeType === 1 ? n.cloneNode(true) : Object.assign(document.createElement('span'), { textContent: n.textContent });
+      c.querySelectorAll('colgroup.steady').forEach((g) => g.remove());
+      [c, ...c.querySelectorAll('[style], [id]')].forEach((x) => { x.removeAttribute('style'); x.removeAttribute('id'); });
+      const imgs = (x) => x.nodeType !== 1 ? [] : x.tagName === 'IMG' ? [x] : [...x.querySelectorAll('img')];
+      const pics = imgs(n);
+      imgs(c).forEach((im, k) => { if (pics[k] && pics[k].naturalWidth) { im.width = pics[k].naturalWidth; im.height = pics[k].naturalHeight; } });
+      c.style.cssText = 'position: absolute; left: 0; top: 0; width: min-content; visibility: hidden; pointer-events: none';
+      box.appendChild(c);
+      const s = getComputedStyle(c);
+      const w = c.offsetWidth + parseFloat(s.marginLeft) + parseFloat(s.marginRight);
+      most = Math.max(most, w);
+      sum += w;
+      count += 1;
+      c.remove();
+    }
+    return row ? sum + Math.max(0, count - 1) * (parseFloat(bs.columnGap) || 0) : most;
   };
   // an answer control must show without scrolling anything but the page: every box between it and the page that
   // clips or scrolls (overflow other than visible, the slide itself included) must hold it whole where it stands now
@@ -74,7 +106,14 @@ PROBE = r"""
     }
     const boxes = inside.map((el) => [el, scroller(el)]).filter(([, w]) => w);
     if (mode === 'phone') boxes.forEach(([el, w]) => out.push(['NESTED', name(el), 'a scroll box inside the page scroll: ' + w]));
-    else if (boxes.length > 1) out.push(['SCROLLS', name(z), boxes.length + ' scroll boxes in one evidence zone: ' + boxes.map(([el, w]) => name(el).split(' > ').pop() + ' ' + w).join('; ')]);
+    else for (const [el] of boxes) {      // a sideways scroll is for content too wide for its box, never a few px of layout
+      const s = getComputedStyle(el);
+      if (!/auto|scroll/.test(s.overflowX) || el.scrollWidth <= el.clientWidth + 1) continue;
+      const inner = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), need = narrowest(el);
+      if (need !== null && need <= inner + 1)
+        out.push(['SIDEWAYS', name(el), 'scrolls sideways ' + px(el.scrollWidth - el.clientWidth) + ' (content ' + px(el.scrollWidth) + ', box ' + px(el.clientWidth) + ') while its content fits: ' + px(need) + ' at its narrowest in ' + px(inner) + ' inside the padding']);
+    }
+    if (mode !== 'phone' && boxes.length > 1) out.push(['SCROLLS', name(z), boxes.length + ' scroll boxes in one evidence zone: ' + boxes.map(([el, w]) => name(el).split(' > ').pop() + ' ' + w).join('; ')]);
   }
   if (mode === 'desktop') {
     const card = slide.getBoundingClientRect(), controls = [];

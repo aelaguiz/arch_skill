@@ -215,6 +215,22 @@ class PathTest(VideoCase):
                 video.open_clip(self.root, rel)
         self.assertEqual(len(os.listdir("/dev/fd")), before)
 
+    def test_the_spec_folder_itself_swapped_for_a_symlink_after_the_load_is_refused(self):
+        copy = self.tmp / "copy"                   # the walk starts at /, along the folder resolved at load
+        shutil.copytree(self.root, copy)
+        self.root.rename(self.tmp / "round-was")
+        self.root.symlink_to(copy, target_is_directory=True)
+        with self.assertRaisesRegex(video.ClipPathError, r"is reached through a symlink \(/.*/round\)"):
+            video.snapshot(self.spec)
+
+    def test_a_clip_deleted_after_the_load_is_refused_naming_the_clip(self):
+        (self.root / self.TODAY).unlink()
+        with self.assertRaisesRegex(FileNotFoundError, rf"clip .*/round/{self.TODAY} is not found"):
+            video.snapshot(self.spec)
+        shutil.rmtree(self.root / "a")
+        with self.assertRaisesRegex(FileNotFoundError, r"calm\.webm is not found \(a is missing\)"):
+            video.open_clip(self.root, self.CALM)
+
     def test_clips_in_subfolders_are_served_by_their_routes_with_ranges(self):
         srv = serve(self.spec, self.tmp / "ledger.jsonl")
         self.addCleanup(stop, srv)

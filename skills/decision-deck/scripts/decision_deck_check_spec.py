@@ -30,8 +30,8 @@ from decision_deck_diff import paragraphs as deck_paragraphs
 from decision_deck_inline import url_spans
 
 TIMEOUT_S = 5
-MAX_PARAGRAPHS = 8
-MIN_RECAP = 20
+MAX_PARAGRAPHS = 8                                        # paragraphs one diff slide holds (a slide container cap, not a prose length)
+MIN_RECAP = 20                                            # under this the context holds no recap at all (a presence check, not a length target)
 MAX_LABEL = 60                                            # a leading "<label>: " under this many characters is dropped
 # a label holds no sentence punctuation: no ! ? ; and no "." ending a word ("index.html" is fine, "It works." is not)
 LABEL = re.compile(r"(?=[^:\n]{1,%d}:\s)((?:[^.!?;:\n]|\.(?=[^\s:]))+):\s+" % (MAX_LABEL - 1))

@@ -11,8 +11,8 @@ naming the decision and the clip. The tab reads the option's label (or the clip'
 clip's, else the option's. The recommended option's clip shows first, else the first clip.
 
 Serving (decision_deck_video_serve.py): GET /clip/<sha16>.<ext>, the first 16 hex digits of the clip's SHA-256, from
-the bytes snapshot() read once when the server started (through open_clip: one path part at a time from the spec's
-folder, never through a symlink, a regular file only), and served from memory with byte ranges, which iPhone Safari
+the bytes snapshot() read once when the server started (through open_clip: one path part at a time from /, along
+the spec's folder as resolved at load, never through a symlink, a regular file only), and served from memory with byte ranges, which iPhone Safari
 needs. The check stamp records each clip's hash, so a stamp mismatch names the changed clip. The slide, its look and
 its script: decision_deck_video_slide.py. Stdlib only.
 """
@@ -21,7 +21,12 @@ from __future__ import annotations
 import hashlib
 import os
 import stat
+import sys
 from pathlib import Path, PurePosixPath
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from decision_deck_evidence_files import PathError, open_under  # noqa: E402
 
 KIND = "video"
 CLIPS_MAX = 4
@@ -35,13 +40,7 @@ class ClipTooBig(OSError):
     """A clip, or a deck's clips together, over the caps; serve refuses the deck (exit 2)."""
 
 
-class ClipPathError(OSError):
-    """A clip reached through a symlink, or no longer a regular file, when its bytes are read; serve refuses (exit 2).
-    `why` is the refusal without the clip's name, as the spec check words it."""
-
-    def __init__(self, where: str, why: str):
-        super().__init__(f"{where} {why}")
-        self.why = why
+ClipPathError = PathError      # a clip reached through a symlink, or no longer a regular file (decision_deck_evidence_files)
 
 
 def has_video(spec: dict) -> bool:
@@ -95,44 +94,9 @@ def clip_path(root: Path, file: str) -> tuple[Path | None, str]:
 
 
 def open_clip(root: Path, rel: str) -> int:
-    """A read-only descriptor on the clip `rel` (posix, under `root`), reached race-free: each folder is opened
-    with O_NOFOLLOW | O_DIRECTORY relative to the one before (dir_fd), then the file with O_NOFOLLOW, and fstat
-    must call it a regular file. `root`, the spec's folder, is trusted as given. Raises ClipPathError naming the
-    clip and the part when a part is a symlink or the file is not a regular file; every other descriptor is closed
-    on every path, and the caller closes the one returned."""
-    parts = [p for p in rel.split("/") if p not in ("", ".")]
-    where = f"clip {(root / rel).as_posix()}"
-    dfd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        for k, part in enumerate(parts):
-            last = k == len(parts) - 1
-            flags = os.O_RDONLY | os.O_NOFOLLOW | (os.O_NONBLOCK if last else os.O_DIRECTORY)
-            try:
-                fd = os.open(part, flags, dir_fd=dfd)
-            except OSError as exc:
-                try:
-                    mode = os.stat(part, dir_fd=dfd, follow_symlinks=False).st_mode
-                except OSError:
-                    raise exc from None
-                if stat.S_ISLNK(mode):
-                    raise ClipPathError(where, f"is reached through a symlink ({'/'.join(parts[:k + 1])}); "
-                                               "name the file by its real path") from None
-                if not last:
-                    raise ClipPathError(where, f"is reached through {'/'.join(parts[:k + 1])}, "
-                                               "which is not a folder") from None
-                raise
-            os.close(dfd)
-            dfd = fd
-            if last:
-                if not stat.S_ISREG(os.fstat(fd).st_mode):
-                    raise ClipPathError(where, "is not a regular file")
-                os.set_blocking(fd, True)
-                dfd = -1
-                return fd
-        raise ClipPathError(where, "names no file")
-    finally:
-        if dfd >= 0:
-            os.close(dfd)
+    """A read-only descriptor on the clip `rel` (posix, under `root`, the spec's folder), one path part at a time from
+    / and never through a symlink (decision_deck_evidence_files.open_under)."""
+    return open_under(root, rel, "clip")
 
 
 def _clip_problem(root: Path, file: str, sizes: dict) -> str:
@@ -160,6 +124,38 @@ def _clip_problem(root: Path, file: str, sizes: dict) -> str:
     return ""
 
 
+def _entry_problems(entry: dict, opt_ids: set, used: set) -> list[str]:
+    """Each problem with a clip's "option" or "label" and its "caption", held by key presence and type, never by
+    value, and without the clip's name (the caller puts it first). A checked option id goes into `used`, so a second
+    entry for the same option is refused; nothing unchecked reaches the set."""
+    out = []
+    given = [key for key in ("option", "label") if key in entry]
+    if len(given) == 2:
+        out.append("give 'option' or 'label', not both (an option's clip reads its label)")
+    elif not given:
+        out.append("needs 'option' (an option id) or 'label' (a clip that is no option)")
+    elif given == ["option"]:
+        oid = entry["option"]
+        if not isinstance(oid, str) or not oid:
+            out.append(f"'option' must be an option id (a string), not {oid!r}")
+        elif oid not in opt_ids:
+            out.append(f"names option {oid!r}, which is not an option here")
+        elif oid in used:
+            out.append(f"option {oid!r} has two clips; give each option one")
+        else:
+            used.add(oid)
+    elif not isinstance(entry["label"], str) or not entry["label"].strip():
+        out.append("'label' must be a non-empty string")
+    if "caption" in entry and (not isinstance(entry["caption"], str) or not entry["caption"].strip()):
+        out.append("'caption' must be a non-empty string")
+    return out
+
+
+def _bad_name(file) -> bool:
+    """True unless `file` is a non-empty string a path can hold (no NUL byte, on which os calls raise)."""
+    return not isinstance(file, str) or not file.strip() or "\x00" in file
+
+
 def check_video(dec: dict, ev: dict, ew: str, root: Path, errors: list, deck: dict) -> None:
     """Append every problem with a video evidence object; never raises on any JSON value. `deck` carries the bytes
     counted so far across the spec's video decisions ({"bytes": n, "seen": set of paths}), so the deck cap names the
@@ -176,27 +172,9 @@ def check_video(dec: dict, ev: dict, ew: str, root: Path, errors: list, deck: di
         if not isinstance(clip, dict):
             errors.append(f"{cw}: must be an object with 'option' or 'label', 'file' and an optional 'caption'")
             continue
-        given = [key for key in ("option", "label") if key in clip]     # by key presence, whatever the value
-        if len(given) == 2:
-            errors.append(f"{cw}: give 'option' or 'label', not both (an option's clip reads its label)")
-        elif not given:
-            errors.append(f"{cw}: needs 'option' (an option id) or 'label' (a clip that is no option)")
-        elif given == ["option"]:
-            oid = clip["option"]
-            if not isinstance(oid, str):
-                errors.append(f"{cw}: 'option' must be an option id (a string), not {oid!r}")
-            elif oid not in opt_ids:
-                errors.append(f"{cw}: names option {oid!r}, which is not an option here")
-            elif oid in clipped:
-                errors.append(f"{cw}: option {oid!r} has two clips; give each option one")
-            else:
-                clipped.add(oid)
-        elif not isinstance(clip["label"], str) or not clip["label"].strip():
-            errors.append(f"{cw}: 'label' must be a non-empty string")
-        if "caption" in clip and (not isinstance(clip["caption"], str) or not clip["caption"].strip()):
-            errors.append(f"{cw}: 'caption' must be a non-empty string")
+        errors += [f"{cw}: {why}" for why in _entry_problems(clip, opt_ids, clipped)]
         file = clip.get("file")
-        if not isinstance(file, str) or not file.strip() or "\x00" in file:
+        if _bad_name(file):
             errors.append(f"{cw}: 'file' must be a non-empty string, the clip's path relative to the spec's folder")
             continue
         try:

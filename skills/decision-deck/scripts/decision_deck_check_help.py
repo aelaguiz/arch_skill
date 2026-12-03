@@ -30,6 +30,9 @@ desktop stage is 960 x 540, scaled to the window) except OFFCARD and OFFCENTRE, 
   WIDE      phone: an element wider than the viewport (or the page scrolling sideways)
   NESTED    phone: a scroll box inside the evidence zone
   SCROLLS   desktop: more than one scroll box in one evidence zone
+  SIDEWAYS  desktop: a box in an evidence zone that scrolls sideways while its content would fit in it at its
+            narrowest (a layout a few px too wide); a table that really is too wide still scrolls sideways in
+            its one box and is not named
 The reading kinds, for what a reviewer would otherwise have to catch by eye:
   MIDWORD   text cut inside a word, by a fold button or by an ellipsis or line clamp
   MARKUP    Markdown markers showing as typed (`**`, a backtick pair, `[text](target)`, a `#` heading line): the
