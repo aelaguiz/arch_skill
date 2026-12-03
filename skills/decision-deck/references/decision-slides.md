@@ -88,9 +88,17 @@ watch. Each slide must stand on its own.
   term appears only with its plain meaning. An earlier decision is described by
   what it decided ("the menu has said News since the last round"), never by its
   id.
+- **What a yes does.** For an approval the slide says what the owner
+  approves, names or shows the things a yes covers, and says what a yes
+  changes or costs. A count of things to judge ("17 issues") is never the
+  whole ask: name or show them, or the rule that covers them alike with two or
+  three examples.
+- **One plain line.** A title, question, answer button or caption is one line
+  with a verb ("Publish it as it looks"), never two phrases joined by a comma
+  ("Looks right, publish").
 - **Each fact once.** The title is the question; the callout is only the why;
-  captions never repeat option labels; there is no agenda, progress count or
-  footer text.
+  captions never repeat option labels; a supporting fact sits on one slide;
+  there is no agenda, progress count or footer text.
 - **Short question.** A question up to 62 characters is the slide title; a
   longer one moves under the evidence, so shorten it when you can.
 - **Plain text outside a diff.** Markdown shows as typed everywhere except a

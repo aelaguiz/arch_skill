@@ -100,7 +100,11 @@ spec.
    Give that file to a reader with no context from your work (a clean child
    agent under `../_shared/agent-orchestration-policy.md`) and ask, for each
    slide, whether they could answer it from the slide alone and what they
-   would ask back. Fix what they find, then go back to step 2: any spec edit
+   would ask back. Give them `references/decision-slides.md` § Writing it so
+   it reads cold, and the views rule under Images, and ask which slides break
+   one.
+
+   Fix what they find, then go back to step 2: any spec edit
    needs a new `CLEAN` run. Note the `TEXT_SHA256` line `text` prints with the
    reader's answer: after a later edit, a new cold read is needed only when
    that hash changed (a `CLEAN` check prints it too), so a layout-only fix
