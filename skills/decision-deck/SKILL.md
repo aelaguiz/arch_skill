@@ -101,12 +101,13 @@ spec.
    slide, whether they could answer it from the slide alone and what they
    would ask back. Fix what they find, then go back to step 2: any spec edit
    needs a new `CLEAN` run.
-4. **Serve it in the background** and take the URL from the first line of the
-   log, `URL <url>`:
+4. **Serve it in the foreground**, with no `nohup` or `&`, and take the URL
+   from its first line, `URL <url>`:
    ```bash
-   nohup python3 <this skill>/scripts/decision_deck.py serve --spec <dir>/spec.json --require-checked > <dir>/server.log 2>&1 &
+   python3 <this skill>/scripts/decision_deck.py serve --spec <dir>/spec.json --require-checked
    ```
-   It binds loopback by default. When the owner looks from another device, see
+   It starts the server in its own session, so the server outlives your
+   session, and returns once the server is up. It binds loopback by default. When the owner looks from another device, see
    [references/running-a-round.md](references/running-a-round.md) for `--host`.
 5. **Give the owner the URL together with the full text asks.**
    ```bash

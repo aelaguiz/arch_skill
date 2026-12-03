@@ -8,6 +8,7 @@ round surprises you. Every output line and flag is in the tool's `--help`.
 - Requirements
 - Where the owner looks: the bind address
 - Files a round leaves
+- The server runs on its own
 - Reading `watch` and `status`
 - Reporting back
 - An answer given in chat
@@ -30,7 +31,7 @@ running it. When the owner looks from a phone or another computer, pass this
 machine's address on a private network you share with that device:
 
 ```bash
-nohup python3 <this skill>/scripts/decision_deck.py serve --spec <dir>/spec.json --require-checked --host <private address> > <dir>/server.log 2>&1 &
+python3 <this skill>/scripts/decision_deck.py serve --spec <dir>/spec.json --require-checked --host <private address>
 ```
 
 `serve --help` lists the address ranges it accepts (home and work networks,
@@ -57,11 +58,26 @@ Beside the spec:
   elsewhere, and every subcommand then takes the same `--ledger`.
 - `ledger.server.json`: the running server's URL, process id and token, kept
   private to your user. It goes away when the server stops.
+- `ledger.server.log`: the detached server's own output, appended on each
+  `serve`.
 
 In the `--out` folder of the checker: one PNG per slide and width
 (`desktop-slide1.png`, `phone-slide1.png`, and so on) and `png-manifest.json`,
 which lets a rerun name the PNGs that changed. The tool writes nothing else.
-Your own `server.log` and `deck-text.txt` are whatever you redirect.
+Your own `deck-text.txt` is whatever `text --out` names.
+
+## The server runs on its own
+
+`serve` runs in the foreground and returns once the server is up, printing
+`URL <url>`, `PID <pid> ...` and `LOG <path>`. The server itself runs in its
+own session, so it keeps serving after the agent session that started it ends,
+and its own output (warnings, `STOPPED <reason>`) goes to
+`ledger.server.log` beside the ledger. If the server stops while the deck is
+open, the page says it is not answering and keeps each unsent answer; run the
+same `serve` again with the same `--spec`, `--ledger` and `--port` and the page
+sends them. On a host that stops every process a command started, set
+`DECISION_DECK_FOREGROUND=1` and run `serve` as a background task instead; it
+then serves in that process and prints to its own output.
 
 ## Reading `watch` and `status`
 
@@ -114,7 +130,7 @@ all show it:
 curl -s -X POST -H 'Content-Type: application/json' -d '{"decision_id": "D1", "option_id": "split", "note": "Answered in chat"}' <url>api/pick
 ```
 
-`<url>` is the `URL` line from the server log, which ends in `/`. The pick then
+`<url>` is the `URL` line `serve` printed, which ends in `/`. The pick then
 arrives as a `PICK` line like any other, with the `pick=` value to act on. Once
 the server has stopped, append one pick record to the ledger instead (its
 fields are under Ledger records in `--help`) if `status` should show it.
@@ -124,6 +140,6 @@ fields are under Ledger records in `--help`) if `status` should show it.
 The server stops itself once every decision is picked and its grace period
 (`--grace-min`, 15 minutes by default) has passed with nothing new, or at its
 maximum lifetime (`--max-hours`, 24 by default). To stop it sooner, send
-SIGINT or SIGTERM to the process id the log prints on its second line.
+SIGINT or SIGTERM to the process id on the `PID` line `serve` printed.
 `serve` and `watch` read the spec once at start, so after editing a spec,
 check it again and restart both.

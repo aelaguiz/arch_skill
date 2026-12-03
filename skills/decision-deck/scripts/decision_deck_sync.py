@@ -3,7 +3,10 @@
 A fragment of the page script's closure (decision_deck_script.py joins HEAD + SYNC + TAIL): a pick shows Recorded only after
 its POST returns 200; a network failure, a 5xx or no answer within T.deadline (fetch and body under one
 AbortController) marks it "Not saved, retrying" and retries after 1, 2, 4, 8, then every 15 s; a 4xx is shown with its
-reason and not retried. Each user action carries one request id (`rid`) on every retry, so a retry of an answer the
+reason and not retried. From the second failure with no answer at all (refused, unreachable or timed out, not a 5xx),
+every action still queued (S.down) says the deck's server is not answering, that the answer is kept and sends once
+it is back, and to ask the session that sent the deck to restart it (decision_deck_down_js.py); the retries go on,
+so a server restarted on the same port takes it. Each user action carries one request id (`rid`) on every retry, so a retry of an answer the
 server already landed lands nothing new. The comment is sent 1.8 s after typing stops, on leaving the box, and when
 the page is left (pagehide: whatever is still unsent goes out in order as one keepalive POST /api/batch, same ids, so
 no action can overtake an earlier one); leaving with anything unsent asks first (beforeunload). /api/events streams
@@ -49,10 +52,14 @@ SYNC = r"""
     try {
       const [r, out] = await timed(job.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(job.body) });
       if (r.status >= 500 || r.status === 429) throw new Error('HTTP ' + r.status);
+      if (S.down) { S.down = false; refreshAll(); }      // it answered: back from "not answering"
       S.queue.shift(); settle(job, r.ok ? null : (out.error || 'HTTP ' + r.status), out);
     } catch (err) {
       job.tries += 1; job.mark.fail = true;
-      if (job.kind === 'done') renderClosing(); else refresh(job.id);
+      const was = S.down;     // no answer at all, twice: the server is gone (a 5xx or 429 is an answer), and every
+      S.down = job.tries >= 2 && !/^HTTP /.test((err && err.message) || '');   // action queued behind it waits on it
+      if (S.down !== was) refreshAll(); else if (job.kind === 'done') renderClosing(); else refresh(job.id);
+      if (S.down && !was) live(DOWN_SAY);
       S.busy = false; setTimeout(pump, T.retry[Math.min(job.tries - 1, T.retry.length - 1)]); return;
     }
     S.busy = false; pump();

@@ -1,9 +1,12 @@
 """Tests for the decision deck spec: loading, every validation rule that matters, and the evidence view.
 
-The helpers here (spec_dict, make_spec_dir) build the four-decision spec the other test files share.
+The helpers here (spec_dict, make_spec_dir) build the four-decision spec the other test files share. Importing this
+module sets DECISION_DECK_FOREGROUND=1, so every `serve` a test starts stays in the test's process or is its child
+(without it serve detaches into its own session); test_decision_deck_detach.py clears it to test the detached serve.
 """
 import copy
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -12,6 +15,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import decision_deck_spec as spec_mod  # noqa: E402
+
+os.environ["DECISION_DECK_FOREGROUND"] = "1"     # a test serve never detaches (decision_deck_detach.py)
 
 SVG = (b'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30" viewBox="0 0 40 30">'
        b'<rect width="40" height="30" fill="#c98b4e"/></svg>')

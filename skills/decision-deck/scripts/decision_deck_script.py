@@ -1,6 +1,7 @@
 """Decision deck page script: slides, keys, pictures, and the live link (each action POSTed at once, retried; events).
 
-The page talks to the server: a pick shows Recorded only after its POST returns 200, else "Not saved, retrying" with backoff; a comment is sent
+The page talks to the server: a pick shows Recorded only after its POST returns 200, else "Not saved, retrying" with backoff ("server not
+answering" with what to do once the server is gone); a comment is sent
 1.8 s after typing stops or on leaving the box; /api/events streams every new ledger line with the state after it,
 and /api/state?since=<n> is polled every 2 s whenever the stream is down. Status lines from the agent flip a slide
 to Acting on it, Done with its result, or Failed with its reason; the dots and the summary read the same state.
@@ -11,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from decision_deck_down_js import DOWN  # noqa: E402
 from decision_deck_hints import HINTS  # noqa: E402
 from decision_deck_links import LINKS, PICTURES  # noqa: E402
 from decision_deck_steady_js import STEADY  # noqa: E402
@@ -28,7 +30,7 @@ HEAD = r"""
   const API = { pick: '/api/pick', comment: '/api/comment', done: '/api/done' };
   const ITEMS = D.items, N = ITEMS.length, LAST = N + 1;
   const S = { cur: D.start, state: D.state, known: D.n, gen: D.gen || 0, lines: D.lines.slice(), ui: {}, pend: {}, draft: {},
-    idle: {}, adv: null, queue: [], busy: false, live: false, done: null };
+    idle: {}, adv: null, queue: [], busy: false, live: false, done: null, down: false, downHidden: false };
   ITEMS.forEach((it) => { S.ui[it.id] = { mode: 'pair', col: 0, view: 0 }; S.pend[it.id] = {}; });
   const itemOf = (id) => ITEMS.find((i) => i.id === id);
   const opt = (it, id) => it.options.find((o) => o.id === id);
@@ -79,7 +81,7 @@ HEAD = r"""
   function renderStatus(it, extra) {
     const el = $('[data-status="' + it.id + '"]'); if (!el) return;
     const d = dec(it.id), p = S.pend[it.id], parts = [];
-    if (p.pick) parts.push(p.pick.fail ? pill('unsaved', 'Not saved, retrying', 'warn') : '<span>Saving…</span>');
+    if (p.pick) parts.push(p.pick.fail || S.down ? unsaved('Not saved, retrying') : '<span>Saving…</span>');
     else if (p.pickErr) parts.push(pill('failed', 'Not saved') + '<span>' + esc(p.pickErr) + '</span>');
     else if (d.choice || d.status) {
       const k = d.status || 'recorded';
@@ -87,7 +89,7 @@ HEAD = r"""
       if (k !== 'recorded' && d.result) parts.push('<span>' + linkify(d.result) + '</span>');
     }
     if (typed(it.id)) parts.push('<span>Comment sends when you pause</span>');
-    else if (p.comment) parts.push(p.comment.fail ? pill('unsaved', 'Comment not saved, retrying', 'warn') : '<span>Sending comment…</span>');
+    else if (p.comment) parts.push(S.down && p.pick ? '' : p.comment.fail || S.down ? unsaved('Comment not saved, retrying') : '<span>Sending comment…</span>');   // one notice
     else if (p.commentErr) parts.push(pill('failed', 'Comment not saved') + '<span>' + esc(p.commentErr) + '</span>');
     else if ((d.comment || '').trim()) parts.push(pill('commented', 'Comment sent'));
     if (d.reply && !typed(it.id) && !p.comment) parts.push('<span class="reply">' + linkify(d.reply) + '</span>');
@@ -113,7 +115,7 @@ HEAD = r"""
     const btn = $('#done-btn'), st = $('[data-status="closing"]'), left = N - d;
     btn.disabled = !!S.state.done && !S.done;
     btn.innerHTML = S.state.done ? '✓ Done recorded' : 'Done <kbd>D</kbd>';
-    if (S.done) st.innerHTML = S.done.fail ? pill('unsaved', 'Not saved, retrying', 'warn') : S.done.err ? pill('failed', 'Not saved') + '<span>' + esc(S.done.err) + '</span>' : '<span>Saving…</span>';
+    if (S.done) st.innerHTML = S.done.err ? pill('failed', 'Not saved') + '<span>' + esc(S.done.err) + '</span>' : S.done.fail || S.down ? unsaved('Not saved, retrying') : '<span>Saving…</span>';
     else st.innerHTML = S.state.done ? pill('done', 'Done recorded') + '<span>' + (S.state.done.open.length ? S.state.done.open.length + ' left open' : 'nothing left open') + '</span>'
       : 'Done is optional: it tells the session the round is finished' + (left ? ', with ' + left + ' left open' : '') + '.';
   }
@@ -123,7 +125,7 @@ HEAD = r"""
       const b = box(it.id);
       if (b && document.activeElement !== b && S.draft[it.id] === undefined && !S.pend[it.id].comment) b.value = dec(it.id).comment || '';
     });
-    renderClosing(); renderBar();
+    renderClosing(); renderBar(); downBanner();
   }
   function refresh(id) { const it = itemOf(id); if (it) { renderChoices(it); renderStatus(it); } renderClosing(); renderBar(); }
 
@@ -265,4 +267,4 @@ TAIL = r"""
 })();
 """
 
-SCRIPT = HEAD + LINKS + PICTURES + SYNC + HINTS + STEADY + TAIL
+SCRIPT = HEAD + DOWN + LINKS + PICTURES + SYNC + HINTS + STEADY + TAIL

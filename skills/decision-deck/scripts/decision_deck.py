@@ -11,7 +11,7 @@ routes are in decision_deck_help.py, printed by --help. Modules: decision_deck_s
 decision_deck_deck.py (the page), decision_deck_diff.py, decision_deck_marks.py, decision_deck_inline.py and
 decision_deck_chart.py (evidence), decision_deck_video.py, decision_deck_video_slide.py and
 decision_deck_video_serve.py (video clips: spec, slide, byte-range route), decision_deck_css.py and decision_deck_css_stage.py (the look),
-decision_deck_script.py and its parts (the page script), decision_deck_core.py (shared guards), decision_deck_stamp.py (the check stamp), decision_deck_text.py (the
+decision_deck_script.py and its parts (the page script), decision_deck_detach.py (serve outlives its session), decision_deck_core.py (shared guards), decision_deck_stamp.py (the check stamp), decision_deck_text.py (the
 deck's words as plain text, for a fresh reader), decision_deck_act.py (act, for one or several decisions),
 decision_deck_reply.py (the text copy of each ask). decision_deck_check.py renders a round in headless Chromium and
 reports what breaks the fit rule; run it before showing a deck.
@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from decision_deck_detach import FOREGROUND_ENV, SERVE_DESCRIPTION, detach  # noqa: E402
 from decision_deck_core import (  # noqa: E402
     DEFAULT_GRACE_MIN, DEFAULT_HOST, DEFAULT_MAX_HOURS, append_pick, decision_by_id, open_decisions,
     read_server_state, server_running, state_path, validate_bind_host)
@@ -71,6 +72,8 @@ def _raise_terminated(signum, frame):
 
 
 def cmd_serve(args) -> int:
+    if os.environ.get(FOREGROUND_ENV) != "1":
+        return detach(args.argv, _ledger_for(args))
     spec = _load_or_exit(args.spec)
     try:
         host = validate_bind_host(args.host)
@@ -91,8 +94,10 @@ def cmd_serve(args) -> int:
         source = (args.source or "").strip()
         srv = make_server(spec, ledger, host, args.port, grace_s=args.grace_min * 60, max_s=args.max_hours * 3600,
                           source=source, clips=clips)
-        print(f"URL {srv.url}", flush=True)
-        print(f"PID {os.getpid()}  ledger {ledger.resolve()}  state {state_path(ledger).resolve()}", flush=True)
+        # one write: the two lines stay together in a log another launch appends to (decision_deck_detach.own_lines)
+        sys.stdout.write(f"URL {srv.url}\nPID {os.getpid()}  ledger {ledger.resolve()}  "
+                         f"state {state_path(ledger).resolve()}\n")
+        sys.stdout.flush()
         srv.serve_forever(poll_interval=0.25)
     except KeyboardInterrupt:
         reason = "interrupted"
@@ -201,13 +206,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("serve", help="serve the deck and record every answer and comment",
-                       description="Serve the round as one deck page and append each answer and comment to the "
-                                   "ledger. Prints 'URL <url>', then 'PID <pid>  ledger <path>  state <path>', and "
-                                   "'STOPPED <reason>' when it ends. Run it in the background and open the URL in a "
-                                   "browser on a machine that can reach the bind address. A spec with no matching "
-                                   "check stamp (decision_deck_check.py CLEAN) gets one stderr warning and is served "
-                                   "anyway; --require-checked refuses it. Exit 2 for a bad spec, a refused bind "
-                                   "address or a refused unchecked spec.")
+                       description=SERVE_DESCRIPTION)
     s.add_argument("--spec", required=True, help="spec JSON; images resolve relative to its folder")
     s.add_argument("--ledger", help="JSONL ledger (default: ledger.jsonl beside the spec)")
     s.add_argument("--host", default=DEFAULT_HOST,
@@ -290,7 +289,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
     args = build_parser().parse_args(argv)
+    args.argv = argv            # serve starts its detached copy with these
     return args.func(args)
 
 

@@ -13,7 +13,10 @@ the ledger, acts on each answer and reports what it did back onto the slide.
 
 Subcommands:
   serve   Serve the spec as one deck page: a cover, one slide per decision, a summary with Done. Binds 127.0.0.1
-          unless --host names another loopback or private-network address. Prints `URL <url>` first. Each click
+          unless --host names another loopback or private-network address. Run it in the foreground: it starts
+          the server in its own session, so the server outlives the session that ran it, prints `URL <url>`, the
+          PID line and `LOG <path>` once the server is up, and returns (DECISION_DECK_FOREGROUND=1 serves in this
+          process instead). Each click
           and comment POSTs at once; the server appends one JSON line to the ledger (append-only; the latest pick
           per decision wins; a comment never replaces a pick). It stops itself once every decision is picked and a
           grace period (default 15 min) has passed since the last pick, status or reply made while no decision was
@@ -161,8 +164,8 @@ Routes: GET / (the deck; /d/<n> opens slide n, /summary the summary; the address
   bind), and every POST answers 403 when it carries an Origin header for another site; a POST with no Origin, as
   from curl, is accepted. So open the deck by the printed URL (or localhost on a loopback bind), not by a DNS
   name. A connection that sends nothing for 30 s in the middle of a request is dropped.
-Files: the ledger and the `<ledger stem>.server.json` state file live beside the ledger (default: the spec's folder)
-  and the check stamp `<spec stem>.checked.json` beside the spec; the tool keeps no state anywhere else.
+Files: the ledger, the `<ledger stem>.server.json` state file and the detached server's output
+  `<ledger stem>.server.log` live beside the ledger (default: the spec's folder) and the check stamp `<spec stem>.checked.json` beside the spec; the tool keeps no state anywhere else.
 Layout: every slide keeps its answer row fully visible; evidence that does not fit scrolls in one bounded box with
   no fade on the desktop, and on a phone the page scrolls with no inner scroll box. Text evidence is as tall as it
   needs, the context line sits under it and the answer row stays at the slide's foot; the context line shows one
