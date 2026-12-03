@@ -169,7 +169,11 @@ covered, reason from these (section 0 of the guide expands each one):
    inputs, merges, frozen banner, long cells, alignment and format drift,
    missing key.
 3. Decide the layout template (single-table detail tab, small model or
-   dashboard tab, inputs tab, raw data tab) and where inputs will live.
+   dashboard tab, inputs tab, raw data tab) and where inputs will live. In
+   Poker Skill work, the tab Amir reads a business model from (its "Amir's
+   view") is none of these: the pod dashboard's page PG-3556
+   (`pd open PG-3556 text`) sets its layout and formatting, in place of the
+   templates and house style here.
 4. Decide scope with the user's words: a whole workbook, named tabs, or a
    copy for demonstration.
 
