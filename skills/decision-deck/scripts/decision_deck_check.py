@@ -9,8 +9,9 @@ read; probe its links, and refuse a diff slide that dumps many changes under one
 Run it on a round's spec before the deck goes in front of the owner. It serves the deck itself on 127.0.0.1 with a
 throwaway ledger in a temp folder (the round's own ledger is never read or written), opens the cover, each decision
 slide and the summary in headless Chromium (Python Playwright) at 1440x900 and 390x844, and prints one line per
-problem. Playwright is an optional import here; decision_deck.py itself stays stdlib only. The --help text is
-decision_deck_check_help.py.
+problem. Playwright is an optional import here; decision_deck.py itself stays stdlib only. The --help and --codes
+text is decision_deck_check_help.py. A CLEAN run also writes one NEXT line on stderr: the cold read comes next,
+with the deck text's TEXT_SHA256, so a read of the same words is not repeated.
 """
 from __future__ import annotations
 
@@ -27,10 +28,11 @@ import decision_deck_check_pngs as pngs  # noqa: E402
 import decision_deck_check_video as video  # noqa: E402
 import decision_deck_stamp as stamp  # noqa: E402
 from decision_deck_check_fit import PROBE  # noqa: E402
-from decision_deck_check_help import HELP  # noqa: E402
+from decision_deck_check_help import CODES, SHORT  # noqa: E402
 from decision_deck_check_spec import spec_lines  # noqa: E402
 from decision_deck_check_text import LIMITS, READ_PROBE  # noqa: E402
 from decision_deck_spec import SpecError, load_spec  # noqa: E402
+from decision_deck_text import deck_text, text_sha256  # noqa: E402
 
 SIZES = {"desktop": {"width": 1440, "height": 900, "scale": 1}, "phone": {"width": 390, "height": 844, "scale": 2}}
 # Added only for the phone PNG, after the probes: a phone draws the page's own scrollbar while a finger moves it,
@@ -142,15 +144,21 @@ def check(spec: dict, out: Path | None = None, sizes: dict | None = None, source
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="decision_deck_check.py", description=HELP,
+    ap = argparse.ArgumentParser(prog="decision_deck_check.py", description=SHORT,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--spec", required=True, help="the round's spec JSON (the file decision_deck.py serve takes)")
+    ap.add_argument("--spec", help="the round's spec JSON (the file decision_deck.py serve takes)")
     ap.add_argument("--out", help="folder for one PNG per route and width (made if missing), with its PNG manifest; "
                                   "a later run into it prints the PNGS line")
+    ap.add_argument("--codes", action="store_true", help="print every problem KIND and output line, then exit")
     ap.add_argument("--no-link-probe", action="store_true", help="do not fetch the spec's URLs (offline runs)")
     ap.add_argument("--source", metavar="TEXT", default="",
                     help="the header's source line to render with, as serve --source would set it (default: none)")
     args = ap.parse_args(argv)
+    if args.codes:                      # the kinds legend; needs no --spec
+        print(CODES)
+        return 0
+    if not args.spec:
+        ap.error("the following arguments are required: --spec")
     try:
         before = stamp.digest(load_spec(args.spec))     # the inputs just before the load the checks use
         spec = load_spec(args.spec)
@@ -203,7 +211,9 @@ def main(argv=None) -> int:
         print(f"PROBLEMS {len(problems)} in {n} routes at {where}")
         return 1
     print(f"CLEAN {n} routes at {where}")
-    return 0
+    sys.stderr.write(f"NEXT: a fresh reader reads the deck's words cold before you serve it (decision_deck.py text "
+                     f"--out), unless a cold read already read these words: TEXT_SHA256 {text_sha256(deck_text(spec))}\n")
+    return 0                            # stdout still ends in CLEAN
 
 
 if __name__ == "__main__":

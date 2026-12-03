@@ -7,10 +7,13 @@ values, side panel and source, pictures by column and caption, video clips by ta
 row with each option's caption, pros and cons, and the answer buttons with the Recommended mark; then the summary's
 rows and the earlier rounds' answers. Lines in square brackets say where the text sits; they are not on the slide. The deck's own fixed controls (Start,
 the keys, Comment, Done) are left out: they are the tool's words, not the round's. The layout check reads boxes, not
-words, so this text is what a fresh reader reads to find slides that do not make sense. Stdlib only, no rendering.
+words, so this text is what a fresh reader reads to find slides that do not make sense. `--out` also prints
+`TEXT_SHA256 <hash>` of exactly that text (text_sha256): a spec edit that leaves the hash unchanged changed nothing
+a reader reads, so the last cold read still holds. Stdlib only, no rendering.
 """
 from __future__ import annotations
 
+import hashlib
 import sys
 from pathlib import Path
 
@@ -119,11 +122,17 @@ def deck_text(spec: dict) -> str:
     return "\n\n".join("\n".join(b) for b in blocks) + "\n"
 
 
+def text_sha256(text: str) -> str:
+    """The SHA-256 of the deck's text as written (UTF-8), the hash `text` prints."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def cmd_text(args, load_or_exit) -> int:
     """`decision_deck.py text`: print the deck's text, or write it to --out; exit 2 when --out cannot be written."""
     text = deck_text(load_or_exit(args.spec))
     if not args.out:
         sys.stdout.write(text)
+        sys.stderr.write(f"TEXT_SHA256 {text_sha256(text)}\n")     # stderr, so stdout stays the text alone
         return 0
     out = Path(args.out).expanduser()
     try:
@@ -132,6 +141,7 @@ def cmd_text(args, load_or_exit) -> int:
         sys.stderr.write(f"decision_deck text: {exc.strerror or exc}: {out}\n")
         return 2
     print(f"TEXT {out.resolve()} ({len(text.splitlines())} lines)")
+    print(f"TEXT_SHA256 {text_sha256(text)}")
     return 0
 
 
@@ -150,6 +160,7 @@ def add_text_parser(sub, load_or_exit) -> None:
                                    "served, rendered or written but --out. Exit 2 for a bad spec or an unwritable "
                                    "--out.")
     t.add_argument("--spec", required=True, help="spec JSON")
-    t.add_argument("--out", metavar="FILE", help="write the text here and print 'TEXT <path> (<n> lines)' "
-                                                 "(default: print it)")
+    t.add_argument("--out", metavar="FILE", help="write the text here and print 'TEXT <path> (<n> lines)', then "
+                                                 "'TEXT_SHA256 <hash>' of that text, the same hash while the words "
+                                                 "stay the same (default: print the text, and the TEXT_SHA256 line on stderr)")
     t.set_defaults(func=lambda args: cmd_text(args, load_or_exit))

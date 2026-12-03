@@ -121,6 +121,11 @@ class CheckCliTest(TempDirCase):
             self.skipTest("Playwright's Chromium is not installed")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertEqual(out.stdout.strip().splitlines()[-1], "CLEAN 6 routes at 1440x900 and 390x844")
+        text = subprocess.run([sys.executable, str(CHECK.parent / "decision_deck.py"), "text", "--spec", self.spec_path,
+                               "--out", self.tmp / "deck-text.txt"], capture_output=True, text=True, check=True).stdout
+        sha = text.splitlines()[-1].split()[-1]
+        self.assertIn("NEXT: a fresh reader reads the deck's words cold", out.stderr)    # the next step, on stderr
+        self.assertTrue(out.stderr.rstrip().endswith(f"TEXT_SHA256 {sha}"), out.stderr)
         self.assertEqual(len(list(out_dir.glob("*.png"))), 12)
         self.assertEqual(stamp.stamp_problem(self.load()), "")
 

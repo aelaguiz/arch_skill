@@ -4,7 +4,7 @@ When any picture column (Ours, an option's images, the references) holds more th
 the same number N, one per view, and the evidence names exactly N different, non-empty views; the error names the
 slide, the column and both counts. A references title that reads as an option is refused. A column is headed by its
 option's label (the words on its answer button) and keeps the option id. The page no longer repeats a shorter
-column's last picture, `text` names each view beside its columns, and --help carries the rule.
+column's last picture, `text` names each view beside its columns, and the spec reference carries the rule.
 """
 import copy
 import json
@@ -128,7 +128,8 @@ class ViewsTest(TempDirCase):
                     self.load()
 
     def test_help_carries_the_rule(self):
-        out = subprocess.run([sys.executable, str(TOOL), "--help"], capture_output=True, text=True, check=True).stdout
+        out = subprocess.run([sys.executable, str(TOOL), "reference", "spec"], capture_output=True, text=True,
+                             check=True).stdout
         self.assertIn(spec_mod.VIEW_RULE, " ".join(out.split()))
 
 

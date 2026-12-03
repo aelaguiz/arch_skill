@@ -1,7 +1,8 @@
 # Running a Round
 
 Read this before serving a deck to another device, or when something in a
-round surprises you. Every output line and flag is in the tool's `--help`.
+round surprises you. Every output line is in `decision_deck.py reference`, and
+each subcommand's flags in its own `--help`.
 
 ## Contents
 
@@ -133,7 +134,7 @@ curl -s -X POST -H 'Content-Type: application/json' -d '{"decision_id": "D1", "o
 `<url>` is the `URL` line `serve` printed, which ends in `/`. The pick then
 arrives as a `PICK` line like any other, with the `pick=` value to act on. Once
 the server has stopped, append one pick record to the ledger instead (its
-fields are under Ledger records in `--help`) if `status` should show it.
+fields are in `reference ledger`) if `status` should show it.
 
 ## Ending a round
 

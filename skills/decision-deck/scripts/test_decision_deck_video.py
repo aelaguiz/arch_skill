@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import decision_deck as dd  # noqa: E402
 import decision_deck_check_help as check_help  # noqa: E402
+import decision_deck_reference as reference  # noqa: E402
 import decision_deck_css as css  # noqa: E402
 import decision_deck_render as render  # noqa: E402
 import decision_deck_script as script  # noqa: E402
@@ -271,7 +272,7 @@ class SlideTest(VideoCase):
             self.assertNotIn("calm.webm", out)
 
     def test_help_gives_the_keys_limits_and_the_clip_route(self):
-        text = " ".join(dd.build_parser().format_help().split())
+        text = " ".join(reference.section("spec").split() + reference.section("server").split())
         for needle in ('{"kind": "video", "clips": [1 to 4 of {exactly one of "option"', '"caption"?',
                        "at most 50 MB a clip and 200 MB for all of a deck's clips together",
                        "MP4 with H.264 video (yuv420p) and AAC sound",

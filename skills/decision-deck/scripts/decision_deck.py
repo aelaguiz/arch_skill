@@ -6,7 +6,8 @@
 """Decision deck: the owner answers a round of approvals and decisions one per slide; each click lands in a ledger.
 
 Subcommands serve, watch, status, act, reply, text and asks; the spec format, the ledger records and the server
-routes are in decision_deck_help.py, printed by --help. Modules: decision_deck_spec.py (spec), decision_deck_ledger.py
+routes are in decision_deck_help.py, printed one section at a time by `reference` (decision_deck_reference.py);
+--help prints a short summary. Modules: decision_deck_spec.py (spec), decision_deck_ledger.py
 (records, watcher), decision_deck_server.py and decision_deck_routes.py (HTTP), decision_deck_render.py and
 decision_deck_deck.py (the page), decision_deck_diff.py, decision_deck_marks.py, decision_deck_inline.py and
 decision_deck_chart.py (evidence), decision_deck_video.py, decision_deck_video_slide.py and
@@ -35,7 +36,7 @@ from decision_deck_detach import FOREGROUND_ENV, SERVE_DESCRIPTION, detach  # no
 from decision_deck_core import (  # noqa: E402
     DEFAULT_GRACE_MIN, DEFAULT_HOST, DEFAULT_MAX_HOURS, append_pick, decision_by_id, open_decisions,
     read_server_state, server_running, state_path, validate_bind_host)
-from decision_deck_help import HELP  # noqa: E402
+import decision_deck_reference as reference  # noqa: E402
 from decision_deck_ledger import (  # noqa: E402
     Watcher, current_comment, current_picks, current_skips, deck_state, format_pick_line, format_state_line,
     make_reply, read_records)
@@ -202,8 +203,9 @@ def cmd_reply(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="decision_deck.py", description=HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
+        prog="decision_deck.py", description=reference.SHORT, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
+    reference.add(sub)
 
     s = sub.add_parser("serve", help="serve the deck and record every answer and comment",
                        description=SERVE_DESCRIPTION)

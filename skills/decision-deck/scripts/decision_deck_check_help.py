@@ -1,4 +1,5 @@
-"""The --help text of decision_deck_check.py: what it renders, every problem kind it reports, the stamp and exit codes."""
+"""The help of decision_deck_check.py: --help prints SHORT (what it renders, the stamp, exit codes); --codes prints
+CODES (every problem kind, the spec lines, the link probe, the last line and the PNGS line)."""
 import sys
 from pathlib import Path
 
@@ -81,8 +82,17 @@ count left byte-identical. It is never a problem. The first run, or a run after 
 The stamp: a CLEAN run writes `<spec stem>.checked.json` beside the spec, one SHA-256 over the spec and every picture
 and video clip the deck shows (with each clip's own hash, so a changed clip is named), taken when the check loaded them; a change during the check writes no stamp (exit 2). `serve` warns
 about a spec without a matching stamp, or refuses it with --require-checked, so any edit means a new checked run.
+A CLEAN run also writes one `NEXT:` line on stderr (stdout still ends in CLEAN): the cold read comes next, with the
+TEXT_SHA256 of the deck's words as `decision_deck.py text` prints it, so a read of the same words is reused.
 
 Exit 0 clean, 1 when any problem is found, 2 on a usage error, a bad spec, a file error (such as an --out path that
 is a file or cannot be written), or no Playwright or Chromium
 (`python3 -m pip install playwright && python3 -m playwright install chromium`).
 """
+
+# --help prints SHORT, so an agent reading it for the flags does not carry every problem kind in its context;
+# `--codes` prints CODES, the rest of HELP, cut at its own headings with the text unchanged.
+_START, _END = HELP.index("Each layout problem is one line:"), HELP.index("The stamp: a CLEAN run")
+CODES = HELP[_START:_END].rstrip()
+SHORT = (HELP[:_START] + "Each problem is one line that starts with its KIND; `decision_deck_check.py --codes` lists every "
+         "kind, the spec\nlines, the link probe, the last line and the PNGS line of --out.\n\n" + HELP[_END:])

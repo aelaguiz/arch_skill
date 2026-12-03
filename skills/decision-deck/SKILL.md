@@ -27,9 +27,10 @@ of them:
 The tool is `scripts/decision_deck.py` (standard library only) plus a layout
 checker, `scripts/decision_deck_check.py`, which needs Python Playwright. Below,
 `<this skill>` is this skill's folder and `<dir>` is the round's task folder.
-`python3 <this skill>/scripts/decision_deck.py --help` is the reference for
-spec keys, evidence kinds, ledger records and what each subcommand prints; read
-it before writing your first spec. A complete example round is in
+`python3 <this skill>/scripts/decision_deck.py reference spec` prints every
+spec key and evidence kind; read it before writing your first spec.
+`reference subcommands`, `reference ledger` and `reference server` print the
+other sections, and `--help` lists them. A complete example round is in
 `examples/bakery-site/`.
 
 ## Deck or chat question
@@ -100,7 +101,11 @@ spec.
    agent under `../_shared/agent-orchestration-policy.md`) and ask, for each
    slide, whether they could answer it from the slide alone and what they
    would ask back. Fix what they find, then go back to step 2: any spec edit
-   needs a new `CLEAN` run.
+   needs a new `CLEAN` run. Note the `TEXT_SHA256` line `text` prints with the
+   reader's answer: after a later edit, a new cold read is needed only when
+   that hash changed (a `CLEAN` check prints it too), so a layout-only fix
+   costs no new reader. The reader sees only the text, so a changed picture
+   needs the look at the PNGs in step 2 again, not a new reader.
 4. **Serve it in the foreground**, with no `nohup` or `&`, and take the URL
    from its first line, `URL <url>`:
    ```bash
@@ -170,6 +175,6 @@ passed, or at its maximum lifetime; `watch --spec` then prints
   a round leaves, recording an answer given in chat, and reading `watch` and
   `status`. Read before serving to another device or when something in a
   round surprises you.
-- `python3 <this skill>/scripts/decision_deck.py --help` and
-  `python3 <this skill>/scripts/decision_deck_check.py --help`: every spec key,
-  evidence kind, ledger record, output line and problem kind.
+- `python3 <this skill>/scripts/decision_deck.py reference [spec|subcommands|ledger|server]`
+  and `python3 <this skill>/scripts/decision_deck_check.py --codes`: every spec
+  key, evidence kind, ledger record, output line and problem kind.

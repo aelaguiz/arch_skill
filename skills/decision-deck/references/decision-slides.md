@@ -1,7 +1,7 @@
 # Decision Slides
 
 Read this when writing or fixing a round's spec. The spec keys themselves are
-in `python3 <this skill>/scripts/decision_deck.py --help`; this file is about
+in `python3 <this skill>/scripts/decision_deck.py reference spec`; this file is about
 choosing what goes in them.
 
 ## Contents
@@ -66,7 +66,7 @@ table stays a table on a phone.
 sound, put the clip itself on the slide: still frames or a description of it
 are not the thing being approved. Tie each clip to its option, or give a lone
 clip its own label, and cut it to the part that changes. Give MP4 with H.264
-and AAC so it plays on a phone too; `--help` has the ffmpeg command and the
+and AAC so it plays on a phone too; `reference spec` has the ffmpeg command and the
 size limits, and the checker plays every clip in Google Chrome (`VIDEO`).
 
 ## Options
@@ -103,7 +103,7 @@ reader in step 3 of the round reads.
 
 `examples/bakery-site/spec.json` asks a bakery owner four things before a
 website relaunch, one for each still evidence kind (a video decision is in
-`--help`).
+`reference spec`).
 
 - **D1, the homepage hero, is `images`.** The owner judges a layout by eye, so
   each option carries its mockup and the context line says what the two share
