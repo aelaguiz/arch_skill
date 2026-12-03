@@ -105,7 +105,8 @@ def _table(ev: dict, ew: str, errors: list) -> None:
 def _evidence(dec: dict, where: str, root: Path, errors: list, clips: dict) -> None:
     """Check the optional `evidence` object: one kind per decision, and images only on a picture decision. `clips`
     counts a video decision's clip bytes across the deck (decision_deck_video.check_video)."""
-    pictures = any(isinstance(o, dict) and o.get("images") for o in dec.get("options") or [])
+    options = dec.get("options") if isinstance(dec.get("options"), list) else []     # not a list: refused below
+    pictures = any(isinstance(o, dict) and o.get("images") for o in options)
     pictures = pictures or bool(dec.get("shared") or dec.get("references"))
     if "evidence" not in dec:
         return
@@ -147,6 +148,57 @@ def _evidence(dec: dict, where: str, root: Path, errors: list, clips: dict) -> N
         errors.append(f"{ew}: 'views' must be a list of strings, one tab label per picture")
     if "density" in ev and ev["density"] not in (1, 2, 3):
         errors.append(f"{ew}: 'density' must be 1, 2 or 3 (image pixels per screen pixel)")
+
+
+VIEW_RULE = ("A slide's views show the same options, never a second decision: each view is named for what it shows "
+             "(for example \"Close\", \"Wall of 12\"), every column has one picture per view from the same camera, "
+             "and a different subject or a second choice is its own slide.")
+
+
+def _same(a, b) -> bool:
+    return isinstance(a, str) and isinstance(b, str) and a.strip().casefold() == b.strip().casefold()
+
+
+def _picture_columns(dec: dict, where: str, errors: list) -> None:
+    """A picture decision's columns, as the deck draws them (evidence_of): when any holds more than one picture,
+    every one holds N, one per view, and the evidence names its N views, so no view shows one column's picture
+    beside another column's picture of something else. A references title never repeats an option's id or label."""
+    ev = dec.get("evidence") if isinstance(dec.get("evidence"), dict) else {}
+    if ev.get("kind", "images") != "images":
+        return
+    shared = ev.get("shared", dec.get("shared"))
+    refs = ev.get("references", dec.get("references"))
+    title = ev.get("references_title") or dec.get("references_title") or DEFAULT_REFERENCES_TITLE
+    options = [o for o in dec.get("options") if isinstance(o, dict)] if isinstance(dec.get("options"), list) else []
+    cols = [("Ours", shared)]
+    cols += [(f"option \"{o.get('label')}\"", o.get("images")) for o in options]
+    cols += [(f"references \"{title}\"", refs)]
+    counts = [(name, len(figs)) for name, figs in cols if isinstance(figs, list) and figs]
+    if refs and isinstance(refs, list):
+        for o in options:
+            if _same(title, o.get("id")) or _same(title, o.get("label")):
+                errors.append(f"{where}: the references title \"{title}\" reads as option {o.get('id')} "
+                              f"(\"{o.get('label')}\"); name what the references are, never an option's id or label")
+    most = max((n for _, n in counts), default=0)
+    if most < 2:
+        return
+    full = next(name for name, n in counts if n == most)
+    for name, n in counts:
+        if n < most:
+            errors.append(f"{where} (\"{dec.get('title')}\"): {name} has {n} picture{'s' if n != 1 else ''} but "
+                          f"{full} has {most}; every picture column needs exactly {most}, one per view, so no "
+                          "picture is ever shown twice")
+    views = ev.get("views")
+    if views is not None and not (isinstance(views, list) and all(isinstance(v, str) for v in views)):
+        return                              # its type is reported by _evidence
+    names = [v.strip().casefold() for v in views or []]
+    if len(names) != most or not all(names) or len(set(names)) != most:
+        got = (f"it has {json.dumps(views, ensure_ascii=False)}" if views is not None else
+               "it has none" if "evidence" in dec else
+               "it has none: add \"evidence\": {\"kind\": \"images\", \"views\": [...]}")
+        errors.append(f"{where}: the picture columns hold {most} pictures, one per view, so the evidence needs "
+                      f"\"views\": exactly {most} different, non-empty labels, in picture order ({got}). "
+                      f"{VIEW_RULE}")
 
 
 def _option(opt, where: str, root: Path, errors: list, opt_ids: set, keys: set) -> None:
@@ -224,6 +276,7 @@ def validate_spec(data, root: Path) -> list[str]:
         if "references_title" in dec:
             _text(dec, "references_title", where, errors)
         _evidence(dec, where, root, errors, clips)
+        _picture_columns(dec, where, errors)
         rec = dec.get("recommendation")
         if not isinstance(rec, dict):
             errors.append(f"{where}: 'recommendation' must be an object with 'option' (an option id or null) "
@@ -290,9 +343,10 @@ def evidence_of(dec: dict) -> dict:
     """The decision's evidence, normalized: diff, chart and table as given; video as its clips (decision_deck_video);
     pictures as columns; else kind none.
 
-    Picture columns, left to right: "Ours" (the shared images), each option with images of its own (tagged with its
-    id, captioned with its caption or label), then the references under their title. View k shows each column's
-    k-th picture (its last one when it has fewer).
+    Picture columns, left to right: "Ours" (the shared images), each option with images of its own (headed with its
+    label, the words on its answer button, and captioned with its caption; "option" keeps its id), then the
+    references under their title. Every column holds the same number of pictures (_picture_columns); view k
+    shows each column's k-th picture.
     """
     ev = dec.get("evidence") or {}
     if ev.get("kind") in ("diff", "chart", "table"):
@@ -307,7 +361,7 @@ def evidence_of(dec: dict) -> dict:
         cols.append({"tag": "Ours", "caption": "", "option": None, "figs": [_fig(f) for f in shared]})
     for opt in dec["options"]:
         if opt.get("images"):
-            cols.append({"tag": opt["id"], "caption": opt.get("caption") or opt["label"], "option": opt["id"],
+            cols.append({"tag": opt["label"], "caption": opt.get("caption") or "", "option": opt["id"],
                          "figs": [{"image": rel, "caption": ""} for rel in opt["images"]]})
     if refs:
         cols.append({"tag": title, "caption": "", "option": None, "figs": [_fig(f) for f in refs]})

@@ -67,14 +67,19 @@ def evidence_lines(dec: dict) -> list[str]:
         return out
     if kind == "video":
         return video_lines(ev, _flat)
-    if kind == "images":
-        views = f"; tabs: {' / '.join(_flat(v) for v in ev['views'])}" if ev["views"] else ""
-        out = [f"[Evidence: pictures in columns{views}]"]
+    if kind == "images":                # validated: with more than one picture, one per view in every column
+        views = [_flat(v) for v in ev["views"]] if len(ev["columns"][0]["figs"]) > 1 else []
+        tabs = f"; tabs: {' / '.join(views)}" if views else ""
+        out = [f"[Evidence: pictures in columns{tabs}]"]
         for col in ev["columns"]:
             head = _flat(col["tag"]) + (f": {_flat(col['caption'])}" if col["caption"] else "")
-            caps = [_flat(f["caption"]) for f in col["figs"] if f["caption"]]
-            n = len(col["figs"])
-            out.append(f"Column {head} ({n} picture{'s' if n != 1 else ''}){': ' + '; '.join(caps) if caps else ''}")
+            if views:                   # each captioned picture under the view tab that shows it
+                caps = [f"view {v}: {_flat(f['caption'])}" for v, f in zip(views, col["figs"]) if f["caption"]]
+                out.append(f"Column {head} ({len(views)} pictures, one per view)"
+                           f"{': ' + '; '.join(caps) if caps else ''}")
+                continue
+            cap = col["figs"][0]["caption"]
+            out.append(f"Column {head} (1 picture){': ' + _flat(cap) if cap else ''}")
         return out
     return []
 

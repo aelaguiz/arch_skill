@@ -36,7 +36,9 @@ findings and history go in the chat message or a linked file.
 **Images.** Show a crop of the region that changes, at close to the size the
 owner will meet it, never a shrunken full page where the change is a few
 pixels. Show a whole screen only to say where the detail sits, as a second
-view. Pictures common to every option go in `shared`; screenshots to compare
+view. Views show the same options: every column gets one picture per view,
+each view is named for what it shows ("Close", "Wall of 12"), and a different
+subject or a second choice is its own slide. Pictures common to every option go in `shared`; screenshots to compare
 against that are not options go in `references`. For a proposed change against
 what exists today, put the proposal first as the option and today's version
 after it, as a reference titled as the current version, for comparison only.

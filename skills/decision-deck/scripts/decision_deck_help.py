@@ -1,10 +1,12 @@
 """The --help text for decision_deck.py: subcommands, the spec format with every key, the ledger records and the routes."""
 import sys
+import textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from decision_deck_help_video import VIDEO_HELP  # noqa: E402
+from decision_deck_spec import VIEW_RULE  # noqa: E402
 
 HELP = """Decision deck: an agent that needs a person's approvals (the owner's) writes one JSON spec; this serves it as one
 interactive presentation, one decision per slide, with the exact thing being decided shown as evidence and the options
@@ -87,8 +89,13 @@ Spec (JSON; "?" marks an optional key, every other key is required):
   Evidence kinds (one per decision, drawn in the slide's evidence zone):
     {"kind": "images", "views"?: [tab label per picture index], "density"?: 1|2|3 (image pixels per screen pixel,
      so Zoom shows real size), "shared"?, "references"?, "references_title"? (here or on the decision, not both)}:
-     columns side by side (Ours, then each option with images, then the references); Flip (F) shows one column
-     at a time, V steps the views, Z zooms to real size.
+     columns side by side (Ours, then each option with images, headed by its label, the words on its answer
+     button, then the references under their title, which may not repeat an option's id or label, any case);
+     Flip (F) shows one column at a time, V steps the views, Z zooms to real size. When any column (Ours, an
+     option's images, the references) holds more than one picture, every column holds the same number N, one per
+     view in the same order, and "views" gives exactly N different, non-empty tab labels; anything else is
+     refused, so no picture is ever shown twice.
+     """ + "\n     ".join(textwrap.wrap(VIEW_RULE, 110)) + """
     {"kind": "diff", "before", "after", "rule_now"?}: the text change as a redline (removed struck through, added
      underlined), beside a "The rule now reads" panel when rule_now is given. Paragraphs (split on blank lines) are
      paired in order; a pair sharing half its words or more is marked word by word, a rewrite shows the whole old

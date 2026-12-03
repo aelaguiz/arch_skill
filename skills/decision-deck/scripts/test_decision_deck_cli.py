@@ -161,7 +161,7 @@ class TextAndAsksTest(CliCase):
         out = self.run_tool("text", "--spec", self.spec_path)
         self.assertEqual(out.returncode, 0, out.stderr)
         text = out.stdout
-        for needle in ("[Cover]\nShop relaunch", "[Slide 1 of 4: decision D1", "Column split: Side by side (1 picture)",
+        for needle in ("[Cover]\nShop relaunch", "[Slide 1 of 4: decision D1", "Column Split: Side by side (1 picture)",
                        "Was: Exchanges only on the day of purchase.", "Free over $25: 310 orders (highlighted)",
                        "Option | Weekdays | Staff", "Early | 6:30 to 14:00 | 2", "1. Split (Recommended)",
                        "[Decided in earlier rounds]\nOrdering: Pickup only at launch"):

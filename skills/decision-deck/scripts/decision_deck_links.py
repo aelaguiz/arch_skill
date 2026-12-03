@@ -41,7 +41,8 @@ LINKS = r"""
 
 PICTURES = r"""
   // ---------- pictures ----------
-  function figOf(it, k) { const c = it.columns[k]; return c.figs[Math.min(S.ui[it.id].view, c.figs.length - 1)]; }
+  // Every column holds one picture per view (decision_deck_spec._picture_columns), so view k is each column's k-th.
+  function figOf(it, k) { return it.columns[k].figs[S.ui[it.id].view]; }
   function pic(it, k) {
     const f = figOf(it, k);
     return '<button type="button" class="pic" data-zoom="' + it.id + '|' + k + '" aria-label="Zoom to real size: ' + esc(f.alt) + '"><img src="' + esc(f.src) + '" alt="' + esc(f.alt) + '" decoding="async"></button>';

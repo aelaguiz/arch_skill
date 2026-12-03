@@ -70,7 +70,7 @@ class DeckPageTest(TempDirCase):
         data = json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>', self.html, re.S).group(1))
         item = data["items"][0]
         self.assertEqual(item["kind"], "images")
-        self.assertEqual([c["tag"] for c in item["columns"]], ["split", "banner"])
+        self.assertEqual([c["tag"] for c in item["columns"]], ["Split", "Banner"])     # the answer buttons' words
         self.assertRegex(item["columns"][0]["figs"][0]["src"], r"^/img/[0-9a-f]{16}$")
         self.assertEqual(data["start"], 0)
 

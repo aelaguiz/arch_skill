@@ -187,7 +187,8 @@ class EvidenceViewTest(TempDirCase):
         ev = spec_mod.evidence_of(dec)
         self.assertEqual(ev["kind"], "images")
         self.assertEqual([c["tag"] for c in ev["columns"]],
-                         ["Ours", "split", "banner", spec_mod.DEFAULT_REFERENCES_TITLE])
+                         ["Ours", "Split", "Banner", spec_mod.DEFAULT_REFERENCES_TITLE])
+        self.assertEqual([c["option"] for c in ev["columns"]], [None, "split", "banner", None])
         self.assertEqual(ev["columns"][1]["caption"], "Side by side")
         self.assertEqual(ev["views"], ["Desktop"])
         self.assertEqual(ev["density"], 1)
