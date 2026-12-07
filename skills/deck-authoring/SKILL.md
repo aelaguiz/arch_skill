@@ -251,6 +251,10 @@ defining it keeps the word, and he trips on it again.
 - **Keep the main story short.** Deep dives, superseded drafts, and sources go
   to the back or an appendix deck; a new research question gets its own deck.
 
+## Feature decks: open Slide 2 with a 5-second visual user journey strip
+
+For any multi-step player-facing feature deck, put a **single horizontal end-to-end visual user journey strip** on Slide 2 (real screens in left-to-right tap order with minimal labels and arrows, Today beside Proposed when modifying an existing flow). Follow `PROC-2` Gate 2 for visual diff callouts, case-study grounding, and the single-screen tweak edge (where a single Today-vs-Proposed frame replaces a multi-slide deck).
+
 ## The slide
 
 - **Kicker:** the section, plus the status when the slide asks for something
