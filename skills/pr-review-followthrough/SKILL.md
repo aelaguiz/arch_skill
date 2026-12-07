@@ -63,11 +63,13 @@ make install
   retroactively authorize built scope. Scope cycling or unauthorized
   implementation prevents merge-ready until it is subtracted or explicitly
   human-approved and the plan re-approved.
-- Treat the PR's `## User-Facing Changes` section as a blocking surface on
-  every pass. A missing section, a `None` claim contradicted by the diff, a
-  user-visible change absent from the enumerated list, or a dead embedded
-  image means not merge-ready. Open every embedded image, confirm it renders,
-  and confirm it plausibly shows what its caption claims.
+- Treat the PR's `## User-Facing Changes` summary as a blocking surface on
+  every pass. A missing section, a `None.` claim contradicted by the diff, or
+  a summary that leaves out a user-visible change means not merge-ready.
+  Screenshots in the PR body are optional; visual QA proof lives on the pod
+  dashboard record or approval card (`C-138`, `D-5926`). If an image is
+  embedded, open it, confirm it renders, and confirm it plausibly shows what
+  its caption claims.
 - Check the target repository's `AGENTS.md` and merge contract for which
   user-facing approval or waiver labels (for example `ufc-approved` /
   `ufc-waived`) a pod agent may apply — and what documented approval evidence
@@ -164,9 +166,10 @@ Consider the loop complete only when all of these are true:
   - If the repo uses required reviews, the PR should be in the repo's approved / mergeable state rather than still waiting on blocking review.
 - Required checks are green, or otherwise in the repo's accepted merge-ready state.
 - The branch is mergeable, not conflicted, and not blocked on being behind base.
-- The `## User-Facing Changes` section matches the current head: the list is
-  complete, every image renders, and any required approval or waiver label
-  is in place under the repo's contract for this head, not an earlier one.
+- The `## User-Facing Changes` summary matches the current head: no
+  user-visible change is missing, any embedded image renders, and any
+  approval the repo's contract requires is named for this head, not an
+  earlier one.
 - Every accepted, partially accepted, declined, or already-fixed review item has a reply on the thread that raised it.
 
 ## Output expectations

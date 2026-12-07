@@ -61,18 +61,15 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
   `none`, explicit human-approved expansions or `none`, and material
   out-of-scope findings intentionally not built. Point to plan anchors; do not
   copy the contract or create a second plan.
-- Every PR body includes a `## User-Facing Changes` section, in one of three
-  shapes: an exhaustive numbered list of every user-visible change, each item
-  with at least one embedded screenshot captured from the running app; the
-  literal claim `None. Nothing a user can see, read, hear, or do changes in
-  this PR.`; or a quoted human waiver recorded verbatim. Exhaustive includes
-  loaders, spinners, skeletons, empty states, error toasts, copy edits, layout
-  shifts, color, animation, and timing changes, re-sequenced screens, and
-  removed states. Never write a waiver the decision owner did not give, and
-  never downgrade an enumerated list to `None`. Check the target repository's
-  `AGENTS.md` and merge contract for which approval or waiver labels a pod
-  agent may apply (and what documented approval they require) versus which
-  remain human-only.
+- Every PR body includes a brief plain-text `## User-Facing Changes` summary
+  (what a player or user sees, reads, hears, or does differently, or `None.`
+  when nothing user-visible changes) plus `Fixes a break:` / `Closes #N` when
+  applicable (`pr-metadata`). Real visual QA proof lives on the pod dashboard
+  record or approval card (`C-138`) rather than mandatory embedded PR-body
+  screenshots (`D-5926`); include screenshots in the PR body only when they
+  genuinely help the reviewer see the change. Check the target repository's
+  `AGENTS.md` and merge contract for merge authority and founder holds
+  (`manual-review-and-release`).
 - Verify every embedded image URL before publishing: it must be HTTPS and
   return HTTP 200 with an image or video content type. `file://`, localhost,
   and local filesystem paths are forbidden. A dead image is a publication
@@ -108,13 +105,13 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
 
 ## Workflow
 
-1. **Map the change.** Summarize the user-facing purpose, changed subsystems, important design decisions, compatibility impact, and likely reviewer concerns from repo evidence. Enumerate every user-facing change in the diff and collect or capture the screenshot that proves each one before writing the body.
+1. **Map the change.** Summarize the user-facing purpose, changed subsystems, important design decisions, compatibility impact, and likely reviewer concerns from repo evidence. Summarize any user-facing changes plainly in `## User-Facing Changes` (visual QA proof against approved mocks lives on the record or approval card under `C-138`).
    For plan-backed work, recover the human scope and approval anchors before
    treating the latest plan text as authority.
 2. **Choose the PR shape.** Use the vendored scaffold to pick the minimum set of sections that fit the change. Prefer a shorter precise PR over a comprehensive but noisy one: lead with **What** changed before **Why**, and use tight bold-lead bullets or compact tables per section rather than prose walls.
 3. **Write the title.** Make it specific and reviewable. Avoid template headings, vague verbs, and implementation-only titles when the user impact is clearer.
 4. **Write the body.** Include the real problem or motivation, approach, notable implementation details, blast radius, verification, and follow-up boundaries that matter for this PR.
-5. **Validate the body.** Remove placeholders, unsupported claims, irrelevant template sections, stale file names, and any text that could have been written without reading the diff. Confirm the `## User-Facing Changes` section is present and truthful, and open every embedded image to judge what it shows before verifying its published URL.
+5. **Validate the body.** Remove placeholders, unsupported claims, irrelevant template sections, stale file names, and any text that could have been written without reading the diff. Confirm `## User-Facing Changes` (and `Fixes a break:` / `Closes #N` when applicable) is present and truthful; if any image is embedded, open it to judge what it shows before verifying its published URL.
    Confirm the diff does not exceed the scope receipt. If it does, stop for
    subtraction or a human approval/re-approval instead of publishing a laundered
    scope story.
