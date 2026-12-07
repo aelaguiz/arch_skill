@@ -83,10 +83,12 @@ reader can act on without reading underneath ("Lifecycle is stuck on two
 unshipped PRs"), not a vague topic label or noun stack. If a single caveat
 changes the decision, the caveat *is* the answer.
 
-Write prose and status cells as real sentences with a named actor and a verb
+Lead every report, section, and record with **WHAT** (what changed, what we are doing, or the verdict) before **WHY** — never bury the concrete action under a background preamble.
+
+Write narrative prose as real sentences with a named actor and a verb
 ("the player tapped one of the two buttons and the screen recovered", not
 passive abstractions or arrows, slashes, and `=` signs standing in for verbs).
-An imperative is a complete sentence ("Ship the purchase repairs."). When a
+An imperative is a complete sentence ("Ship the purchase repairs."). **In comparison tables, status cells, and scannable cards, prefer crisp labeled values and 1-line phrases over 3-sentence prose cells** — a 55-word paragraph inside a table cell defeats the table; put the short state/number/owner in the cell and any longer explanation in a short note underneath. When a
 sentence runs long, cut a secondary fact rather than stripping the grammar.
 
 *Where it turns:* column headers, row labels, appendix headings, and source
@@ -225,9 +227,7 @@ failures in this class are already short.
 3. Write the top line: one unhedged sentence that carries the message.
    Then the sections, business outcome before initiative before task,
    each heading a message, each first sentence the point.
-4. Write status as tables when there are many subjects, with every cell a
-   full sentence: subject, state, cause, next or owner. Write findings and
-   explanations as short prose with the number beside its comparison.
+4. Write multi-item status and comparisons as compact tables (2–4 columns, crisp values/states — never 3-sentence prose blocks stuffed into a cell). Write findings and explanations as short WHAT-first bullets or tight prose with the number beside its comparison.
 5. Move method, coverage, run details, and verification to an appendix or a
    separate working file.
 6. Run the test on every sentence and cell. Classify each failure by

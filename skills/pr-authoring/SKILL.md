@@ -111,7 +111,7 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
 1. **Map the change.** Summarize the user-facing purpose, changed subsystems, important design decisions, compatibility impact, and likely reviewer concerns from repo evidence. Enumerate every user-facing change in the diff and collect or capture the screenshot that proves each one before writing the body.
    For plan-backed work, recover the human scope and approval anchors before
    treating the latest plan text as authority.
-2. **Choose the PR shape.** Use the vendored scaffold to pick the minimum set of sections that fit the change. Prefer a shorter precise PR over a comprehensive but noisy one.
+2. **Choose the PR shape.** Use the vendored scaffold to pick the minimum set of sections that fit the change. Prefer a shorter precise PR over a comprehensive but noisy one: lead with **What** changed before **Why**, and use tight bold-lead bullets or compact tables per section rather than prose walls.
 3. **Write the title.** Make it specific and reviewable. Avoid template headings, vague verbs, and implementation-only titles when the user impact is clearer.
 4. **Write the body.** Include the real problem or motivation, approach, notable implementation details, blast radius, verification, and follow-up boundaries that matter for this PR.
 5. **Validate the body.** Remove placeholders, unsupported claims, irrelevant template sections, stale file names, and any text that could have been written without reading the diff. Confirm the `## User-Facing Changes` section is present and truthful, and open every embedded image to judge what it shows before verifying its published URL.

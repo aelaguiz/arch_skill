@@ -84,9 +84,7 @@ the priced cost of the story, not as a sensationalized opener.
 tables around the top-level business outcome and initiative first, putting
 execution tasks underneath rather than opening with a flat list of chores.
 
-**Tables for the status of many things.** Keep every status cell readable and
-complete; for compact notes columns, hold entries to roughly five to seven
-words and move longer context into a separate detail column when needed.
+**Tables for the status of many things.** Keep every cell crisp and scannable — a short state, number, or 5–8 word phrase, never a 3-sentence paragraph crammed into a cell. Put any longer cause or context in a short bullet below the table or in a linked note so the table stays glanceable on a phone.
 
 **Numbered steps for plans; numbered answers to numbered questions.** Keep
 plans easy to follow in ordered steps so the reader can refer to any step by
