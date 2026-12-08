@@ -18,7 +18,7 @@ well as their shape.
 6. One crowded slide becomes three
 7. One change per slide: today, after, why, who, when
 8. The answer first, simple enough to act on
-9. Divide a long deck into parts
+9. Put section dividers between every topic
 10. Units, periods, and baselines
 11. The upside as a comparison he can feel
 12. The headline states the finding and its number
@@ -31,6 +31,7 @@ well as their shape.
 19. Set up the test before its result
 20. Replace the term you made up; do not define it
 21. Each headline names its own subject
+22. Open user-facing decks on visual user journey flows
 
 ## 1. Name every thing in full
 
@@ -179,22 +180,26 @@ Then "The end." and "Everything after this slide is the why and the detail."
 **Why it works:** the front answers the question in one look. The reasoning
 follows for anyone who wants it.
 
-## 9. Divide a long deck into parts
+## 9. Put section dividers between every topic
 
 **Before:** a 36-slide pricing plan deck as one continuous run of content
-slides.
+slides, and a 12-slide feature proposal whose kicker switched from "Journey" to
+"Economics" to "Rollout" with no divider slide between them.
 
-**What broke:** thirty-six unbroken slides blurred topics together with no
-orientation points, making a long deck exhausting to navigate.
+**What broke:** unbroken content slides blurred distinct topics together with
+no visual pause or orientation point, and changing only the small top kicker
+missed because readers skip kickers.
 
-**After:** the deck grouped by the question each part answers, each part opened
-by a divider with its number, its plain name, one sentence on what it answers,
-and its slides with page numbers. The ten slides on running the price test
-became two subsections, "setting it up" and "deciding and reading", each with
-its own divider.
+**After:** every distinct topic, proposal, or phase opened by a full section
+divider slide (`tpl_s04` / `Slide.divider`) with its number, its plain name,
+one sentence on what it answers, and its slides with page numbers. In the
+pricing plan, the ten slides on running the price test also split into two
+subsections, "setting it up" and "deciding and reading", each with its own
+divider.
 
-**Why it works:** a divider is a pause and a map. He knows which part he is in,
-what it is for, and where to jump.
+**Why it works:** a divider is a pause and a map. Whether a deck is 12 slides
+or 36, he knows immediately when one topic ends and the next begins, and where
+to jump.
 
 ## 10. Units, periods, and baselines
 
@@ -400,3 +405,25 @@ returns from a push, and lessons show no extra returns".
 
 **Why it works:** the headlines still make one argument in order, and each
 says what it compares without the slide before it.
+
+## 22. Open user-facing decks on visual user journey flows
+
+**Before:** a feature proposal deck opened with three text slides explaining
+how three earlier concepts were narrowed to one, followed by a ten-slide
+walkthrough showing one phone screen per slide beside paragraphs of notes.
+
+**What broke:** he did not remember or care what the dead options said, and
+walking one screen per slide through paragraphs of text made it impossible to
+see the end-to-end flow at a glance.
+
+**After:** right after the cover, a clean user journey section: each player
+journey (and Today vs. Proposed where an existing flow changes) laid out on one
+slide as a horizontal strip of readable mocked screens in left-to-right tap
+order with arrows and two-to-four-word labels underneath, split at natural
+breaks when a journey is long so screens stay legible. After a section divider,
+full-height screen diffs, why this option won, economics, and the build plan
+each sit in their own divider-opened sections.
+
+**Why it works:** he flips through the front slides and sees the entire user
+experience cold in seconds before deciding whether to dig into the rationale
+or numbers.

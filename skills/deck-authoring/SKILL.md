@@ -1,6 +1,6 @@
 ---
 name: deck-authoring
-description: "Build, rebuild, restyle, extend, or revise a Google Slides deck for Amir (Fun Country, Poker Skill) that he can flip through and understand cold, and get it to him fast because he is usually waiting on it: every headline the one thing he should take away, said plainly, one thing on each slide that tells him something new, the picture under the headline instead of a paragraph, his words instead of labels you made up, the real screen, chart, or mock on the slide, the answer first and parts opened by section dividers, only checked facts, built on the Poker Skill Cobalt template, rendered, and checked by a clean cold reader. Use when asked to make a deck, slides, or a presentation, to turn a study, plan, or research into a deck, to show work visually, to fix a deck's headlines or density, or when he gives feedback on a deck. Not for a words-only pass on a report ($readable-reports), spreadsheet layout ($spreadsheet-formatting), HTML report pages, Google Docs, or deciding what a study concludes."
+description: "Build, rebuild, restyle, extend, or revise a Google Slides deck for Amir (Fun Country, Poker Skill) that he can flip through and understand cold, fast: one plain takeaway headline per slide, one new point per slide, a picture under the headline instead of prose, his words instead of invented labels, clean visual user journey flows right up front on any user-facing or feature deck, full section divider slides between every topic, only checked facts, built on the Poker Skill Cobalt template, rendered, and cold-read. Use when asked to make or fix a deck, slides, or presentation, turn a study, plan, or feature into slides, show work visually, or act on deck feedback. Not for words-only report edits ($readable-reports), spreadsheets ($spreadsheet-formatting), HTML pages, or Google Docs."
 metadata:
   short-description: "Build decks Amir can flip through and understand cold"
 ---
@@ -93,8 +93,14 @@ like.
   screen, tile, or excerpt on each slide about it, even when nothing visible
   should change, because the picture is how he knows what is being touched.
   A plan to rework a game's tiles that shows no tile is not ready.
-- **The answer first, then parts opened by section dividers.** The headlines,
-  read alone in order, tell the whole story.
+- **Section divider slides between every topic.** Open every new topic,
+  proposal, or phase with a full section divider slide (`tpl_s04` /
+  `Slide.divider`), never a kicker change alone (see "Section dividers between
+  topics").
+- **User-facing and feature decks open on the visual user journeys.** Right
+  after the cover, show the clean bird's-eye user journey flows before any
+  rationale or comparisons; other decks open with the answer (see "User-facing
+  and feature decks"). The headlines, read alone in order, tell the whole story.
 - **Every slide is numbered,** cover and dividers included, so he can say
   "slide 14".
 - **Compared to what.** Every number is whole the way "Numbers" in "Writing
@@ -222,7 +228,9 @@ defining it keeps the word, and he trips on it again.
 
 ## The flow
 
-- **Open with the answer.** After the cover, a short version: the answer, the
+- **Open with what lets him judge cold.** On anything user-facing or
+  feature-related, open right after the cover with the clean visual user journey
+  flows (below). On all other decks, open with a short version: the answer, the
   recommendation, or his goals as you read them (stated clearly so he can
   correct it right away if it missed his intent), simple enough to act on. When
   he is getting his bearings, the answer is the picture of the whole and
@@ -230,12 +238,8 @@ defining it keeps the word, and he trips on it again.
   proposals come first. When the deck has parts, the short version lists each
   part's one-sentence answer, in divider order: what that part achieves, never
   a count of what it holds ("two sets of actions").
-- **Group the rest by the question each part answers, and open every part with
-  a divider:** its number, its plain name, one sentence on what it answers,
-  and its slides with page numbers. Split a long part into subsections with
-  their own dividers. The cover's contents point at the dividers. A deck he
-  signs as a whole has no dividers and makes its case once: read "A sign-off
-  deck" in [references/deck-shapes.md](references/deck-shapes.md).
+- **Separate every topic with a section divider** (below), and point the
+  cover's contents at those dividers.
 - **Order for the reader, not for the work.** His worry or the answer first,
   a simple picture before the deep dive, a complicated system built up a
   layer per slide so he eases into the architecture instead of hitting the
@@ -251,9 +255,68 @@ defining it keeps the word, and he trips on it again.
 - **Keep the main story short.** Deep dives, superseded drafts, and sources go
   to the back or an appendix deck; a new research question gets its own deck.
 
-## Feature decks: open Slide 2 with a 5-second visual user journey strip
+## Section dividers between topics
 
-For any multi-step player-facing feature deck, put a **single horizontal end-to-end visual user journey strip** on Slide 2 (real screens in left-to-right tap order with minimal labels and arrows, Today beside Proposed when modifying an existing flow). Follow `PROC-2` Gate 2 for visual diff callouts, case-study grounding, and the single-screen tweak edge (where a single Today-vs-Proposed frame replaces a multi-slide deck).
+Amir flips through decks quickly and cold, often jumping mid-deck between other
+work. When one topic, proposal, or phase runs straight into the next on
+consecutive content slides, the deck turns into an unbroken wall and he has to
+stop to work out where one subject ended and the next began. A change in the
+small top kicker does not solve this — readers skip kickers.
+
+Put a dedicated section divider slide (`tpl_s04` / `Slide.divider`) before
+every distinct topic, proposal, move, or section shift after the Slide-2
+opening (never insert a divider ahead of Slide 2): its number, its plain name,
+one sentence on what that part covers or answers, and its slides with page
+numbers. Split a long section into subsections with their own dividers when the
+subject shifts inside it. This holds for short and medium multi-topic decks
+just as much as long ones — whenever a deck moves from the user journeys into
+screen-by-screen detail, from findings into recommendations, from one proposal
+to the next, or from the main story into supporting numbers, open the new topic
+with a divider.
+
+*Where it turns:* only a genuinely single-topic short deck that makes one
+unbroken argument (such as a compact single-ask sign-off deck on one subject,
+or a single-screen Today-vs-Proposed comparison) skips dividers, because there
+is no topic change to mark. Read "A sign-off deck" in
+[references/deck-shapes.md](references/deck-shapes.md).
+
+## User-facing and feature decks: user journeys up front
+
+Whenever a deck covers anything user-facing or feature-related — a new feature,
+UI change, flow redesign, onboarding, paywall, or web or app experience — Amir
+judges the proposal by seeing what a person actually goes through end to end,
+cold. Opening with prose summaries, meeting history, comparisons to earlier
+options he no longer remembers, or a one-screen-per-slide text walkthrough
+forces him to reconstruct the experience in his head before he can react.
+
+Open right after the cover with a clean **user journey section** that gives a
+bird's-eye view he can flip straight through:
+
+- **Flows as visual strips, not screen-by-screen text.** Show each user journey
+  (or each natural stage of a long journey) on one slide as a clean horizontal
+  strip of real or mocked screens in left-to-right tap order, connected by
+  arrows, with only short few-word labels and minimal text. Keep every screen
+  large enough to read cleanly — split a long journey at a natural break across
+  consecutive flow slides rather than shrinking screens into tiny thumbnails or
+  stacking two crowded rows of tiny phones.
+- **Make what changes unmistakable.** When modifying an existing flow, make
+  Today vs. Proposed scannable at a glance (paired flows or clear, restrained
+  visual callouts on what changed) instead of making him play
+  spot-the-difference.
+- **Nothing extraneous in front of it.** Keep the opening journey section clean
+  of comparisons to dead options, earlier rounds, or how you narrowed to this
+  recommendation. Put screen-by-screen full-height diffs and edge states, why
+  this beat alternatives, economics, test math, and implementation details in
+  their own sections *after* the user journey, each opened by a section divider.
+- For Poker Skill, follow `PROC-2` Gate 2 for visual diff callouts, case-study
+  grounding, and finished design-process mocks.
+
+*Where it turns:* a focused single-screen tweak or copy edit that adds no
+screens and changes nothing before or after it does not need a manufactured
+multi-step journey — open directly on a full-height Today-beside-Proposed frame
+with a clean, restrained visual callout on what changed. Decks that are not
+user-facing (financial reviews, backend architecture, KPI scorecards, pure
+market research) open with the answer or short version instead.
 
 ## The slide
 
@@ -306,14 +369,17 @@ type new to you.
 3. **Write the headline outline.** If you have not opened the images in
    [references/bad-and-good.md](references/bad-and-good.md) this session, do
    it now. List the things the deck names and settle each name. Then write the
-   cover, the short version, the parts with their dividers, and one headline
-   per slide: the one thing he takes away from that slide, in his words, on
-   one line. A slide with two things becomes two slides here, before anything
-   is built. Read the headlines alone, in order, aloud as you would say them
-   to him, and fix them until they tell the story in plain sentences he would
-   use. Make each content slide's headline something that slide can prove on
-   its own. On a deck he is co-authoring, build the front from his words and
-   leave later slides as titled placeholders until he settles it.
+   cover, the opening (for anything user-facing or feature-related, the clean
+   visual user journey flow slides right after the cover before any rationale
+   or comparisons; for other decks, the short version), a dedicated section
+   divider slide before every distinct topic or phase, and one headline per
+   slide: the one thing he takes away from that slide, in his words, on one
+   line. A slide with two things becomes two slides here, before anything is
+   built. Read the headlines alone, in order, aloud as you would say them to
+   him, and fix them until they tell the story in plain sentences he would use.
+   Make each content slide's headline something that slide can prove on its
+   own. On a deck he is co-authoring, build the front from his words and leave
+   later slides as titled placeholders until he settles it.
 4. **Make each slide.** Pick its picture, write the one line under the
    headline, and put sources in the notes. Use `$readable-reports` for prose:
    speaker notes, the message that sends the deck, and any sentences a slide
@@ -331,15 +397,20 @@ type new to you.
    or that a builder set below 22 points, holds two things: cut it. A block of
    text under the headline or a number that runs past a short line is a
    paragraph: make it another slide or move it to the notes. Then look at the
-   deck as a contact sheet for a wall with no dividers, one layout repeated
-   across unlike ideas, or a missing answer at the front. On a sign-off deck,
-   look instead for a slide that argues again what an earlier one proved.
+   deck as a contact sheet: check that every topic shift opens with a full
+   section divider slide (not just a kicker change), that any user-facing or
+   feature deck opens right after the cover on readable bird's-eye visual user
+   journey flows (never preamble, comparisons to past options, text
+   walkthroughs, or tiny unreadable thumbnails), and that no layout repeats
+   across unlike ideas. On a single-topic sign-off deck without dividers, also
+   check that no slide argues again what an earlier one proved.
 7. **Cold read.** Read `../_shared/agent-orchestration-policy.md`, then start
    a clean reviewer with none of your context, on the model and level
    `$model-routing` gives a cold read unless he named another, and apply
    `$prompt-authoring` to its brief. Give it his ask verbatim and the rendered
-   slide images, nothing else. Ask it to read each slide alone, as a busy
-   founder seeing it for the first time, and answer four questions per slide:
+   slide images, nothing else. Ask it to read the deck as a busy founder seeing
+   it for the first time, answering four questions per slide and two checks
+   across the whole deck:
    1. In one sentence, what is this slide's one point?
    2. Does the headline say that point, and only that point, as plainly as
       your sentence?
@@ -348,6 +419,14 @@ type new to you.
       a count of things the slide never names or shows?
    4. What text could go without losing the point, including any line that
       narrates how the deck was made?
+   5. **Section dividers:** does every shift to a new topic, proposal, or phase
+      open with a dedicated section divider slide (not just a kicker change),
+      except on a genuinely single-topic short deck?
+   6. **User-facing decks:** if this deck covers anything user-facing or
+      feature-related, does it open right after the cover with clean, readable
+      bird's-eye visual user journey flows (or a Today-beside-Proposed frame
+      for a single-screen tweak), free of preamble, screen-by-screen text
+      walkthroughs, or references to past options?
 
    Its answers are the places a reader had to work, not a verdict; it is more
    patient than he is and does not know his product. Where its one-sentence

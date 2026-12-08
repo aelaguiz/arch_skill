@@ -47,8 +47,9 @@ with it, and blend shapes when a deck serves two jobs.
   just because he mentioned names.
 - **His words.** The whys, the outcomes, and the priorities are his lines.
 - **Journeys:** today's journey and the intended one, drawn as a design
-  deck's journey is (below), each first at a glance with no callouts, then in
-  detail. The team should recognize their own app.
+  deck's journey is (below) — clean visual flows at a glance first (with clear
+  markers only where the flow changes), then full-size detail. The team should
+  recognize their own app.
 - **Ambition:** the goals cover the whole scope he set, not a smaller version.
   No slides spent on work already shipped.
 - **Hygiene:** no candid remarks about teammates; review copies go to Amir
@@ -56,9 +57,10 @@ with it, and blend shapes when a deck serves two jobs.
 
 ## A decision or approval deck
 
-- **Opens with** his goals as you read them (stated clearly so he can correct
-  your reading immediately if it missed), then the priorities ranked by the
-  size of the opportunity.
+- **Opens with** clean visual user journey flows first when the decision is
+  about a user-facing feature (`SKILL.md`), or otherwise his goals as you read
+  them (stated clearly so he can correct your reading immediately if it
+  missed), then the priorities ranked by the size of the opportunity.
 - **One decision per slide**, each carrying its status in the kicker, the
   recommendation as the headline, the economics (cost beside the payers it
   brings; for moving money, where from, where to, how much), how it differs
@@ -81,8 +83,10 @@ A deck he signs as a whole: a plan's sign-off, or one approval whose case runs
 past one slide. He reads it to decide, so every repeat costs him a re-read
 hunting for what changed.
 
-- **Compact.** No dividers, and about eight slides of argument at most after
-  the short version; further support goes to the back.
+- **Compact.** Only a genuinely single-topic sign-off deck making one unbroken
+  case (about eight slides of argument at most after the short version) skips
+  dividers; the moment a deck shifts topics — including moving into back-of-deck
+  support — add a section divider.
 - **The case made once.** The short version states each part's conclusion up
   front, and each slide after it proves one point; that is the case made once.
   The repeat is arguing the same support twice: a short-version line that
@@ -111,10 +115,17 @@ hunting for what changed.
 
 ## A design or proposal deck
 
-- **Four parts, in order:** the goal and what it must account for; the user
-  journey; the mocks in journey order; the supporting analysis. Superseded
-  drafts go to the back. What makes a journey whole, and how it is drawn,
-  follows the product's journey guidance: for Poker Skill, `$pod-system`'s
+- **Visual user journeys first, then section-divided parts:** right after the
+  cover, open with the clean bird's-eye visual user journey flows (each journey
+  as a readable horizontal strip of screens in tap order with arrows and
+  minimal labels, Today vs. Proposed where an existing flow changes, with no
+  preamble or references to earlier rejected options ahead of it). Follow with
+  section-divided parts for full-size screen states and diffs (one step per
+  slide when he needs to inspect screens at full height), the goal and
+  rationale (including why this beat alternatives if relevant), and supporting
+  analysis or plans. Superseded drafts go to the back. What makes a journey
+  whole, and how it is drawn, follows the product's journey guidance: for Poker
+  Skill, `$pod-system`'s
   `references/processes-roadmaps-plans-procedures-people.md` and `PROC-2`,
   "Prepare a user-facing feature for Amir's review".
 - **Today, then ours.** Show what exists today (ours or a competitor's, real
