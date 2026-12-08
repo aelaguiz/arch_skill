@@ -61,6 +61,11 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
   `none`, explicit human-approved expansions or `none`, and material
   out-of-scope findings intentionally not built. Point to plan anchors; do not
   copy the contract or create a second plan.
+- **Record linkage:** Link every tracked PR to its existing record using the
+  repository's linkage contract so progress and rework stay visible on the
+  record; for pure maintenance, ops, CI, or release chores that legitimately
+  have no tracked work item, use the repository's explicit maintenance
+  exemption rather than manufacturing a fake task.
 - Every PR body includes a brief plain-text `## User-Facing Changes` summary
   (what a player or user sees, reads, hears, or does differently, or `None.`
   when nothing user-visible changes) plus `Fixes a break:` / `Closes #N` when
