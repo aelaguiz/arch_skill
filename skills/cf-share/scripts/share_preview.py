@@ -422,8 +422,17 @@ def prepare(args):
     print(f"summary: {description}")
 
 
+STATIC_CACHE_EXTS = {
+    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico",
+    ".mp4", ".webm", ".mov", ".mp3", ".wav", ".woff", ".woff2", ".ttf",
+    ".css", ".js", ".mjs", ".pdf", ".wasm",
+}
+
+
 def fetch_object(expected, keep_body=False):
     url = expected["url"]
+    ext = Path(urllib.parse.urlparse(url).path).suffix.lower()
+    is_static = ext in STATIC_CACHE_EXTS
     # Check the same URL a recipient opens, without request cache bypasses.
     request = urllib.request.Request(url, headers={"User-Agent": "cf-share-preview-check/1.0", "Accept-Encoding": "identity"})
     with urllib.request.urlopen(request, timeout=20) as response:
@@ -431,7 +440,10 @@ def fetch_object(expected, keep_body=False):
             raise ValueError(f"{url}: HTTP {response.status}, final URL {response.url}")
         directives = {part.strip().lower() for part in response.headers.get("Cache-Control", "").split(",")}
         cache_status = response.headers.get("CF-Cache-Status", "").upper()
-        if "no-store" not in directives or cache_status in {"HIT", "STALE", "UPDATING", "REVALIDATED"}:
+        if is_static:
+            if "public" not in directives or "immutable" not in directives:
+                raise ValueError(f"{url}: static asset missing public immutable Cache-Control ({response.headers.get('Cache-Control')!r})")
+        elif "no-store" not in directives or cache_status in {"HIT", "STALE", "UPDATING", "REVALIDATED"}:
             raise ValueError(f"{url}: caching still active (Cache-Control={response.headers.get('Cache-Control')!r}, CF-Cache-Status={cache_status!r}); see references/setup.md for legacy cache repair")
         digest = hashlib.sha256()
         pieces = []
@@ -474,7 +486,7 @@ def verify(args):
     with Image.open(io.BytesIO(card)) as image:
         if image.size != CARD_SIZE:
             raise ValueError(f"preview card size: {image.size}, expected {CARD_SIZE}")
-    print(f"verified HTTP 200, no-store, matching bytes: all {len(info['objects'])} objects; {len(info.get('embeds', []))} media URLs; Open Graph, X Card, 1200x630 PNG")
+    print(f"verified HTTP 200, HTML no-store + static immutable, matching bytes: all {len(info['objects'])} objects; {len(info.get('embeds', []))} media URLs; Open Graph, X Card, 1200x630 PNG")
 
 
 def api_json(path, token, payload=None):
