@@ -180,9 +180,9 @@ Whether to delegate belongs to `agent-delegate`, but your choice of setting star
 
 ## When one family has no room
 
-Codex, Claude and Antigravity run on separate pools of accounts. When a pool has no room, never auto-switch a session or helper onto another model family, another provider, or an unapproved paid API key: hold the step and surface the pool exhaustion to the lead or Amir so capacity (or an explicitly approved move) is fixed at the source rather than silently burning another pool or changing model behavior. The table above is for choosing the right model when designing a job or getting an independent second opinion, never for automatic failover.
+Codex, Claude and Antigravity run on separate pools of accounts. When a pool has no room, never auto-switch a session or helper onto another model family, another provider, or an unapproved paid API key — and never silently absorb a Codex-routed code build inside a Claude session just because Codex has no room (doing it yourself on the other family is still an unapproved cross-family switch; only edits smaller than their brief stay with you per "Start here"). Hold the step and surface the pool exhaustion to the lead or Amir so capacity (or an explicitly approved move) is fixed at the source rather than silently burning another pool or changing model behavior. The table above is for choosing the right model when designing a job or getting an independent second opinion, never for automatic failover.
 
-When Amir explicitly approves a temporary cross-family move, record which model stood in wherever the work records its models and return to the assigned family once its pool has room.
+When Amir explicitly approves a temporary cross-family move, use the measured level matches — Astra 6.2 at xhigh for Opus 5.5 at high, Sol 6.2 at xhigh for Opus 5.5 at medium or low (both measured on Sol 6.1 and Astra 6.0; take medium where following a long brief matters), and Opus 5.5 at medium for Terra 6.1 at xhigh's mechanical/check work — record which model stood in wherever the work records its models, and return to the assigned family once its pool has room.
 
 ## Setting it
 
