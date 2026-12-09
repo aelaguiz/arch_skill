@@ -29,7 +29,19 @@ MAX_BYTES=$((250 * 1024 * 1024))
 API="https://api.cloudflare.com/client/v4"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RESERVED="__cf_share"
-CACHE_CONTROL="no-store, no-cache, max-age=0, must-revalidate, no-transform"
+CACHE_CONTROL_HTML="no-store, no-cache, max-age=0, must-revalidate, no-transform"
+CACHE_CONTROL_STATIC="public, max-age=31536000, immutable"
+
+cache_control_for() {
+  local f="$1" ext
+  ext="${f##*.}"; ext="$(printf '%s' "$ext" | tr '[:upper:]' '[:lower:]')"
+  case "$ext" in
+    png|jpg|jpeg|webp|gif|svg|ico|mp4|webm|mov|mp3|wav|woff|woff2|ttf|css|js|mjs|pdf|wasm)
+      echo "$CACHE_CONTROL_STATIC" ;;
+    *)
+      echo "$CACHE_CONTROL_HTML" ;;
+  esac
+}
 
 die() { echo "cf-share error: $*" >&2; exit 1; }
 
@@ -229,7 +241,7 @@ CARD_REL="$("$CF_SHARE_PYTHON" -c 'import json,sys; print(json.load(open(sys.arg
 uploaded=0
 failed=0
 upload_one() {
-  local f="$1" rel="$2" size key ct ok=0 resp=""
+  local f="$1" rel="$2" size key ct cc ok=0 resp=""
   size=$(stat -f%z "$f" 2>/dev/null || stat -c%s "$f")
   if [ "$size" -gt "$MAX_BYTES" ]; then
     echo "FAIL $rel ($((size / 1024 / 1024)) MB > 250 MB REST cap; use the R2 S3 API)" >&2
@@ -237,8 +249,9 @@ upload_one() {
   fi
   key="$SLUG/$rel"
   ct="$(content_type "$f")"
+  cc="$(cache_control_for "$rel")"
   for _ in 1 2; do
-    resp=$(curl -sS -X PUT "${AUTH[@]}" -H "Content-Type: $ct" -H "Cache-Control: $CACHE_CONTROL" -H "Expect:" \
+    resp=$(curl -sS -X PUT "${AUTH[@]}" -H "Content-Type: $ct" -H "Cache-Control: $cc" -H "Expect:" \
       --data-binary @"$f" "$OBJ_BASE/$(urlencode_path "$key")" 2>&1) || { sleep 1; continue; }
     if printf '%s' "$resp" | grep -q '"success": *true'; then ok=1; break; fi
     sleep 1
