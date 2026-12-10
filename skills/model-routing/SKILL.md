@@ -24,7 +24,7 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 
 | Kind of work | Claude | Codex |
 |---|---|---|
-| Mechanical work: rebase, run the tests and report | Sonnet 5.5 medium | Terra 6.1 xhigh |
+| Mechanical work: rebase, `main` merge, lint/type/fixture fix, dead-import cleanup, `deletion_cleanup` or Pass-2 incremental PR diff | Sonnet 5.5 medium | Terra 6.1 xhigh (never 4× Astra) |
 | Fix a well-defined bug: cause known, one or two files | Sonnet 5.5 medium | Terra 6.1 xhigh |
 | Build one piece from a full spec | Opus 5.5 medium | Sol 6.2 xhigh |
 | Build across several parts from a spec | Opus 5.5 medium | Sol 6.2 xhigh |
@@ -49,7 +49,7 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 | Write short copy people read | Opus 5.5 high | Sol 6.2 medium |
 | Build a content item through its steps | Opus 5.5 high | Sol 6.2 xhigh |
 | Translate text users read | Opus 5.5 xhigh | Sol 6.2 xhigh, untested: lower levels misled on 2 of 5 |
-| Second opinion, once, on a plan or PR | Opus 5.5 high | Astra 6.2 high |
+| Second opinion, once, on a high-stakes plan or critical-path PR (`>=150` net added lines or `backend/`, `db/`, `billing/`, `auth/`, `solver/`) | Opus 5.5 high | Astra 6.2 high (never on routine rework, `deletion_cleanup`, or Pass-2 diffs — Astra costs 4× Sol: `$8/$0.40/$40` vs `$2/$0.10/$10`, `I-1498`/`D-8047`) |
 
 Sol 6.2 and Astra 6.2 were measured on November 17, 2026, on builds, reviewer check-ins and planning. On every other row they start from what Sol 6.1 and Astra 6.0 measured; what each row was measured on is in [references/task-types.md](references/task-types.md). A model or level your own instructions or the person you work for names wins over a row.
 
