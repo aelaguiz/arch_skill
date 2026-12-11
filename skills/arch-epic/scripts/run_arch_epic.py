@@ -58,6 +58,7 @@ from model_resolution import (  # noqa: E402
     agy_model_args,
     agy_prompt_arg,
     check_agy_ready,
+    astra_resume_args,
     codex_model_or_profile_args,
     kimi_model_args,
     resolve_role_execution_policy,
@@ -1250,6 +1251,7 @@ def _agy_worker_argv(
 
 def _codex_worker_resume_argv(
     session_id: str,
+    execution: dict[str, str],
     final_path: Path,
     prompt: str,
 ) -> list[str]:
@@ -1258,6 +1260,7 @@ def _codex_worker_resume_argv(
         "exec",
         "resume",
         session_id,
+        *astra_resume_args(execution["model"], execution["effort"]),
         "--disable",
         "codex_hooks",
         "--dangerously-bypass-approvals-and-sandbox",
@@ -1675,7 +1678,7 @@ def _run_worker(
         cwd = str(target_repo)
     elif runtime == "codex":
         if session_id:
-            argv = _codex_worker_resume_argv(session_id, final_path, prompt)
+            argv = _codex_worker_resume_argv(session_id, execution, final_path, prompt)
         else:
             argv = _codex_worker_argv(
                 target_repo,

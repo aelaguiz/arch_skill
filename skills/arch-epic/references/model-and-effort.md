@@ -21,7 +21,7 @@ frontmatter still supports an external critic execution block:
 
 - `critic_runtime`: `claude`, `codex`, `grok`, `kimi`, or `agy`
 - `critic_model`: runnable CLI model identifier
-- `critic_effort`: `low | medium | high | xhigh | max | ultra`
+- `critic_effort`: `low | medium | high | xhigh | max | ultra | persistent` (persistent only on Astra 6.3)
 
 These values live in the epic doc frontmatter for compatibility with existing
 epic docs. They may remain null for a native critic or while an explicit
@@ -126,7 +126,8 @@ running.
 
 Treat model text as intent, not a loose alias:
 
-- `sol`, `astra`, `luna`, and `terra` normalize to `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6-luna`, and
+- `sol`, `astra`, `luna`, and `terra` select the newest family versions, currently
+  `gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-6-luna`, and
   `gpt-6.1-terra`. Compact forms such as `GPT6LUNAXI` and `GPT56TERRAXI`
   preserve the named variant and imply `xhigh`. With no model or level named,
   choose both with `$model-routing`; the resolver's last resort on a Codex lane is `gpt-6.2-sol` at `xhigh`, reported with `model_source=default` and `effort_source=preference_default`.

@@ -144,6 +144,44 @@ class ArchEpicAutoModeTests(unittest.TestCase):
             "gpt-6.2-astra high", codex_models=["gpt-6-astra", "gpt-6.1-sol"])
         self.assertEqual(result.model, "gpt-6.2-astra")
 
+    def test_astra_tracks_the_newest_release_without_losing_default_effort(self):
+        cases = [
+            ([], "gpt-6.3-astra"),
+            (["gpt-6.2-astra"], "gpt-6.3-astra"),
+            (["gpt-6.3-astra", "gpt-6.2-astra"], "gpt-6.3-astra"),
+            (["gpt-6.10-astra", "gpt-6.3-astra", "gpt-7-sol"], "gpt-6.10-astra"),
+        ]
+        for catalog, expected in cases:
+            with self.subTest(catalog=catalog):
+                result = self.model_resolution.resolve_execution_phrase("astra", codex_models=catalog)
+                self.assertEqual((result.model, result.effort), (expected, "xhigh"))
+                self.assertEqual(result.effort_source, "preference_default")
+
+    def test_astra_versions_and_efforts_survive_launch(self):
+        catalog = ["gpt-6.2-astra", "gpt-6.3-astra", "gpt-6.4-astra"]
+        for phrase, slug in [
+            ("Astra 6.2", "gpt-6.2-astra"),
+            ("6.2 Astra", "gpt-6.2-astra"),
+            ("astra-6.3", "gpt-6.3-astra"),
+            ("GPT-6.3 Astra", "gpt-6.3-astra"),
+        ]:
+            for effort in ("low", "medium", "high", "xhigh", "max", "ultra"):
+                with self.subTest(phrase=phrase, effort=effort):
+                    result = self.model_resolution.resolve_execution_phrase(
+                        f"{phrase} {effort}", codex_models=catalog)
+                    self.assertEqual(
+                        self.model_resolution.codex_model_or_profile_args(result.model, result.effort),
+                        ["--model", slug, "-c", f'model_reasoning_effort="{effort}"'])
+        with self.assertRaises(self.model_resolution.ModelResolutionError):
+            self.model_resolution.resolve_execution_phrase("Astra 6.9", codex_models=catalog)
+
+    def test_astra_persistent_is_explicit_only_on_supported_models(self):
+        catalog = ["gpt-6.3-astra", "gpt-6.2-astra"]
+        result = self.model_resolution.resolve_execution_phrase("astra persistent", codex_models=catalog)
+        self.assertEqual((result.model, result.effort), ("gpt-6.3-astra", "persistent"))
+        with self.assertRaises(self.model_resolution.ModelResolutionError):
+            self.model_resolution.resolve_execution_phrase("6.2 Astra persistent", codex_models=catalog)
+
     def test_bare_family_takes_its_newest_runnable_version(self):
         catalog = ["gpt-5.6-terra", "gpt-6.1-terra", "gpt-6.2-terra"]
         result = self.model_resolution.resolve_execution_phrase("terra xhigh", codex_models=catalog)
@@ -159,7 +197,7 @@ class ArchEpicAutoModeTests(unittest.TestCase):
 
     def test_explicit_older_models_are_preserved_without_astra_recommendation(self):
         cases = [("gpt-6-sol", "gpt-6-sol"), ("Sol 6", "gpt-6-sol"),
-                 ("GPT6SOLXI", "gpt-6-sol"), ("astra", "gpt-6.2-astra"),
+                 ("GPT6SOLXI", "gpt-6-sol"), ("astra", "gpt-6.3-astra"),
                  ("gpt 6 astra", "gpt-6-astra"), ("gpt-6-astra", "gpt-6-astra")]
         for phrase, model in cases:
             with self.subTest(phrase=phrase):
@@ -948,6 +986,18 @@ class ArchEpicAutoModeTests(unittest.TestCase):
         self.assertIn("--model", argv)
         self.assertIn("gpt-6-sol", argv)
         self.assertIn('model_reasoning_effort="ultra"', argv)
+
+    def test_codex_resume_retains_astra_model_and_effort(self):
+        for model in ["gpt-6.3-astra", "gpt-6.2-astra"]:
+            args = self.run_arch_epic._codex_worker_resume_argv(
+                "thread-1", {"model": model, "effort": "ultra"}, Path("out.json"), "Continue."
+            )
+            self.assertEqual(args[:8], [
+                "codex", "exec", "resume", "thread-1", "--model", model,
+                "-c", 'model_reasoning_effort="ultra"'
+            ])
+        for other in ["gpt-6.2-sol", "fugu-ultra"]:
+            self.assertEqual(self.model_resolution.astra_resume_args(other, "xhigh"), [])
 
     def test_shared_kimi_cli_primitives_are_canonical(self):
         self.assertEqual(

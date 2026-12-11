@@ -80,8 +80,8 @@ This is reasoning, not a lookup table:
   `claude-fable-5-1`; "opus 4.7" resolves to `claude-opus-4-7`; "opus 5.5" resolves to `claude-opus-5-5`. Family-only
   aliases such as `fable` or `opus` are acceptable only when the user did not
   pin a version.
-- For ordinary Codex model ids, accept `sol`, `astra`, `luna`, and `terra` as
-  `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6-luna`, and `gpt-6.1-terra`. Compact forms such as
+- For ordinary Codex model ids, accept `sol`, `astra`, `luna`, and `terra` as family names, currently
+  `gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-6-luna`, and `gpt-6.1-terra`. Compact forms such as
   `GPT6LUNAXI` and `GPT56TERRAXI` preserve the variant and imply `xhigh`.
   With no model or level named, choose both with `$model-routing`;
   the resolver's last resort on a Codex lane is `gpt-6.2-sol` at `xhigh`, reported with `model_source=default` and `effort_source=preference_default`. Inspect the installed CLI's model

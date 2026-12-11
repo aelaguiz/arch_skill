@@ -49,9 +49,9 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 | Write short copy people read | Opus 5.5 high | Sol 6.2 medium |
 | Build a content item through its steps | Opus 5.5 high | Sol 6.2 xhigh |
 | Translate text users read | Opus 5.5 xhigh | Sol 6.2 xhigh, untested: lower levels misled on 2 of 5 |
-| Second opinion, once, on a high-stakes plan or critical-path PR (`>=150` net added lines or `backend/`, `db/`, `billing/`, `auth/`, `solver/`) | Opus 5.5 high | Astra 6.2 high (never on routine rework, `deletion_cleanup`, or Pass-2 diffs — Astra costs 4× Sol: `$8/$0.40/$40` vs `$2/$0.10/$10`, `I-1498`/`D-8047`) |
+| Second opinion, once, on a high-stakes plan or critical-path PR (`>=150` net added lines or `backend/`, `db/`, `billing/`, `auth/`, `solver/`) | Opus 5.5 high | Astra 6.3 high (never on routine rework, `deletion_cleanup`, or Pass-2 diffs — Astra costs 4× Sol: `$8/$0.40/$40` vs `$2/$0.10/$10`, `I-1498`/`D-8047`) |
 
-Sol 6.2 and Astra 6.2 were measured on November 17, 2026, on builds, reviewer check-ins and planning. On every other row they start from what Sol 6.1 and Astra 6.0 measured; what each row was measured on is in [references/task-types.md](references/task-types.md). A model or level your own instructions or the person you work for names wins over a row.
+Use `gpt-6.3-astra` for Astra. Its effort recommendations carry forward the November 17 tests of Astra 6.2. Those tests measured Sol 6.2 and Astra 6.2 on builds, reviewer check-ins and planning. See [references/task-types.md](references/task-types.md) for the evidence behind each row. A model or level your own instructions or the person you work for names wins over a row.
 
 **Starting it.**
 
@@ -170,7 +170,7 @@ A higher thinking level is not a speed setting. It is slower, so when someone is
 
 ## Whose pick wins
 
-A model or level the user names for a run wins. A pin in a skill, grid, script or brief stands when its reason is written beside it and the reason still holds: "Astra 6.2 xhigh, because this review is for what Claude can't see." A setting with no reason beside it is a copy of what someone once used, so choose afresh. A pin to an old version of a family means that family: use the newest.
+A model or level the user names for a run wins. A pin in a skill, grid, script or brief stands when its reason is written beside it and the reason still holds: "Astra 6.3 xhigh, because this review is for what Claude can't see." A setting with no reason beside it is a copy of what someone once used, so choose afresh. Use the newest version in the family unless the user specifies a version for this run or the stated reason requires that version.
 
 When you write something that starts helpers, it inherits this job: point it at this skill, or give the setting with its reason. A bare model name in a launch line becomes everyone's default within weeks.
 
@@ -182,7 +182,7 @@ Whether to delegate belongs to `agent-delegate`, but your choice of setting star
 
 Codex, Claude and Antigravity run on separate pools of accounts. When a pool has no room, never auto-switch a session or helper onto another model family, another provider, or an unapproved paid API key — and never silently absorb a Codex-routed code build inside a Claude session just because Codex has no room (doing it yourself on the other family is still an unapproved cross-family switch; only edits smaller than their brief stay with you per "Start here"). Hold the step and surface the pool exhaustion to the lead or Amir so capacity (or an explicitly approved move) is fixed at the source rather than silently burning another pool or changing model behavior. The table above is for choosing the right model when designing a job or getting an independent second opinion, never for automatic failover.
 
-When Amir explicitly approves a temporary cross-family move, use the measured level matches — Astra 6.2 at xhigh for Opus 5.5 at high, Sol 6.2 at xhigh for Opus 5.5 at medium or low (both measured on Sol 6.1 and Astra 6.0; take medium where following a long brief matters), and Opus 5.5 at medium for Terra 6.1 at xhigh's mechanical/check work — record which model stood in wherever the work records its models, and return to the assigned family once its pool has room.
+When Amir explicitly approves a temporary cross-family move, use the same effort mapping — Astra 6.3 at xhigh for Opus 5.5 at high, Sol 6.2 at xhigh for Opus 5.5 at medium or low (both measured on Sol 6.1 and Astra 6.0; take medium where following a long brief matters), and Opus 5.5 at medium for Terra 6.1 at xhigh's mechanical/check work — record which model stood in wherever the work records its models, and return to the assigned family once its pool has room.
 
 ## Setting it
 

@@ -24,6 +24,7 @@ from typing import Any
 VALID_RUNTIMES = {"agent", "agy", "claude", "codex", "grok", "kimi"}
 VALID_EFFORTS = {"low", "medium", "high", "xhigh", "max", "ultra"}
 PREFERRED_CODEX_MODEL = "gpt-6.2-sol"
+PREFERRED_ASTRA_MODEL = "gpt-6.3-astra"
 PREFERRED_CODEX_EFFORT = "xhigh"
 PREFERRED_GROK_MODEL = "grok-4.6"
 PREFERRED_KIMI_MODEL = "kimi-code/k3"
@@ -48,19 +49,20 @@ CODEX_6_VARIANTS = ("sol", "luna")
 CODEX_56_VARIANTS = ("terra",)
 CODEX_BARE_MODELS = {
     "sol": PREFERRED_CODEX_MODEL,
+    "astra": PREFERRED_ASTRA_MODEL,
     "luna": "gpt-6-luna",
     "terra": "gpt-6.1-terra",
 }
 # The newest of each family. A Codex whose bundled catalog predates a release, or
 # that cannot refresh its catalog, omits it, so these are a floor for bare family
 # names and resolve even when discovery does not list them.
-CODEX_NEWEST_KNOWN_MODELS = frozenset({PREFERRED_CODEX_MODEL, "gpt-6.2-astra"})
+CODEX_NEWEST_KNOWN_MODELS = frozenset({PREFERRED_CODEX_MODEL, PREFERRED_ASTRA_MODEL})
 BLOCKED_CODEX_MODELS = frozenset({"gpt-5.4", "gpt-5.5"})
 
 _CLAUDE_FAMILIES = {"fable", "opus", "sonnet"}
 _CODEX_6_VARIANT_PATTERN = "|".join(CODEX_6_VARIANTS)
 _CODEX_56_VARIANT_PATTERN = "|".join(CODEX_56_VARIANTS)
-_CODEX_VARIANT_PATTERN = "|".join((*CODEX_6_VARIANTS, *CODEX_56_VARIANTS))
+_CODEX_VARIANT_PATTERN = "|".join(CODEX_BARE_MODELS)
 _CODEX_SUFFIX_PATTERN = "|".join(
     ("mini", "codex", "spark", "astra", *CODEX_6_VARIANTS, *CODEX_56_VARIANTS)
 )
@@ -84,8 +86,11 @@ _CODEX_61_COMPACT_RE = re.compile(
     r"(?:[\s_-]*(?:xhigh|xi|x))?\b",
     re.IGNORECASE,
 )
-_CODEX_SOL_VERSION_RE = re.compile(
-    r"\bsol[\s_-]*(?P<version>\d+(?:\.\d+)?)\b", re.IGNORECASE
+_CODEX_NAMED_VERSION_RE = re.compile(
+    r"\b(?P<family>sol|astra)[\s_-]*(?P<version>\d+(?:\.\d+)?)\b", re.IGNORECASE
+)
+_ASTRA_VERSION_FIRST_RE = re.compile(
+    r"\b(?P<version>\d+\.\d+)[\s_-]*astra\b", re.IGNORECASE
 )
 _CODEX_BARE_VARIANT_RE = re.compile(
     rf"\b(?P<variant>{_CODEX_VARIANT_PATTERN})\b", re.IGNORECASE
@@ -104,6 +109,7 @@ _FUGU_PROFILE_DEFAULT_EFFORTS = {
     "fugu-ultra": "xhigh",
 }
 _CODEX_ULTRA_MODELS = {
+    PREFERRED_ASTRA_MODEL,
     "gpt-6.2-astra",
     "gpt-6.2-sol",
     "gpt-6-astra",
@@ -234,6 +240,11 @@ def codex_model_or_profile_args(
         return args
     _reject_blocked_codex_model(model)
     return ["--model", model, "-c", f'model_reasoning_effort="{effort}"']
+
+
+def astra_resume_args(model: str, effort: str) -> list[str]:
+    """Astra turns need the resolved flags again or resume can select the default Sol."""
+    return codex_model_or_profile_args(model, effort) if model.endswith("-astra") else []
 
 
 def kimi_model_args(model: str) -> list[str]:
@@ -441,7 +452,7 @@ def resolve_execution_phrase(
     - "Sol 6.1 high" -> codex / gpt-6.1-sol / high
     - "codex" -> codex / gpt-6.2-sol / xhigh
     - "sol" -> codex / gpt-6.2-sol / xhigh
-    - "astra" -> codex / gpt-6.2-astra / xhigh
+    - "astra" -> codex / gpt-6.3-astra / xhigh
     - "luna xhigh" -> codex / gpt-6-luna / xhigh
     - "terra xhigh" -> codex / gpt-6.1-terra / xhigh
     - "GPT56TERRAXI" -> codex / gpt-5.6-terra / xhigh
@@ -508,7 +519,7 @@ def resolve_execution_phrase(
     if (
         effort is None
         and runtime == "codex"
-        and model in {PREFERRED_CODEX_MODEL, "gpt-6.2-astra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol"}
+        and (model.endswith("-astra") or model in {PREFERRED_CODEX_MODEL, "gpt-6.1-sol", "gpt-6-sol"})
     ):
         effort = PREFERRED_CODEX_EFFORT
         effort_source = "preference_default"
@@ -672,9 +683,12 @@ def _extract_effort(lowered: str) -> str | None:
         " xhigh ",
         normalized,
     )
+    efforts = VALID_EFFORTS
+    if re.search(r"\bastra\b", normalized):
+        efforts = efforts | {"persistent"}
     found = sorted(
         effort
-        for effort in VALID_EFFORTS
+        for effort in efforts
         if re.search(rf"\b{effort}\b", normalized)
     )
     if len(found) == 1:
@@ -693,7 +707,7 @@ def _infer_runtime(lowered: str) -> tuple[str | None, str]:
         or _CODEX_56_COMPACT_RE.search(lowered)
         or _CODEX_6_COMPACT_RE.search(lowered)
         or _CODEX_61_COMPACT_RE.search(lowered)
-        or _CODEX_SOL_VERSION_RE.search(lowered)
+        or _CODEX_NAMED_VERSION_RE.search(lowered)
         or _CODEX_BARE_VARIANT_RE.search(lowered)
         or _BLOCKED_GPT55_COMPACT_RE.search(lowered)
         or _FUGU_MODEL_RE.search(lowered)
@@ -788,7 +802,8 @@ def _resolve_codex_model(
     compact_variant = _CODEX_56_COMPACT_RE.search(raw)
     compact_6_variant = _CODEX_6_COMPACT_RE.search(raw)
     compact_61_variant = _CODEX_61_COMPACT_RE.search(raw)
-    sol_version = _CODEX_SOL_VERSION_RE.search(raw)
+    named_version = _CODEX_NAMED_VERSION_RE.search(raw)
+    astra_version = _ASTRA_VERSION_FIRST_RE.search(raw)
     bare_variant = _CODEX_BARE_VARIANT_RE.search(raw)
     blocked_compact = _BLOCKED_GPT55_COMPACT_RE.search(raw)
 
@@ -811,10 +826,10 @@ def _resolve_codex_model(
         candidate = f"gpt-{version}"
         if suffix_words:
             candidate += "-" + "-".join(word.lower() for word in suffix_words)
-    elif re.search(r"\bastra\b", raw, re.IGNORECASE):
-        candidate = _newest_codex_model("astra", "gpt-6.2-astra", codex_models)
-    elif sol_version:
-        candidate = f"gpt-{sol_version.group('version')}-sol"
+    elif named_version:
+        candidate = f"gpt-{named_version.group('version')}-{named_version.group('family').lower()}"
+    elif astra_version:
+        candidate = f"gpt-{astra_version.group('version')}-astra"
     elif bare_variant:
         family = bare_variant.group("variant").lower()
         candidate = _newest_codex_model(family, CODEX_BARE_MODELS[family], codex_models)
@@ -852,7 +867,12 @@ def _resolve_codex_candidate(
 
     if not normalized_models:
         return candidate
-    if candidate in normalized_models or candidate in CODEX_NEWEST_KNOWN_MODELS:
+    # An explicit 6.2 pin remains valid on clients whose catalog predates it.
+    if (
+        candidate in normalized_models
+        or candidate in CODEX_NEWEST_KNOWN_MODELS
+        or candidate == "gpt-6.2-astra"
+    ):
         return candidate
     compatible = [
         model
@@ -899,6 +919,8 @@ def _validate_codex_effort(model: str, effort: str, raw: str) -> None:
         raise ModelResolutionError(
             f"{raw!r} uses effort {effort!r}, but {model!r} supports only: {allowed_text}"
         )
+    if effort == "persistent" and model != PREFERRED_ASTRA_MODEL:
+        raise ModelResolutionError(f"{model!r} does not advertise persistent")
     if effort != "ultra" or model in _CODEX_ULTRA_MODELS:
         return
     raise ModelResolutionError(

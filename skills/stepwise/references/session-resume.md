@@ -193,8 +193,9 @@ codex exec resume <thread_id> \
 ```
 
 `codex exec resume` does not accept `--cd` — the session carries the cwd from
-its original invocation. Omit model/profile and effort flags on ordinary
-resumes so Codex reuses the session's original execution choice.
+its original invocation. For Astra, repeat the resolved `--model` and
+`-c model_reasoning_effort` flags on diagnosis and repair turns so the
+worker stays on Astra at the selected effort.
 
 ## Codex — critic (stateless, structured)
 

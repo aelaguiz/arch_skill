@@ -140,8 +140,8 @@ Apply the Codex preference in `../../_shared/agent-orchestration-policy.md`: `$m
 
 Treat model text as intent, not a loose alias:
 
-- Accept `sol`, `astra`, `luna`, and `terra` as Codex choices. They resolve to
-  `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6-luna`, and `gpt-6.1-terra`; compact forms such as
+- Accept `sol`, `astra`, `luna`, and `terra` as Codex choices. Use the newest listed version of each family, currently
+  `gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-6-luna`, and `gpt-6.1-terra`; compact forms such as
   `GPT6LUNAXI` and `GPT56TERRAXI` preserve the named variant and imply
   `xhigh`. With no model or level named, choose both with `$model-routing`;
   the resolver's last resort on a Codex lane is `gpt-6.2-sol` at `xhigh`, reported with `model_source=default` and `effort_source=preference_default`.
@@ -461,7 +461,7 @@ Do not pass `-C` / `--cd` on resume.
 
 Pass the same model/profile and effort flags the thread started with. A
 resume does not carry them over: without them, the resumed turn runs on the
-config's default model and effort, so a thread started on GPT-6.2 Astra or at
+config's default model and effort, so a thread started on GPT-6.3 Astra or at
 low effort silently comes back on the default Sol at its default effort.
 After the run, check the resumed turn's model and effort in the rollout's
 `turn_context` before trusting the result. If the caller explicitly requires

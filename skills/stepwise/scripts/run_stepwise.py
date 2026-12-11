@@ -53,6 +53,7 @@ from model_resolution import (  # noqa: E402
     agy_model_args,
     agy_prompt_arg,
     check_agy_ready,
+    astra_resume_args,
     codex_model_or_profile_args,
     kimi_model_args,
 )
@@ -1243,6 +1244,7 @@ def cmd_step_resume(args: argparse.Namespace) -> int:
             "exec",
             "resume",
             sid,
+            *astra_resume_args(args.model, args.effort),
             "--dangerously-bypass-approvals-and-sandbox",
             "--skip-git-repo-check",
             "--json",
@@ -1408,6 +1410,7 @@ def cmd_step_diagnose(args: argparse.Namespace) -> int:
             "exec",
             "resume",
             sid,
+            *astra_resume_args(args.model, args.effort),
             "--dangerously-bypass-approvals-and-sandbox",
             "--skip-git-repo-check",
             "--json",

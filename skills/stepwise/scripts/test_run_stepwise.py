@@ -1359,6 +1359,7 @@ class CodexProfileInvocationFlags(unittest.TestCase):
 
         def fake_run(argv, stdout_stream_path, out_dir, cwd=None, stamp_prefix=None):
             captured["argv"] = argv
+            Path(argv[argv.index("-o") + 1]).write_text("Result.")
             stdout = json.dumps({"type": "thread.started", "thread_id": "thread-1"})
             stdout_stream_path.write_text(stdout, encoding="utf-8")
             return 0, stdout
@@ -1393,6 +1394,28 @@ class CodexProfileInvocationFlags(unittest.TestCase):
         finally:
             rs._run_subprocess = old_run_subprocess
         return captured["argv"]
+
+    def test_astra_resume_and_diagnosis_preserve_worker_choice(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "state.json").write_text("{}")
+            (root / "steps" / "1" / "try-1").mkdir(parents=True)
+            prompt = root / "prompt.md"
+            prompt.write_text("Check the step.")
+            for command in ("step-diagnose", "step-resume"):
+                diagnosis = command == "step-diagnose"
+                args = [
+                    command, "--run-dir", td, "--target-repo", td, "--prompt-file", str(prompt),
+                    "--model", "gpt-6.3-astra", "--effort", "high", "--runtime", "codex",
+                    "--step-n", "1", "--try-k", "1" if diagnosis else "2", "--session-id", "thread-1",
+                ]
+                if diagnosis:
+                    args.extend(["--round-k", "1", "--with-step-m", "2"])
+                argv = self._capture_step_spawn_argv(args)
+                self.assertEqual(argv[:8], [
+                    "codex", "exec", "resume", "thread-1", "--model", "gpt-6.3-astra",
+                    "-c", 'model_reasoning_effort="high"'
+                ])
 
     def test_step_spawn_uses_codex_profile_for_fugu_default_effort(self):
         with tempfile.TemporaryDirectory() as td:

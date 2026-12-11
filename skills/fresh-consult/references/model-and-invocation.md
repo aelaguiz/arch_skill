@@ -129,8 +129,8 @@ With no model or level named, choose both with `$model-routing`. Kimi and agy la
 
 Treat model text as intent, not a loose alias:
 
-- Accept `sol`, `astra`, `luna`, and `terra` as Codex choices. They resolve to
-  `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6-luna`, and `gpt-6.1-terra`; compact forms such as
+- Accept `sol`, `astra`, `luna`, and `terra` as Codex choices. Use the newest listed version of each family, currently
+  `gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-6-luna`, and `gpt-6.1-terra`; compact forms such as
   `GPT6LUNAXI` and `GPT56TERRAXI` preserve the named variant and imply
   `xhigh`. With no model or level named, choose both with `$model-routing`;
   the resolver's last resort on a Codex lane is `gpt-6.2-sol` at `xhigh`, reported with `model_source=default` and `effort_source=preference_default`.
@@ -535,9 +535,9 @@ codex exec resume "<thread_id>" \
 `codex exec resume` carries the working directory from the original session.
 Do not pass `-C` or `--cd` on resume. Do not use `--last`.
 
-Auto-resume requires the same runtime, model, and effort as the original chain,
-so omit model and effort flags on resume unless the user explicitly requests a
-different execution choice and accepts that the report will call it out.
+Auto-resume requires the same runtime, model and effort as the original chain.
+For Astra, repeat the resolved `--model` and `-c model_reasoning_effort` flags
+to keep that choice. Record any change the user explicitly requests.
 
 ## External Claude Fresh Resumable
 

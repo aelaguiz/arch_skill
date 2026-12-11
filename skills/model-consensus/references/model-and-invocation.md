@@ -83,8 +83,8 @@ Cursor Agent is Composer-only; natural Grok wording resolves to grok-4.6.
 
 Follow the shared model-resolution doctrine:
 
-- Accept `sol`, `astra`, `luna`, and `terra` as Codex choices. They resolve to
-  `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6-luna`, and `gpt-6.1-terra`; compact forms such as
+- Accept `sol`, `astra`, `luna`, and `terra` as Codex choices. Use the newest listed version of each family, currently
+  `gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-6-luna`, and `gpt-6.1-terra`; compact forms such as
   `GPT6LUNAXI` and `GPT56TERRAXI` preserve the named variant and imply
   `xhigh`. With no model or level named, choose both with `$model-routing`;
   the resolver's last resort on a Codex lane is `gpt-6.2-sol` at `xhigh`, reported with `model_source=default` and `effort_source=preference_default`.
@@ -287,7 +287,8 @@ codex exec resume <thread_id> \
 ```
 
 `codex exec resume` carries the original working directory. It does not need
-`--cd` on resume.
+`--cd` on resume. For Astra participants, repeat the original `--model`
+and `-c model_reasoning_effort` flags on every round.
 
 ## External Claude: First Turn
 

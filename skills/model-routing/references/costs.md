@@ -1,6 +1,6 @@
 # What each setting costs
 
-Read November 17, 2026, from the published price pages of OpenAI (API and Codex), Anthropic and Google; Sol 6.2 and Astra 6.2 are as reported at their launch that day. Prices change; `$model-eval` refreshes this file, and nothing in `SKILL.md` depends on an exact figure here.
+Read November 17, 2026, from the published price pages of OpenAI (API and Codex), Anthropic and Google. The Astra 6.3 list rate was added December 11. The measured run costs below still describe the versions tested in November. Prices change; `$model-eval` refreshes this file, and nothing in `SKILL.md` depends on an exact figure here.
 
 ## Price per million tokens, list
 
@@ -11,7 +11,8 @@ Read November 17, 2026, from the published price pages of OpenAI (API and Codex)
 | Sol 6.2 | $2 | $0.10 | $10 | Same as Sol 6.1 |
 | Sol 6.1 | $2 | $0.10 | $10 | Superseded by Sol 6.2 |
 | Sol 6.1 on Fast | $4 | $0.20 | $20 | |
-| Astra 6.2 | $8 | $0.40 | $40 | |
+| Astra 6.3 | $8 | $0.40 | $40 | [Standard rates](https://developers.openai.com/api/docs/models/gpt-6.3-astra), Dec 11, 2026, up to 272K input tokens. Fast costs twice as much. |
+| Astra 6.2 | $8 | $0.40 | $40 | Superseded by Astra 6.3 |
 | Astra 6.0 | $10 | $1 | $50 | Superseded by Astra 6.2 |
 | Astra 6.0 on Fast | $20 | $2 | $100 | |
 | Luna | $0.10 | $0.01 | $0.50 | Never tested on helper work |
