@@ -21,6 +21,8 @@ This is a prompt-only skill. It ships no scripts, runners, controllers, Figma
 API wrappers, browser automation, OCR stacks, fuzzy matchers, or visual-diff
 harnesses.
 
+> **Poker Skill standards (`PG-3441`):** On Poker Skill work, open the Poker Skill standards index (`pd open PG-3441`) first for each set's canonical home, owner, check, and contribution door—project standards in `PG-3441` outrank generic guidance here.
+
 ## When to use
 
 - The user wants a Figma design-system plan, file structure, component model,

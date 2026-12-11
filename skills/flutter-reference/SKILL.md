@@ -11,6 +11,8 @@ reviewing, repairing, or diagnosing production mobile apps or games.
 This is a doctrine-only reference skill. It ships no scripts, tests, runners,
 controllers, command wrappers, generated build files, or tool automation.
 
+> **Poker Skill standards (`PG-3441`):** On Poker Skill (`psmobile`) work, open the Poker Skill standards index (`pd open PG-3441`) and `psmobile`'s `AGENTS.md` first—they outrank generic Flutter advice here (Poker Skill uses Riverpod rather than `Provider`, pure Flutter widgets rather than Flame, and local physical test phones via `$machines` rather than CI device-test runs; use each set's contribution door in `PG-3441` when a standard lacks something you need).
+
 ## When to use
 
 - The user wants Flutter architecture, state management, project structure,
