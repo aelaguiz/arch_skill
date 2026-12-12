@@ -22,6 +22,8 @@ Do not use this bucket for app or product content (such as the `ps-content` CDN)
 
 ## Publish
 
+When creating a Poker Skill HTML report, use the `pokerskill-report-theme` skill by default. Start with its template and include its style folder in the upload. When sharing an existing page, preserve its design unless asked to restyle it.
+
 1. Inspect the artifact and its dependencies. Upload the containing directory when HTML loads sibling files; freshness covers CSS imports, images, fonts, scripts, fetched data, and linked documents as well as the entry page. Pick the intended entry with `--entry`. For a stable link, take `--slug` and the entry path from the existing URL and keep them unchanged. HTTP headers govern uploaded objects; externally hosted resources and an artifact's own service worker or application cache need inspection and correction at their owning source. If scripts assign media URLs dynamically, version those references in the artifact too; the helper versions static HTML embeds.
 2. Write the preview as a recipient would read it: identify the actual subject in `--title`, give the reason to open it in `--description`, and use `--image` for a relevant local screenshot or figure when one exists. The script can infer fields from HTML and filenames, but requires `--description` when the page has no descriptive text. Inspect its printed `preview:` and `summary:` lines; replace generic or misleading inference. The chosen image is composited into the card and need not be a separate uploaded artifact.
 3. Upload and use the printed `URL:` as the headline link:
