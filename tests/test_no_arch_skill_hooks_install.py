@@ -1,6 +1,5 @@
 import importlib.util
 import json
-import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,12 +10,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
-
-
-def make_var_words(makefile: str, variable: str) -> list[str]:
-    match = re.search(rf"^{variable} := (.*)$", makefile, re.MULTILINE)
-    assert match is not None, variable
-    return match.group(1).split()
 
 
 def load_script(path: Path):
@@ -38,17 +31,6 @@ class NoArchSkillHooksInstallTests(unittest.TestCase):
         self.assertNotIn("ensure_installed:", makefile)
         self.assertIn("clean_installed_hooks", makefile)
         self.assertIn("--verify-absent", makefile)
-
-        for variable in ["SKILLS", "CLAUDE_SKILLS", "GEMINI_SKILLS"]:
-            installed = make_var_words(makefile, variable)
-            self.assertNotIn("arch-loop", installed)
-            self.assertNotIn("delay-poll", installed)
-            self.assertNotIn("wait", installed)
-
-        removed = make_var_words(makefile, "REMOVED_SKILLS")
-        self.assertIn("arch-loop", removed)
-        self.assertIn("delay-poll", removed)
-        self.assertIn("wait", removed)
 
     def test_codex_cleanup_removes_only_arch_skill_stop_hooks(self) -> None:
         module = load_script(

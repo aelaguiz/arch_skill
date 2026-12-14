@@ -1,27 +1,32 @@
 .PHONY: install install_skill agents_install_skill clean_codex_skill_mirror clean_installed_hooks clean_codex_installed_hooks clean_claude_installed_hooks claude_install_skill gemini_install gemini_install_skill agy_install_skill hermes_install_skill verify_install verify_agents_install verify_codex_install verify_claude_install verify_gemini_install verify_agy_install verify_hermes_install remote_install clean_codex_stale_surfaces clean_claude_stale_surfaces clean_gemini_stale_surfaces
 
-# Purge removed packages from installed skill dirs before copying the active set.
-# disk-cleanup moved to devcluster (aelaguiz/devcluster#28), which links its own copy into the
-# skill folders. It is left off both lists, so this install neither replaces nor removes that link.
-REMOVED_SKILLS := arch-skill arch-plan codemagic-builds customerio arch-loop delay-poll wait code-review plan-swarm skill-flow codex-babysit eli10 plan-conductor goal-loop mac-studio-disk-cleanup home-disk-cleanup
-# Shared doctrine directories that ship alongside the named skills. Multiple
-# SKILL.md files reference shared planning, agent-orchestration, and
-# model-resolution files, so these directories must land next to the
-# per-skill directories in every install root.
+# Former Arch Skill installs are removed by name, including old Codex mirrors.
+# disk-cleanup belongs to devcluster and is deliberately outside this inventory.
+REMOVED_SKILLS := agent-definition-auditor agent-delegate agent-watcher agents-md-authoring \
+	amir-publish arch-docs arch-epic arch-flow arch-loop arch-mini-plan arch-plan arch-skill \
+	arch-skills-guide arch-step arch-step-goal-prompt audit-loop audit-loop-sim \
+	bottom-up-diagnostic browseros bugs-flow chatgpt-web check-my-agents code-review \
+	codemagic-builds codex-babysit codex-cleanup codex-review-yolo comment-loop \
+	commit-history-authoring conductor contact-sheet-builder customerio \
+	cynical-architecture-review cynical-code-review cynical-cruft-removal delay-poll \
+	delegated-implementation eli10 epic-to-prs exhaustive-code-review fal-ai-tools \
+	fc-branded-pdf flutter-reference goal-loop hill-climb home-disk-cleanup intent-police \
+	issue-to-pr lilarch mac-studio-disk-cleanup milestone-to-pr miniarch-step model-consensus \
+	model-eval north-star-investigation overbuild-audit paired-reviewer plan-audit \
+	plan-conductor plan-implement plan-interview plan-swarm save-point sentry-triage skill-flow \
+	startup-pragmatism stepwise thermo-nuclear-code-quality-review transcribe-audio unblocker \
+	wait youtube-channel
+# Shared runtime support for the installed packages.
 SHARED_DIRS := _shared
-# `SKILLS` is the active agents/Codex surface. Claude mirrors it.
-SKILLS := arch-step arch-step-goal-prompt miniarch-step arch-docs arch-mini-plan lilarch bugs-flow bottom-up-diagnostic audit-loop comment-loop audit-loop-sim north-star-investigation arch-flow arch-skills-guide agent-definition-auditor agents-md-authoring prompt-authoring browseros chatgpt-web skill-authoring intuition-building herdr-helper figma-best-practices fal-ai-tools transcribe-audio flutter-reference pr-authoring pr-review-followthrough commit-history-authoring amir-publish codex-review-yolo fresh-consult agent-delegate model-routing model-eval plan-audit plan-implement plan-interview conductor delegated-implementation agent-history model-consensus contact-sheet-builder fc-branded-pdf cf-share cynical-code-review cynical-architecture-review cynical-cruft-removal exhaustive-code-review stepwise arch-epic codex-cleanup thermo-nuclear-code-quality-review intent-police paired-reviewer startup-pragmatism overbuild-audit issue-to-pr epic-to-prs milestone-to-pr check-my-agents unblocker spreadsheet-formatting readable-reports deck-authoring agent-watcher save-point sentry-triage hill-climb youtube-channel
-CLAUDE_SKILLS := arch-step arch-step-goal-prompt miniarch-step arch-docs arch-mini-plan lilarch bugs-flow bottom-up-diagnostic audit-loop comment-loop audit-loop-sim north-star-investigation arch-flow arch-skills-guide agent-definition-auditor agents-md-authoring prompt-authoring browseros chatgpt-web skill-authoring intuition-building herdr-helper figma-best-practices fal-ai-tools transcribe-audio flutter-reference pr-authoring pr-review-followthrough commit-history-authoring amir-publish codex-review-yolo fresh-consult agent-delegate model-routing model-eval plan-audit plan-implement plan-interview conductor delegated-implementation agent-history model-consensus contact-sheet-builder fc-branded-pdf cf-share cynical-code-review cynical-architecture-review cynical-cruft-removal exhaustive-code-review stepwise arch-epic codex-cleanup thermo-nuclear-code-quality-review intent-police paired-reviewer startup-pragmatism overbuild-audit issue-to-pr epic-to-prs milestone-to-pr check-my-agents unblocker spreadsheet-formatting readable-reports deck-authoring agent-watcher save-point sentry-triage hill-climb youtube-channel
-GEMINI_SKILLS := arch-step arch-step-goal-prompt miniarch-step arch-docs arch-mini-plan lilarch bugs-flow bottom-up-diagnostic audit-loop comment-loop audit-loop-sim north-star-investigation arch-flow arch-skills-guide agent-definition-auditor agents-md-authoring prompt-authoring browseros chatgpt-web skill-authoring intuition-building herdr-helper figma-best-practices fal-ai-tools transcribe-audio flutter-reference pr-authoring commit-history-authoring amir-publish codex-review-yolo fresh-consult agent-delegate model-routing model-eval plan-audit plan-implement plan-interview conductor delegated-implementation agent-history model-consensus contact-sheet-builder fc-branded-pdf cf-share cynical-code-review cynical-architecture-review cynical-cruft-removal exhaustive-code-review stepwise arch-epic codex-cleanup thermo-nuclear-code-quality-review intent-police paired-reviewer startup-pragmatism overbuild-audit issue-to-pr epic-to-prs milestone-to-pr check-my-agents unblocker spreadsheet-formatting readable-reports deck-authoring agent-watcher sentry-triage
-CURSOR_TEAM_KIT_SKILLS_DIR := vendor/cursor/plugins/cursor-team-kit/skills
-VENDORED_CURSOR_TEAM_KIT_SKILLS := thermo-nuclear-code-quality-review
-LOCAL_SKILLS := $(filter-out $(VENDORED_CURSOR_TEAM_KIT_SKILLS),$(SKILLS))
-LOCAL_CLAUDE_SKILLS := $(filter-out $(VENDORED_CURSOR_TEAM_KIT_SKILLS),$(CLAUDE_SKILLS))
-LOCAL_GEMINI_SKILLS := $(filter-out $(VENDORED_CURSOR_TEAM_KIT_SKILLS),$(GEMINI_SKILLS))
-VENDORED_SKILLS := $(filter $(VENDORED_CURSOR_TEAM_KIT_SKILLS),$(SKILLS))
-VENDORED_CLAUDE_SKILLS := $(filter $(VENDORED_CURSOR_TEAM_KIT_SKILLS),$(CLAUDE_SKILLS))
-VENDORED_GEMINI_SKILLS := $(filter $(VENDORED_CURSOR_TEAM_KIT_SKILLS),$(GEMINI_SKILLS))
-NON_CLAUDE_SKILLS := $(filter-out $(CLAUDE_SKILLS),$(SKILLS))
+
+# Global defaults are selected explicitly. Adding a source package does not
+# add it to any runtime's default install.
+SKILLS := agent-history cf-share deck-authoring figma-best-practices fresh-consult \
+	herdr-helper intuition-building model-routing pr-authoring pr-review-followthrough \
+	prompt-authoring readable-reports skill-authoring spreadsheet-formatting
+CLAUDE_SKILLS := $(SKILLS)
+# Gemini CLI and Antigravity omit the GitHub PR follow-through skill.
+GEMINI_SKILLS := $(filter-out pr-review-followthrough,$(SKILLS))
 NON_GEMINI_SKILLS := $(filter-out $(GEMINI_SKILLS),$(SKILLS))
 # Prompt-era command files are no longer runtime sources; these names drive
 # stale-install cleanup and verification for older Codex, Claude, and Gemini paths.
@@ -185,7 +190,7 @@ agents_install_files:
 	for file in $(FILES); do \
 		case "$$file" in /*|*..*|*/build/*|*/__pycache__/*|*.pyc) echo "Invalid source: $$file"; exit 1;; esac; \
 		package=$${file%%/*}; \
-		case " $(SKILLS) $(SHARED_DIRS) " in *" $$package "*) ;; *) echo "Unowned package: $$package"; exit 1;; esac; \
+		case " $(SKILLS) $(SHARED_DIRS) $(REMOVED_SKILLS) " in *" $$package "*) ;; *) echo "Unowned package: $$package"; exit 1;; esac; \
 		test -f "skills/$$file"; \
 		test ! -L "$(AGENTS_SKILLS_DIR)/$$package"; \
 	done; \
@@ -205,15 +210,8 @@ agents_install_skill:
 	@for skill in $(REMOVED_SKILLS) $(SKILLS); do \
 		rm -rf $(AGENTS_SKILLS_DIR)/$$skill; \
 	done
-	@for skill in $(LOCAL_SKILLS); do \
+	@for skill in $(SKILLS); do \
 		cp -R skills/$$skill $(AGENTS_SKILLS_DIR)/$$skill; \
-	done
-	@for skill in $(VENDORED_SKILLS); do \
-		cp -R $(CURSOR_TEAM_KIT_SKILLS_DIR)/$$skill $(AGENTS_SKILLS_DIR)/$$skill; \
-		if [ -f skills/$$skill/agents/openai.yaml ]; then \
-			mkdir -p $(AGENTS_SKILLS_DIR)/$$skill/agents; \
-			cp skills/$$skill/agents/openai.yaml $(AGENTS_SKILLS_DIR)/$$skill/agents/openai.yaml; \
-		fi; \
 	done
 	@for shared in $(SHARED_DIRS); do \
 		rm -rf $(AGENTS_SKILLS_DIR)/$$shared; \
@@ -245,11 +243,8 @@ claude_install_skill:
 	@for skill in $(REMOVED_SKILLS) $(SKILLS); do \
 		rm -rf $(CLAUDE_SKILLS_DIR)/$$skill; \
 	done
-	@for skill in $(LOCAL_CLAUDE_SKILLS); do \
+	@for skill in $(CLAUDE_SKILLS); do \
 		cp -R skills/$$skill $(CLAUDE_SKILLS_DIR)/$$skill; \
-	done
-	@for skill in $(VENDORED_CLAUDE_SKILLS); do \
-		cp -R $(CURSOR_TEAM_KIT_SKILLS_DIR)/$$skill $(CLAUDE_SKILLS_DIR)/$$skill; \
 	done
 	@for shared in $(SHARED_DIRS); do \
 		rm -rf $(CLAUDE_SKILLS_DIR)/$$shared; \
@@ -269,11 +264,8 @@ gemini_install_skill:
 	@for skill in $(REMOVED_SKILLS) $(SKILLS); do \
 		rm -rf $(GEMINI_SKILLS_DIR)/$$skill; \
 	done
-	@for skill in $(LOCAL_GEMINI_SKILLS); do \
+	@for skill in $(GEMINI_SKILLS); do \
 		cp -R skills/$$skill $(GEMINI_SKILLS_DIR)/$$skill; \
-	done
-	@for skill in $(VENDORED_GEMINI_SKILLS); do \
-		cp -R $(CURSOR_TEAM_KIT_SKILLS_DIR)/$$skill $(GEMINI_SKILLS_DIR)/$$skill; \
 	done
 	@for skill in $(GEMINI_SKILLS); do \
 		f=$(GEMINI_SKILLS_DIR)/$$skill/SKILL.md; \
@@ -296,18 +288,15 @@ gemini_install_skill:
 # ~/.gemini exists, so an agy installed later finds its skills already there.
 agy_install_skill:
 	@if [ ! -d "$(AGY_HOME)" ]; then \
-		echo "SKIP: no $(AGY_HOME); nothing to install for the Antigravity CLI"; \
+		echo "SKIP: no Antigravity CLI home at $(AGY_HOME)"; \
 		exit 0; \
 	fi; \
 	mkdir -p "$(AGY_SKILLS_DIR)"; \
 	for skill in $(REMOVED_SKILLS) $(SKILLS); do \
 		rm -rf "$(AGY_SKILLS_DIR)/$$skill"; \
 	done; \
-	for skill in $(LOCAL_GEMINI_SKILLS); do \
+	for skill in $(GEMINI_SKILLS); do \
 		cp -R skills/$$skill "$(AGY_SKILLS_DIR)/$$skill"; \
-	done; \
-	for skill in $(VENDORED_GEMINI_SKILLS); do \
-		cp -R $(CURSOR_TEAM_KIT_SKILLS_DIR)/$$skill "$(AGY_SKILLS_DIR)/$$skill"; \
 	done; \
 	for shared in $(SHARED_DIRS); do \
 		rm -rf "$(AGY_SKILLS_DIR)/$$shared"; \
@@ -342,11 +331,8 @@ hermes_install_skill:
 		for skill in $(REMOVED_SKILLS) $(SKILLS); do \
 			rm -rf "$$dest/$$skill"; \
 		done; \
-		for skill in $(LOCAL_SKILLS); do \
+		for skill in $(SKILLS); do \
 			cp -R skills/$$skill "$$dest/$$skill"; \
-		done; \
-		for skill in $(VENDORED_SKILLS); do \
-			cp -R $(CURSOR_TEAM_KIT_SKILLS_DIR)/$$skill "$$dest/$$skill"; \
 		done; \
 		for shared in $(SHARED_DIRS); do \
 			rm -rf "$$dest/$$shared"; \
@@ -361,78 +347,60 @@ hermes_install_skill:
 		echo "OK: Hermes skills installed to $$dest"; \
 	done
 
+# Check only this installer's packages; other tools share these roots.
+define verify_skill_inventory
+for skill in $(2); do \
+	if [ ! -f "$(1)/$$skill/SKILL.md" ]; then echo "ERROR: missing $(1)/$$skill/SKILL.md"; exit 1; fi; \
+done; \
+for skill in $(3); do \
+	if [ -e "$(1)/$$skill" ] || [ -L "$(1)/$$skill" ]; then echo "ERROR: stale skill at $(1)/$$skill"; exit 1; fi; \
+done
+endef
+
 verify_install: verify_agents_install verify_codex_install verify_claude_install $(VERIFY_GEMINI) $(VERIFY_AGY) $(VERIFY_HERMES)
 	@echo "OK: active skill surface installed for agents, Claude Code, requested Gemini targets, an existing Antigravity CLI home, and existing Hermes skill roots; no arch_skill hooks installed"
 
 verify_agents_install:
-	@for skill in $(SKILLS); do \
-		test -f $(AGENTS_SKILLS_DIR)/$$skill/SKILL.md; \
-	done
+	@$(call verify_skill_inventory,$(AGENTS_SKILLS_DIR),$(SKILLS),$(REMOVED_SKILLS))
 	@for item in $(SKILLS) $(SHARED_DIRS); do \
 		if find $(AGENTS_SKILLS_DIR)/$$item \( -name build -o -name prompts \) -type d -print -quit | grep -q .; then echo "ERROR: source/build internals installed under $(AGENTS_SKILLS_DIR)/$$item"; exit 1; fi; \
-	done
-	@for skill in $(REMOVED_SKILLS); do \
-		test ! -d $(AGENTS_SKILLS_DIR)/$$skill; \
 	done
 	@test -f $(AGENTS_SKILLS_DIR)/_shared/depth-first-planning.md
 	@test -f $(AGENTS_SKILLS_DIR)/_shared/scope-and-convergence.md
 	@test -f $(AGENTS_SKILLS_DIR)/_shared/native-child-capabilities.md
 	@if ! cmp -s skills/_shared/agent-orchestration-policy.md "$(AGENTS_SKILLS_DIR)/_shared/agent-orchestration-policy.md"; then echo "ERROR: missing or stale $(AGENTS_SKILLS_DIR)/_shared/agent-orchestration-policy.md"; exit 1; fi
 	@test -f $(AGENTS_SKILLS_DIR)/_shared/model_resolution.py
-	@test ! -e $(AGENTS_SKILLS_DIR)/arch-step/scripts/arch_controller_stop_hook.py
-	@test ! -e $(AGENTS_SKILLS_DIR)/arch-step/scripts/upsert_codex_stop_hook.py
-	@test ! -e $(AGENTS_SKILLS_DIR)/arch-step/scripts/upsert_claude_stop_hook.py
-	@test ! -e $(AGENTS_SKILLS_DIR)/arch-step/scripts/upsert_claude_session_start_hook.py
 	@echo "OK: agents skills installed"
 
 verify_codex_install:
+	@$(call verify_skill_inventory,$(CODEX_SKILLS_DIR),,$(REMOVED_SKILLS) $(SKILLS))
 	@for file in $(ARCHIVED_COMMAND_FILES); do \
 		test ! -f ~/.codex/prompts/$$file; \
-	done
-	@for skill in $(REMOVED_SKILLS) $(SKILLS); do \
-		test ! -d $(CODEX_SKILLS_DIR)/$$skill; \
 	done
 	@python3 skills/arch-step/scripts/upsert_codex_stop_hook.py --verify-absent --hooks-file "$(CODEX_HOOKS_FILE)" --skills-dir "$(AGENTS_SKILLS_DIR)"
 	@echo "OK: no arch_skill Codex hooks installed; stale command surfaces and old Codex skill mirrors removed"
 
 verify_claude_install:
-	@for skill in $(CLAUDE_SKILLS); do \
-		test -f $(CLAUDE_SKILLS_DIR)/$$skill/SKILL.md; \
-	done
+	@$(call verify_skill_inventory,$(CLAUDE_SKILLS_DIR),$(CLAUDE_SKILLS),$(REMOVED_SKILLS))
 	@for item in $(CLAUDE_SKILLS) $(SHARED_DIRS); do \
 		if find $(CLAUDE_SKILLS_DIR)/$$item \( -name build -o -name prompts \) -type d -print -quit | grep -q .; then echo "ERROR: source/build internals installed under $(CLAUDE_SKILLS_DIR)/$$item"; exit 1; fi; \
 	done
-	@for skill in $(NON_CLAUDE_SKILLS); do \
-		test ! -d $(CLAUDE_SKILLS_DIR)/$$skill; \
-	done
 	@for file in $(ARCHIVED_COMMAND_FILES); do \
 		test ! -f ~/.claude/commands/prompts/$$file; \
-	done
-	@for skill in $(REMOVED_SKILLS); do \
-		test ! -d $(CLAUDE_SKILLS_DIR)/$$skill; \
 	done
 	@test -f $(CLAUDE_SKILLS_DIR)/_shared/depth-first-planning.md
 	@test -f $(CLAUDE_SKILLS_DIR)/_shared/scope-and-convergence.md
 	@test -f $(CLAUDE_SKILLS_DIR)/_shared/native-child-capabilities.md
 	@if ! cmp -s skills/_shared/agent-orchestration-policy.md "$(CLAUDE_SKILLS_DIR)/_shared/agent-orchestration-policy.md"; then echo "ERROR: missing or stale $(CLAUDE_SKILLS_DIR)/_shared/agent-orchestration-policy.md"; exit 1; fi
 	@test -f $(CLAUDE_SKILLS_DIR)/_shared/model_resolution.py
-	@test ! -e $(CLAUDE_SKILLS_DIR)/arch-step/scripts/arch_controller_stop_hook.py
-	@test ! -e $(CLAUDE_SKILLS_DIR)/arch-step/scripts/upsert_codex_stop_hook.py
-	@test ! -e $(CLAUDE_SKILLS_DIR)/arch-step/scripts/upsert_claude_stop_hook.py
-	@test ! -e $(CLAUDE_SKILLS_DIR)/arch-step/scripts/upsert_claude_session_start_hook.py
 	@python3 skills/arch-step/scripts/upsert_claude_stop_hook.py --verify-absent --settings-file "$(CLAUDE_SETTINGS_FILE)" --skills-dir "$(AGENTS_SKILLS_DIR)"
 	@python3 skills/arch-step/scripts/upsert_claude_session_start_hook.py --verify-absent --settings-file "$(CLAUDE_SETTINGS_FILE)" --skills-dir "$(AGENTS_SKILLS_DIR)"
 	@echo "OK: Claude Code active skills installed; no arch_skill Claude hooks installed; stale command surfaces removed"
 
 verify_gemini_install:
-	@for skill in $(GEMINI_SKILLS); do \
-		test -f $(GEMINI_SKILLS_DIR)/$$skill/SKILL.md; \
-	done
+	@$(call verify_skill_inventory,$(GEMINI_SKILLS_DIR),$(GEMINI_SKILLS),$(NON_GEMINI_SKILLS) $(REMOVED_SKILLS))
 	@for item in $(GEMINI_SKILLS) $(SHARED_DIRS); do \
 		if find $(GEMINI_SKILLS_DIR)/$$item \( -name build -o -name prompts \) -type d -print -quit | grep -q .; then echo "ERROR: source/build internals installed under $(GEMINI_SKILLS_DIR)/$$item"; exit 1; fi; \
-	done
-	@for skill in $(NON_GEMINI_SKILLS); do \
-		test ! -d $(GEMINI_SKILLS_DIR)/$$skill; \
 	done
 	@for file in $(ARCHIVED_COMMAND_FILES); do \
 		test ! -f ~/.gemini/arch_skill/prompts/$$file; \
@@ -440,18 +408,11 @@ verify_gemini_install:
 		test ! -f ~/.gemini/commands/prompts/$$command_file; \
 	done
 	@test ! -f ~/.gemini/commands/prompts.toml
-	@for skill in $(REMOVED_SKILLS); do \
-		test ! -d $(GEMINI_SKILLS_DIR)/$$skill; \
-	done
 	@test -f $(GEMINI_SKILLS_DIR)/_shared/depth-first-planning.md
 	@test -f $(GEMINI_SKILLS_DIR)/_shared/scope-and-convergence.md
 	@test -f $(GEMINI_SKILLS_DIR)/_shared/native-child-capabilities.md
 	@if ! cmp -s skills/_shared/agent-orchestration-policy.md "$(GEMINI_SKILLS_DIR)/_shared/agent-orchestration-policy.md"; then echo "ERROR: missing or stale $(GEMINI_SKILLS_DIR)/_shared/agent-orchestration-policy.md"; exit 1; fi
 	@test -f $(GEMINI_SKILLS_DIR)/_shared/model_resolution.py
-	@test ! -e $(GEMINI_SKILLS_DIR)/arch-step/scripts/arch_controller_stop_hook.py
-	@test ! -e $(GEMINI_SKILLS_DIR)/arch-step/scripts/upsert_codex_stop_hook.py
-	@test ! -e $(GEMINI_SKILLS_DIR)/arch-step/scripts/upsert_claude_stop_hook.py
-	@test ! -e $(GEMINI_SKILLS_DIR)/arch-step/scripts/upsert_claude_session_start_hook.py
 	@echo "OK: Gemini active skills installed; stale command surfaces removed"
 
 verify_agy_install:
@@ -459,13 +420,10 @@ verify_agy_install:
 		echo "OK: no $(AGY_HOME); nothing to verify for the Antigravity CLI"; \
 		exit 0; \
 	fi; \
+	$(call verify_skill_inventory,$(AGY_SKILLS_DIR),$(GEMINI_SKILLS),$(NON_GEMINI_SKILLS) $(REMOVED_SKILLS)); \
 	for skill in $(GEMINI_SKILLS); do \
 		f="$(AGY_SKILLS_DIR)/$$skill/SKILL.md"; \
-		if [ ! -f "$$f" ]; then echo "ERROR: missing $$f"; exit 1; fi; \
 		if [ "$$(head -n 1 "$$f")" != "---" ] || ! grep -q '^name:' "$$f" || ! grep -q '^description:' "$$f"; then echo "ERROR: $$f lacks the name/description frontmatter agy requires"; exit 1; fi; \
-	done; \
-	for skill in $(NON_GEMINI_SKILLS) $(REMOVED_SKILLS); do \
-		if [ -d "$(AGY_SKILLS_DIR)/$$skill" ]; then echo "ERROR: $(AGY_SKILLS_DIR)/$$skill should not be installed"; exit 1; fi; \
 	done; \
 	if [ ! -f "$(AGY_SKILLS_DIR)/_shared/native-child-capabilities.md" ]; then echo "ERROR: missing $(AGY_SKILLS_DIR)/_shared/native-child-capabilities.md"; exit 1; fi; \
 	if ! cmp -s skills/_shared/agent-orchestration-policy.md "$(AGY_SKILLS_DIR)/_shared/agent-orchestration-policy.md"; then echo "ERROR: missing or stale $(AGY_SKILLS_DIR)/_shared/agent-orchestration-policy.md"; exit 1; fi; \
@@ -488,12 +446,7 @@ verify_hermes_install:
 	fi; \
 	for root in $$roots; do \
 		dest="$$root/$(HERMES_SKILLS_SUBDIR)"; \
-		for skill in $(SKILLS); do \
-			if [ ! -f "$$dest/$$skill/SKILL.md" ]; then echo "ERROR: missing $$dest/$$skill/SKILL.md"; exit 1; fi; \
-		done; \
-		for skill in $(REMOVED_SKILLS); do \
-			if [ -d "$$dest/$$skill" ]; then echo "ERROR: removed skill still installed at $$dest/$$skill"; exit 1; fi; \
-		done; \
+		$(call verify_skill_inventory,$$dest,$(SKILLS),$(REMOVED_SKILLS)); \
 		if [ ! -f "$$dest/_shared/depth-first-planning.md" ]; then echo "ERROR: missing $$dest/_shared/depth-first-planning.md"; exit 1; fi; \
 		if [ ! -f "$$dest/_shared/native-child-capabilities.md" ]; then echo "ERROR: missing $$dest/_shared/native-child-capabilities.md"; exit 1; fi; \
 		if ! cmp -s skills/_shared/agent-orchestration-policy.md "$$dest/_shared/agent-orchestration-policy.md"; then echo "ERROR: missing or stale $$dest/_shared/agent-orchestration-policy.md"; exit 1; fi; \
@@ -520,19 +473,16 @@ remote_install:
 	@for skill in $(REMOVED_SKILLS) $(SKILLS); do \
 		ssh $(HOST) "rm -rf ~/.agents/skills/$$skill"; \
 	done
-	@for skill in $(LOCAL_SKILLS); do \
+	@for skill in $(SKILLS); do \
 		scp -r skills/$$skill $(HOST):~/.agents/skills/; \
-	done
-	@for skill in $(VENDORED_SKILLS); do \
-		scp -r $(CURSOR_TEAM_KIT_SKILLS_DIR)/$$skill $(HOST):~/.agents/skills/; \
 	done
 	@for shared in $(SHARED_DIRS); do \
 		ssh $(HOST) "rm -rf ~/.agents/skills/$$shared"; \
 		scp -r skills/$$shared $(HOST):~/.agents/skills/; \
 	done
-	@ssh $(HOST) "python3 ~/.agents/skills/arch-step/scripts/upsert_codex_stop_hook.py --remove --hooks-file ~/.codex/hooks.json --skills-dir ~/.agents/skills"
-	@ssh $(HOST) "python3 ~/.agents/skills/arch-step/scripts/upsert_claude_stop_hook.py --remove --settings-file ~/.claude/settings.json --skills-dir ~/.agents/skills"
-	@ssh $(HOST) "python3 ~/.agents/skills/arch-step/scripts/upsert_claude_session_start_hook.py --remove --settings-file ~/.claude/settings.json --skills-dir ~/.agents/skills"
+	@ssh $(HOST) "python3 - --remove --hooks-file ~/.codex/hooks.json --skills-dir ~/.agents/skills" < skills/arch-step/scripts/upsert_codex_stop_hook.py
+	@ssh $(HOST) "python3 - --remove --settings-file ~/.claude/settings.json --skills-dir ~/.agents/skills" < skills/arch-step/scripts/upsert_claude_stop_hook.py
+	@ssh $(HOST) "python3 - --remove --settings-file ~/.claude/settings.json --skills-dir ~/.agents/skills" < skills/arch-step/scripts/upsert_claude_session_start_hook.py
 	@ssh $(HOST) "for item in $(SKILLS) $(SHARED_DIRS); do if [ -d ~/.agents/skills/\$$item ]; then find ~/.agents/skills/\$$item \( -name build -o -name prompts -o -name __pycache__ \) -type d -prune -exec rm -rf {} +; find ~/.agents/skills/\$$item -name '*.pyc' -delete; find ~/.agents/skills/\$$item -name 'upsert_*hook.py' -delete; find ~/.agents/skills/\$$item -name 'arch_controller_stop_hook.py' -delete; fi; done"
 	@for skill in $(REMOVED_SKILLS) $(SKILLS); do \
 		ssh $(HOST) "rm -rf ~/.codex/skills/$$skill"; \
@@ -540,11 +490,8 @@ remote_install:
 	@for skill in $(REMOVED_SKILLS) $(SKILLS); do \
 		ssh $(HOST) "rm -rf ~/.claude/skills/$$skill"; \
 	done
-	@for skill in $(LOCAL_CLAUDE_SKILLS); do \
+	@for skill in $(CLAUDE_SKILLS); do \
 		scp -r skills/$$skill $(HOST):~/.claude/skills/; \
-	done
-	@for skill in $(VENDORED_CLAUDE_SKILLS); do \
-		scp -r $(CURSOR_TEAM_KIT_SKILLS_DIR)/$$skill $(HOST):~/.claude/skills/; \
 	done
 	@for shared in $(SHARED_DIRS); do \
 		ssh $(HOST) "rm -rf ~/.claude/skills/$$shared"; \
@@ -555,11 +502,8 @@ remote_install:
 		for skill in $(REMOVED_SKILLS) $(SKILLS); do \
 			ssh $(HOST) "rm -rf ~/.gemini/skills/$$skill"; \
 		done; \
-		for skill in $(LOCAL_GEMINI_SKILLS); do \
+		for skill in $(GEMINI_SKILLS); do \
 			scp -r skills/$$skill $(HOST):~/.gemini/skills/; \
-		done; \
-		for skill in $(VENDORED_GEMINI_SKILLS); do \
-			scp -r $(CURSOR_TEAM_KIT_SKILLS_DIR)/$$skill $(HOST):~/.gemini/skills/; \
 		done; \
 		ssh $(HOST) "for skill in $(GEMINI_SKILLS); do f=~/.gemini/skills/\$$skill/SKILL.md; tmp=\$$f.tmp; awk 'NR==1 && \$$0==\"---\" {front=1; next} front && \$$0==\"---\" {front=0; next} !front {print}' \"\$$f\" > \"\$$tmp\" && mv \"\$$tmp\" \"\$$f\"; done"; \
 		for shared in $(SHARED_DIRS); do \

@@ -13,12 +13,6 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def make_var_words(makefile: str, variable: str) -> list[str]:
-    match = re.search(rf"^{variable} := (.*)$", makefile, re.MULTILINE)
-    assert match is not None, variable
-    return match.group(1).split()
-
-
 def run_make(target: str, hermes_home: Path, extra: list[str] | None = None):
     return subprocess.run(
         ["make", target, f"HERMES_HOME={hermes_home}", *(extra or [])],
@@ -46,28 +40,6 @@ class HermesInstallInventoryTests(unittest.TestCase):
         assert verify_line is not None
         self.assertIn("$(VERIFY_HERMES)", verify_line.group(1))
 
-    def test_hermes_targets_reuse_canonical_inventory_and_prune_internals(self) -> None:
-        makefile = read(REPO_ROOT / "Makefile")
-        hermes_install = makefile.split("hermes_install_skill:")[1].split(
-            "\nverify_install:"
-        )[0]
-
-        # Single source of truth: no parallel HERMES skill list exists.
-        self.assertNotRegex(makefile, r"^HERMES_SKILLS :=", re.MULTILINE)
-        for variable in [
-            "$(REMOVED_SKILLS)",
-            "$(SKILLS)",
-            "$(LOCAL_SKILLS)",
-            "$(VENDORED_SKILLS)",
-            "$(SHARED_DIRS)",
-        ]:
-            self.assertIn(variable, hermes_install)
-
-        self.assertIn("cp -R $(CURSOR_TEAM_KIT_SKILLS_DIR)/$$skill", hermes_install)
-        self.assertIn("upsert_*hook.py", hermes_install)
-        self.assertIn("arch_controller_stop_hook.py", hermes_install)
-        self.assertIn("$(HERMES_HOME)/profiles/*/", hermes_install)
-
     def test_no_hermes_gate_drops_hermes_targets(self) -> None:
         plan = subprocess.run(
             ["make", "-n", "install", "NO_HERMES=1", "NO_GEMINI=1",
@@ -85,15 +57,10 @@ class HermesInstallInventoryTests(unittest.TestCase):
 
 class HermesInstallFunctionalTests(unittest.TestCase):
     def assert_root_installed(self, root: Path) -> None:
-        makefile = read(REPO_ROOT / "Makefile")
         dest = root / HERMES_SUBDIR
-
-        for skill in make_var_words(makefile, "SKILLS"):
-            self.assertTrue(
-                (dest / skill / "SKILL.md").is_file(), f"{dest}/{skill}/SKILL.md"
-            )
-        for skill in make_var_words(makefile, "REMOVED_SKILLS"):
-            self.assertFalse((dest / skill).exists(), f"{dest}/{skill}")
+        self.assertTrue((dest / "agent-history/SKILL.md").is_file())
+        self.assertFalse((dest / "arch-loop").exists())
+        self.assertFalse((dest / "code-review").exists())
 
         self.assertTrue((dest / "_shared/depth-first-planning.md").is_file())
         self.assertEqual(

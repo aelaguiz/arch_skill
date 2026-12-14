@@ -10,7 +10,7 @@ This repo ships installable agent skills centered on the arch suite for Codex CL
 - Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - Support: [SUPPORT.md](SUPPORT.md)
 
-The live arch suite is:
+The arch suite available in this repository includes:
 
 All fixed-scope lanes use the same scope law: initial architecture may include
 only the smallest evidenced same-contract convergence closure, scope is signed off
@@ -37,7 +37,7 @@ unauthorized scope cycling.
 
 Use `miniarch-step` when the work still needs a real full-arch artifact and auto continuation, but you want the trimmed command surface instead of the broader `arch-step` helper surface. Use `arch-step` when the work is broader, more ambiguous, or needs the full helper surface.
 
-Other shipped skills are:
+Other packages in the repository include:
 - [`sentry-triage`](skills/sentry-triage/SKILL.md) handles recurring Sentry noise, duplicate error grouping, explicit archive policies, and verification that actionable alerts remain eligible. It uses connected tools first and documented API or browser access for operations the connector does not expose.
 - `agent-definition-auditor` — cold-reader scoring and findings for `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `SOUL.md`, system prompts, and other agent-definition markdown
 - `agents-md-authoring` — writes, revises, and audits `AGENTS.md` and `CLAUDE.md` files as a few intuitions instead of a pile of rules
@@ -114,27 +114,17 @@ cd arch_skill
 make install
 ```
 
-This installs the live skill surface to `~/.agents/skills/`, removes old
-arch_skill-owned Codex and Claude hook entries from previous installs, removes
-older `~/.codex/skills/<skill>` mirrors, and also installs the Claude Code and
-Gemini CLI skill directories. Whenever `~/.gemini/` exists, the Gemini CLI's
-skill set is also installed to `~/.gemini/config/skills/`, where `agy` looks
-for skills, with each `SKILL.md` frontmatter kept because `agy` requires it,
-so an `agy` installed later already has its skills; machines without
-`~/.gemini/` are skipped. When a Hermes Agent home exists, the same
-surface is mirrored into every existing Hermes skill root
-(`~/.hermes/skills/` and each `~/.hermes/profiles/<name>/skills/`) under the
-`arch_skill/` category directory; machines without Hermes are skipped
-automatically. Source/build internals
-(`build/`, `prompts/`, `__pycache__/`, `*.pyc`, and hook cleanup helpers) are
-pruned from installed skill packages. The
-`thermo-nuclear-code-quality-review` package is sourced unchanged from the
-vendored Cursor Team Kit plugin at
-`vendor/cursor/plugins/cursor-team-kit/skills/`; the installer copies only that
-skill package, not Cursor Team Kit agents or rules. Codex additionally receives
-the local invocation metadata at
-`skills/thermo-nuclear-code-quality-review/agents/openai.yaml`; vendor content
-and Claude/Gemini invocation remain unchanged.
+`make install` installs the 14 packages selected in [Makefile](Makefile) for
+Codex, Claude Code, and existing Hermes Agent profiles. Gemini CLI and
+Antigravity CLI install the same set with `pr-review-followthrough` omitted.
+All five runtime surfaces get the `_shared` support files. The installer prunes
+source and build internals from these packages.
+
+The installer removes previous Arch Skill packages outside the default set,
+including `youtube-channel` and the vendored
+`thermo-nuclear-code-quality-review`, from the supported install roots. It
+also clears old Codex skill mirrors and Arch Skill hook entries. All source
+packages remain in `skills/` or `vendor/` for explicit use.
 
 Agent-using skills share one runtime contract, installed at
 `~/.agents/skills/_shared/agent-orchestration-policy.md`,
@@ -156,7 +146,8 @@ For reviewed Codex-only changes, copy exact files through the existing installer
 make agents_install_files FILES="bottom-up-diagnostic/SKILL.md bottom-up-diagnostic/agents/openai.yaml"
 ```
 
-Paths are relative to `skills/`. This target preserves replaced versions in
+Paths are relative to `skills/` and can name files from source packages outside
+the default set. This target preserves replaced versions in
 `~/.agents/skill-backups/`, copies only named files, and leaves other packages,
 hooks, and runtimes untouched. Restart Codex to reload the changed catalog;
 file parity alone does not demonstrate host selection behavior.
@@ -179,17 +170,18 @@ To skip the Antigravity CLI:
 make install NO_AGY=1
 ```
 
-Install destinations are `~/.agents/skills/` for Codex,
-`~/.claude/skills/` for Claude Code, `~/.gemini/skills/` for Gemini CLI, and
-`~/.gemini/config/skills/` for the Antigravity CLI.
-[Makefile](Makefile) owns their exact membership.
+| Runtime | Install destination |
+| --- | --- |
+| Codex | `~/.agents/skills/` |
+| Claude Code | `~/.claude/skills/` |
+| Gemini CLI | `~/.gemini/skills/` |
+| Antigravity CLI | `~/.gemini/config/skills/` when `~/.gemini/` exists, with frontmatter preserved |
+| Hermes Agent | `~/.hermes/skills/arch_skill/` and `~/.hermes/profiles/<name>/skills/arch_skill/` for existing roots and profiles |
 
-Codex reads the same installed skill surface from `~/.agents/skills/`. `make install` also removes stale pre-skill command surfaces, removed skill packages, older `~/.codex/skills/<skill>` mirrors, and local source/build internals so runtime routing stays unambiguous.
-
-`arch-loop`, `delay-poll`, `wait`, `code-review`, `codex-babysit`, `eli10`, and `goal-loop` are removed from the live installed surface; `codex-babysit`, `eli10`, and `goal-loop` remain in this repository for manual use, while `make install` and `make remote_install` remove previously installed copies. `eline` is kept in this repository for manual use and is not installed. `plan-conductor` is renamed to `conductor`, and install removes previously installed `plan-conductor` copies. Use native `/goal` for free-form completion, the host's native scheduling/reminder surface for timed waiting or polling, and ordinary host review behavior for generic code review. `pr-review-followthrough` is installed on the agents/Codex and Claude Code surfaces. `agent-history` is installed on every surface, including the Gemini CLI and the Antigravity CLI, so an Antigravity reviewer can read the session it reviews; it covers Codex, Claude Code, Pi, Prime Agent, and Antigravity CLI local history, including Prime child-agent transcripts; `pr-review-followthrough` owns live GitHub PR follow-through with replies and same-branch fixes. `contact-sheet-builder` is installed on all three skill surfaces and requires Python with Pillow at runtime. `fc-branded-pdf` is installed on all three skill surfaces and requires `pandoc` plus Chrome or Chromium at runtime. `cf-share` is installed on all three skill surfaces and requires `curl`, `python3`, and a secret env file at `~/.config/cf-share/env` at runtime. `arch-step-goal-prompt`, `figma-best-practices`, `fal-ai-tools`, `transcribe-audio`, `flutter-reference`, `browseros`, `chatgpt-web`, `fresh-consult`, `intent-police`, `agent-delegate`, `plan-audit`, `plan-implement`, `plan-interview`, `model-consensus`, `model-routing`, `model-eval`, `conductor`, `codex-cleanup`, `cynical-code-review`, `cynical-architecture-review`, `cynical-cruft-removal`, `exhaustive-code-review`, `paired-reviewer`, and `thermo-nuclear-code-quality-review` are installed on all three skill surfaces. `browseros` is the house contract before any BrowserOS neo browser call. `chatgpt-web` applies it for browser mechanics, requires an already logged-in ChatGPT session in a BrowserOS neo consultation profile, and does not automate login.
-
-`herdr-helper` is installed on the agents/Codex, Claude Code, and Gemini CLI
-surfaces and requires an installed Herdr CLI at runtime.
+`agent-history` is available on all five runtime surfaces. `herdr-helper`
+requires the Herdr CLI. `cf-share` requires `curl`, `python3`, and its
+credentials at `~/.config/cf-share/env`. See each source package for its
+specific runtime dependencies.
 
 External lanes still require the selected local `claude`, `codex`, `agent`,
 `grok`, `kimi`, or `agy` CLI at invocation time. Ordinary same-host work uses the active host's
@@ -214,6 +206,10 @@ reviews use clean native read-only slices and remain prompt-only.
 ```bash
 make remote_install HOST=user@host
 ```
+
+This applies the same package selection and cleanup to Codex, Claude Code,
+and Gemini CLI on the remote host. Run `make install` on that host for its
+Antigravity and Hermes Agent profiles.
 
 ### Verify
 
@@ -825,9 +821,9 @@ Use `exhaustive-code-review` when coverage is the deliverable. Use `cynical-code
 
 ### `thermo-nuclear-code-quality-review`
 
-Use when the user explicitly asks for a thermo-nuclear / thermonuclear review, a code-judo review, an especially harsh maintainability review, or a strict audit of structural quality, file sprawl, spaghetti branching, abstraction boundaries, and codebase health. This is a vendored Cursor Team Kit skill installed from `vendor/cursor/plugins/cursor-team-kit/skills/thermo-nuclear-code-quality-review/`.
+Use when the user explicitly asks for a thermo-nuclear / thermonuclear review, a code-judo review, an especially harsh maintainability review, or a strict audit of structural quality, file sprawl, spaghetti branching, abstraction boundaries, and codebase health. This is a vendored Cursor Team Kit skill whose source lives at `vendor/cursor/plugins/cursor-team-kit/skills/thermo-nuclear-code-quality-review/`.
 
-It is a rubric-only review skill. It has no local runner, no Stop-hook controller, and no subprocess requirement. The installer copies the skill package only; it does not install Cursor Team Kit's Cursor-specific agents or rules.
+The rubric has no local runner, Stop-hook controller, or subprocess requirement.
 
 Examples:
 

@@ -41,7 +41,13 @@ make install
 
 Automatic skill modes now rely on the host's native goal-mode continuation. Use Codex `/goal` or Claude Code `/goal` when you want a skill to keep moving across turns until its proof bar is met.
 
-Install copies only the live runtime package surface. Source/build internals (`build/`, `prompts/`, `__pycache__/`, `*.pyc`, and hook cleanup helpers) are pruned from installed skills. The source-retained `codex-babysit` package is excluded from the default surface, and install removes previously installed copies. This package no longer installs `Stop` or `SessionStart` hooks; install removes old arch_skill-owned hook entries from prior installs. When a Hermes Agent home exists on the machine, install also mirrors the same surface into every existing Hermes skill root (`~/.hermes/skills/` and each `~/.hermes/profiles/<name>/skills/`) under the `arch_skill/` category directory; pass `NO_HERMES=1` to skip, and machines without Hermes are skipped automatically. When an Antigravity CLI home exists (`~/.gemini/antigravity-cli/`), install also copies the Gemini CLI's skill set, frontmatter kept, to `~/.gemini/config/skills/`, where `agy` looks for skills; pass `NO_AGY=1` to skip, and machines without `agy` are skipped automatically.
+The default install copies only the packages selected in the
+[Makefile](../Makefile) and their shared support files. Other source packages
+remain in the repository for explicit use. See the [README](../README.md#install)
+for runtime destinations, Gemini and Antigravity's omission, and the opt-out
+flags. Installation prunes source and build internals from the copied packages
+and removes old Arch Skill hooks and previously installed packages outside the
+default set.
 
 Restart Codex, Claude Code, Gemini, the Antigravity CLI, or Hermes Agent after install so the running process
 reloads skills and drops any hook list cached before install removed old
