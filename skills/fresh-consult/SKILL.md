@@ -51,14 +51,12 @@ add a universal runner, controller, state machine, or harness for this skill.
 ## When not to use
 
 - The user specifically asks for the existing Codex `-p yolo` review pattern.
-  Use `$codex-review-yolo`.
 - The child is expected to edit files or fix issues. Use a native implementation
-  child for ordinary same-host work or `$agent-delegate` when an external
-  editful session provides a concrete benefit.
-- The user wants two participants to debate and converge. Use
-  `$model-consensus`.
+  child for ordinary same-host work or an external session when it provides
+  a concrete benefit.
+- The user wants two participants to debate and converge.
 - The work is an ordered workflow with manifests, critics, repair loops, or
-  persistent orchestration. Use `$stepwise` or `$arch-epic`.
+  persistent orchestration.
 - The requested activity is a continuation of implementation, repair, debate,
   or another long-running owner role rather than a bounded read-only consult.
 - There is no concrete artifact, claim, question, or target path to inspect.

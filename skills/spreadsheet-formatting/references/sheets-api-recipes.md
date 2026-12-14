@@ -309,8 +309,8 @@ Rules evaluate in index order; first true wins. Keep ranges bounded.
 
 ## Look, then read back
 
-Look the way the reader looks: in the browser. Apply the installed
-`$browseros` skill contract, then open one background tab on
+Look the way the reader looks: in the browser. Read
+`$browseros-neo`, then open one background tab on
 `https://docs.google.com/spreadsheets/d/<id>/edit?gid=<sheetId>#gid=<sheetId>`
 (`browser.open(url)` in `run`, which opens it in the background), wait for the
 title text, `screenshot` the page, save the image, and `close` the tab when

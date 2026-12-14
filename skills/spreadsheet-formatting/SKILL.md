@@ -153,7 +153,7 @@ covered, reason from these (section 0 of the guide expands each one):
   columns, filters and collapsed groups are part of the reading surface and
   of the baseline.
 - Nothing is done until you have looked at the tab the way the reader will:
-  open it in the browser through `$browseros` (one background tab on the
+  open it in the browser through `$browseros-neo` (one background tab on the
   sheet URL with its `gid`, `screenshot`, close the tab when done) and read
   it as a stranger. Formatting that has not been looked at has not been
   formatted. PDF export is a print check, not a substitute.
@@ -202,7 +202,7 @@ covered, reason from these (section 0 of the guide expands each one):
 5. **Apply the house style by range** in the order given in
    `references/house-style.md`: baseline, roles, borders, dimensions, sheet
    properties, validation, conditional formats, protection, notes.
-6. **Look, then verify**: open the tab in BrowserOS neo (`$browseros`),
+6. **Look, then verify**: open the tab in BrowserOS neo (`$browseros-neo`),
    screenshot it, and read it at laptop width for anything cut off,
    spilling, colliding, repeated, loud or cramped; then read the grid back and run the readback checklist
    (fit, alignment, formats, constants, input style, signal budget);
@@ -231,6 +231,6 @@ covered, reason from these (section 0 of the guide expands each one):
 - `references/sheets-api-recipes.md` - gws invocation, batchUpdate request
   shapes for every style element, gotchas, how to look (BrowserOS neo) and the
   readback checklist
-- `$browseros` (installed sibling skill) - the browser contract for opening
+- `$browseros-neo` covers the tools for opening
   the sheet and taking the screenshot you judge by
 - In psbrain, a sheet built by script: `knowledge/google-sheets-builds.md`

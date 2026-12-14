@@ -233,7 +233,7 @@ capabilities, continuity, or work.
 
 For a consultation with GPT-6 Astra Pro, or an audit brief under
 `$delegated-implementation`, the family shapes and anti-patterns in
-`../chatgpt-web/references/consultation-templates.md` apply on top of this
+[the consultation templates](https://github.com/aelaguiz/arch_skill/blob/main/skills/chatgpt-web/references/consultation-templates.md) apply on top of this
 section: the user's voice, sources attached whole, no verdict token, cap,
 fence, or commit SHA, and the caller watches for the answer. A lane the user
 selected for a strict verdict keeps its footer.
