@@ -8,6 +8,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SKILLS = {
     "agent-history",
+    "agent-watcher",
     "cf-share",
     "deck-authoring",
     "figma-best-practices",

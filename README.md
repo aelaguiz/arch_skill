@@ -114,7 +114,7 @@ cd arch_skill
 make install
 ```
 
-`make install` installs the 14 packages selected in [Makefile](Makefile) for
+`make install` installs the 15 packages selected in [Makefile](Makefile) for
 Codex, Claude Code, and existing Hermes Agent profiles. Gemini CLI and
 Antigravity CLI install the same set with `pr-review-followthrough` omitted.
 All five runtime surfaces get the `_shared` support files. The installer prunes
@@ -178,7 +178,7 @@ make install NO_AGY=1
 | Antigravity CLI | `~/.gemini/config/skills/` when `~/.gemini/` exists, with frontmatter preserved |
 | Hermes Agent | `~/.hermes/skills/arch_skill/` and `~/.hermes/profiles/<name>/skills/arch_skill/` for existing roots and profiles |
 
-`agent-history` is available on all five runtime surfaces. `herdr-helper`
+`agent-history` and `agent-watcher` are available on all five runtime surfaces. `herdr-helper`
 requires the Herdr CLI. `cf-share` requires `curl`, `python3`, and its
 credentials at `~/.config/cf-share/env`. See each source package for its
 specific runtime dependencies.

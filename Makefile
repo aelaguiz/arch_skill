@@ -2,7 +2,7 @@
 
 # Former Arch Skill installs are removed by name, including old Codex mirrors.
 # disk-cleanup belongs to devcluster and is deliberately outside this inventory.
-REMOVED_SKILLS := agent-definition-auditor agent-delegate agent-watcher agents-md-authoring \
+REMOVED_SKILLS := agent-definition-auditor agent-delegate agents-md-authoring \
 	amir-publish arch-docs arch-epic arch-flow arch-loop arch-mini-plan arch-plan arch-skill \
 	arch-skills-guide arch-step arch-step-goal-prompt audit-loop audit-loop-sim \
 	bottom-up-diagnostic browseros bugs-flow chatgpt-web check-my-agents code-review \
@@ -21,7 +21,7 @@ SHARED_DIRS := _shared
 
 # Global defaults are selected explicitly. Adding a source package does not
 # add it to any runtime's default install.
-SKILLS := agent-history cf-share deck-authoring figma-best-practices fresh-consult \
+SKILLS := agent-history agent-watcher cf-share deck-authoring figma-best-practices fresh-consult \
 	herdr-helper intuition-building model-routing pr-authoring pr-review-followthrough \
 	prompt-authoring readable-reports skill-authoring spreadsheet-formatting
 CLAUDE_SKILLS := $(SKILLS)
