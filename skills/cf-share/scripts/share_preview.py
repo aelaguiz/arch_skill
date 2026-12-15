@@ -93,14 +93,14 @@ def tag_attr(raw, key):
     return html.unescape(next((value for value in match.groups() if value is not None), "")) if match else ""
 
 
-def meta_tags(title, description, url, card_url):
+def meta_tags(title, description, url, card_url, brand):
     esc = lambda value: html.escape(value, quote=True)
     return "\n".join(
         [
             f'<meta name="description" content="{esc(description)}">',
             f'<link rel="canonical" href="{esc(url)}">',
             f'<meta property="og:type" content="website">',
-            f'<meta property="og:site_name" content="Fun Country Shares">',
+            f'<meta property="og:site_name" content="{esc(brand)} Shares">',
             f'<meta property="og:title" content="{esc(title)}">',
             f'<meta property="og:description" content="{esc(description)}">',
             f'<meta property="og:url" content="{esc(url)}">',
@@ -118,10 +118,10 @@ def meta_tags(title, description, url, card_url):
     )
 
 
-def add_metadata(source, title, description, url, card_url):
+def add_metadata(source, title, description, url, card_url, brand):
     head_open = re.search(r"<head\b[^>]*>", source, flags=re.I)
     if not head_open:
-        head = f"<head><meta charset=\"utf-8\"><title>{html.escape(title)}</title>\n{meta_tags(title, description, url, card_url)}\n</head>"
+        head = f"<head><meta charset=\"utf-8\"><title>{html.escape(title)}</title>\n{meta_tags(title, description, url, card_url, brand)}\n</head>"
         document = re.sub(r"(<html\b[^>]*>)", lambda match: match.group(1) + "\n" + head, source, count=1, flags=re.I)
         return document if document != source else head + "\n" + source
 
@@ -153,7 +153,7 @@ def add_metadata(source, title, description, url, card_url):
         )
     else:
         old_head = f"<title>{html.escape(title)}</title>\n" + old_head
-    return source[: head_open.end()] + "\n" + meta_tags(title, description, url, card_url) + "\n" + old_head + source[end:]
+    return source[: head_open.end()] + "\n" + meta_tags(title, description, url, card_url, brand) + "\n" + old_head + source[end:]
 
 
 def font(size, bold=False):
@@ -189,7 +189,7 @@ def wrap(draw, value, chosen_font, max_width, max_lines):
     return lines
 
 
-def render_card(title, description, image_path, output):
+def render_card(title, description, image_path, output, brand, hostname):
     canvas = Image.new("RGB", CARD_SIZE, "#0b1426")
     draw = ImageDraw.Draw(canvas)
     for y in range(CARD_SIZE[1]):
@@ -197,7 +197,7 @@ def render_card(title, description, image_path, output):
         draw.line((0, y, 1199, y), fill=(shade, shade + 7, shade + 24))
     draw.rounded_rectangle((54, 52, 1146, 578), radius=28, outline="#33506a", width=2)
     draw.rounded_rectangle((76, 78, 94, 96), radius=5, fill="#44d6c8")
-    draw.text((112, 76), "FUN COUNTRY  /  SHARE", font=font(23, True), fill="#a6c8cf")
+    draw.text((112, 76), f"{brand.upper()}  /  SHARE", font=font(23, True), fill="#a6c8cf")
 
     text_width = 620 if image_path else 990
     title_font = font(72, True)
@@ -217,7 +217,7 @@ def render_card(title, description, image_path, output):
         draw.text((78, y), line, font=desc_font, fill="#bfd0dc")
         y += 38
     draw.line((78, 532, 390, 532), fill="#44d6c8", width=4)
-    draw.text((78, 545), "share.fun.country", font=font(20), fill="#8eacbd")
+    draw.text((78, 545), hostname, font=font(20), fill="#8eacbd")
 
     if image_path:
         with Image.open(image_path) as source:
@@ -301,7 +301,7 @@ def version_media(source, page_url, digests, embeds=None):
     return source
 
 
-def share_page(title, description, url, card_url, direct_url, relative, files, base, slug):
+def share_page(title, description, url, card_url, direct_url, relative, files, base, slug, brand):
     esc = lambda value: html.escape(value, quote=True)
     ext = Path(relative).suffix.lower()
     media = ""
@@ -321,7 +321,7 @@ def share_page(title, description, url, card_url, direct_url, relative, files, b
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{esc(title)}</title>
-{meta_tags(title, description, url, card_url)}
+{meta_tags(title, description, url, card_url, brand)}
 <style>
 :root {{ color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #0b1426; color: #f6fbff; }}
 * {{ box-sizing: border-box; }} body {{ margin: 0; }} main {{ max-width: 1100px; margin: auto; padding: 48px 24px 80px; }}
@@ -330,7 +330,7 @@ h1 {{ font-size: clamp(34px, 5vw, 62px); line-height: 1.09; margin: 18px 0; }} p
 .button {{ display: inline-block; background: #44d6c8; color: #082328; text-decoration: none; border-radius: 10px; padding: 15px 21px; font-weight: 700; margin: 20px 0 28px; }}
 .button:hover {{ background: #75eee2; }} .media {{ display: block; max-width: 100%; max-height: 75vh; border: 1px solid #365269; border-radius: 12px; background: #13243a; }}
 .pdf {{ width: 100%; height: 75vh; }} h2 {{ font-size: 20px; margin-top: 48px; }} ul {{ padding-left: 20px; }} li {{ margin: 8px 0; overflow-wrap: anywhere; }} a {{ color: #75eee2; }}
-</style></head><body><main><div class="eyebrow">Fun Country / Shared artifact</div>
+</style></head><body><main><div class="eyebrow">{esc(brand)} / Shared artifact</div>
 <h1>{esc(title)}</h1><p>{esc(description)}</p>
 <a class="button" href="{esc(direct_url)}">Open {esc(Path(relative).name)}</a>
 {media}{file_section}</main></body></html>'''
@@ -360,7 +360,9 @@ def prepare(args):
         raise ValueError(f"preview image does not exist: {image_path}")
     if image_path is None and source_path.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".webp"):
         image_path = source_path
-    render_card(title, description, image_path, output / "card.png")
+    brand = os.environ.get("CF_SHARE_BRAND") or "Fun Country"
+    hostname = urllib.parse.urlsplit(args.base_url).hostname
+    render_card(title, description, image_path, output / "card.png", brand, hostname)
     # A new image path also avoids image caches maintained by preview services.
     card_name = f"card-{file_digest(output / 'card.png')[:20]}.png"
     card_relative = f"{RESERVED}/{card_name}"
@@ -375,11 +377,11 @@ def prepare(args):
     embeds = {}
 
     if args.mode == "html":
-        transformed = add_metadata(source, title, description, args.url, card_url)
+        transformed = add_metadata(source, title, description, args.url, card_url, brand)
         transformed = version_media(transformed, args.url, digests, embeds)
         (output / "entry.html").write_text(transformed, encoding="utf-8")
     else:
-        page = share_page(title, description, args.url, card_url, args.direct_url, args.relative, files, args.base_url, args.slug)
+        page = share_page(title, description, args.url, card_url, args.direct_url, args.relative, files, args.base_url, args.slug, brand)
         page = version_media(page, args.url, digests, embeds)
         (output / "share.html").write_text(page, encoding="utf-8")
     uploads = [

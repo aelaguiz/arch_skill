@@ -95,6 +95,19 @@ class SharePreviewTests(unittest.TestCase):
         info = json.loads((self.output / "info.json").read_text())
         self.assertEqual(info["url"], args.url)
 
+    def test_brand_and_host_follow_the_publish_destination(self):
+        self.base = "https://share.example.com"
+        entry = self.root / "index.html"
+        entry.write_text("<h1>Related approvals</h1>")
+        args = self.args(entry, entry.name, "html", [entry.name],
+                         description="Journeys from related approval cards.")
+        with patch.dict("os.environ", {"CF_SHARE_BRAND": "Example Store"}):
+            with patch.object(preview, "render_card", wraps=preview.render_card) as render_card:
+                preview.prepare(args)
+        parsed = preview.parse_page((self.output / "entry.html").read_text())
+        self.assertEqual(parsed.meta["og:site_name"], "Example Store Shares")
+        self.assertEqual(render_card.call_args.args[-2:], ("Example Store", "share.example.com"))
+
     def test_pdf_share_page_has_inline_view_and_direct_link(self):
         entry = self.root / "board-review.pdf"
         entry.write_bytes(b"%PDF-1.4\n%%EOF\n")
