@@ -29,7 +29,7 @@ What to change in the copy:
 
 Reruns worked in `/Users/Shared/taskroute-backtest/runs/`. That folder sits outside the home folder and `/tmp`, because the sandbox denies writes in both. It also sits outside Claude Code's own temp area (`/private/tmp/claude-501/`), where Write calls land in a per-session redirect folder. Delete each rerun's folder once its record is saved; the record keeps the result, the files written and the diff.
 
-The first run's reruns ran on the Mac that holds the stored answers, and most of its tasks read files at that Mac's paths. Run on a machine with room instead: copy the inputs there under the same paths, as the November 5 and November 17 rounds did, and mark the folder so a nightly cleanup leaves it until the results are written. A rerun that only reads is network-bound, so `nice -n 10` and a cap on how many run at once is enough. A code rerun that runs a test suite is heavy: three builders' test runs together put a load of 36 on an 18-core machine other agents were working on, and two at a time fixed it.
+The first run's reruns ran on the Mac that holds the stored answers, and most of its tasks read files at that Mac's paths. Run on a machine with room instead: copy the inputs there under the same paths, as the November 5 and November 17 rounds did. A rerun that only reads is network-bound, so `nice -n 10` and a cap on how many run at once is enough. A code rerun that runs a test suite is heavy: three builders' test runs together put a load of 36 on an 18-core machine other agents were working on, and two at a time fixed it.
 
 ## Containing a rerun
 

@@ -1,14 +1,13 @@
 .PHONY: install install_skill agents_install_skill clean_codex_skill_mirror clean_installed_hooks clean_codex_installed_hooks clean_claude_installed_hooks claude_install_skill gemini_install gemini_install_skill agy_install_skill hermes_install_skill verify_install verify_agents_install verify_codex_install verify_claude_install verify_gemini_install verify_agy_install verify_hermes_install remote_install clean_codex_stale_surfaces clean_claude_stale_surfaces clean_gemini_stale_surfaces
 
 # Former Arch Skill installs are removed by name, including old Codex mirrors.
-# disk-cleanup belongs to devcluster and is deliberately outside this inventory.
 REMOVED_SKILLS := agent-definition-auditor agent-delegate agents-md-authoring \
 	amir-publish arch-docs arch-epic arch-flow arch-loop arch-mini-plan arch-plan arch-skill \
 	arch-skills-guide arch-step arch-step-goal-prompt audit-loop audit-loop-sim \
 	bottom-up-diagnostic browseros bugs-flow chatgpt-web check-my-agents code-review \
 	codemagic-builds codex-babysit codex-cleanup codex-review-yolo comment-loop \
 	commit-history-authoring conductor contact-sheet-builder customerio \
-	cynical-architecture-review cynical-code-review cynical-cruft-removal delay-poll \
+	cynical-architecture-review cynical-code-review cynical-cruft-removal delay-poll disk-cleanup \
 	delegated-implementation eli10 epic-to-prs exhaustive-code-review fal-ai-tools \
 	fc-branded-pdf flutter-reference goal-loop hill-climb home-disk-cleanup intent-police \
 	issue-to-pr lilarch mac-studio-disk-cleanup milestone-to-pr miniarch-step model-consensus \

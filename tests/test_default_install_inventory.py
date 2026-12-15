@@ -34,7 +34,7 @@ RUNTIME_ROOTS = {
     ".hermes/profiles/work/skills/arch_skill": DEFAULT_SKILLS,
 }
 RETIRED_SKILLS = (
-    "arch-loop", "arch-step", "code-review", "thermo-nuclear-code-quality-review"
+    "arch-loop", "arch-step", "code-review", "disk-cleanup", "thermo-nuclear-code-quality-review"
 )
 
 
@@ -93,7 +93,7 @@ class DefaultInstallInventoryTests(unittest.TestCase):
             (youtube_source / "SKILL.md").write_text("keep source")
             for relative in RUNTIME_ROOTS:
                 root = home / relative
-                for skill in (*RETIRED_SKILLS, "disk-cleanup"):
+                for skill in (*RETIRED_SKILLS, "neighbor"):
                     package = root / skill
                     package.mkdir(parents=True)
                     (package / "SKILL.md").write_text(skill)
@@ -102,7 +102,7 @@ class DefaultInstallInventoryTests(unittest.TestCase):
 
             for _ in range(2):
                 self.assert_install_and_verify(home)
-                self.assert_inventory(home, {"disk-cleanup"})
+                self.assert_inventory(home, {"neighbor"})
                 self.assertEqual((youtube_source / "SKILL.md").read_text(), "keep source")
 
             stale = home / ".claude/skills/arch-step"

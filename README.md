@@ -560,10 +560,6 @@ Use when Amir wants to publish this skills repo across his usual machines: commi
 
 Use when `~/.codex` is multi-GB, old session JSONL/log/cache files are bloated, or many parallel Codex instances are stalling on SQLite `database is locked`. The skill ships a local bash helper that defaults to dry-run, refuses to run `--apply` while any `codex` process is alive, prunes stale dated/cache/temp files, checkpoints SQLite WALs, and rotates `log/codex-tui.log` without touching live config, credentials, memories, plugins, skills, prompts, or history indexes.
 
-### `disk-cleanup`
-
-Moved to devcluster: [skills/disk-cleanup](https://github.com/aelaguiz/devcluster/tree/main/skills/disk-cleanup) is the one cleanup skill for every machine, and devcluster runs it each night with each machine's notes and keep list ([devcluster#28](https://github.com/aelaguiz/devcluster/issues/28)). `mac-studio-disk-cleanup` and `home-disk-cleanup` are gone; their machine maps are notes in the cluster config.
-
 ### `codex-babysit`
 
 This package is retained in the repository for manual use but is not installed by `make install` or `make remote_install`. When used manually, it keeps an already-running Codex goal-mode tmux pane alive across real usage limits or process death, rotates `aim` accounts only when Codex is actually blocked, restarts, resumes the same session, and verifies work resumed.

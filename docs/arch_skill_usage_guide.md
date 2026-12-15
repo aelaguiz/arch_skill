@@ -78,10 +78,6 @@ logged-in ChatGPT session, and the vendored thermonuclear rubric remains unchang
 
 ## Disk maintenance
 
-The disk cleanup lives in devcluster now: one skill, `$disk-cleanup`, which devcluster links into
-every machine's skill folders and runs each night with that machine's notes and keep list
-([devcluster#28](https://github.com/aelaguiz/devcluster/issues/28)).
-
 ## Shared conventions
 
 ### Choose agent transport and context explicitly
