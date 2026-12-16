@@ -50,7 +50,7 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 | Write short copy people read | Opus 5.5 high | Sol 6.2 medium |
 | Build a content item through its steps | Opus 5.5 high | Sol 6.2 xhigh |
 | Translate text users read | Opus 5.5 xhigh | Sol 6.2 xhigh, untested: lower levels misled on 2 of 5 |
-| Second opinion, once, on a high-stakes plan or critical-path PR (`>=150` net added lines or `backend/`, `db/`, `billing/`, `auth/`, `solver/`) | Opus 5.5 high | Astra 6.3 high (never on routine rework, `deletion_cleanup`, or Pass-2 diffs — Astra costs 4× Sol: `$8/$0.40/$40` vs `$2/$0.10/$10`, `I-1498`/`D-8047`) |
+| Second opinion, once, on a high-stakes plan or critical-path PR (`>=150` net added lines or `backend/`, `db/`, `billing/`, `auth/`, `solver/`) | Opus 5.5 high | Astra 6.3 high (never on routine rework, `deletion_cleanup`, or Pass-2 diffs — Astra costs 4× Sol: `$8/$0.40/$40` vs `$2/$0.10/$10`, `I-1498`) |
 
 Use `gpt-6.3-astra` for Astra. Its effort recommendations carry forward the November 17 tests of Astra 6.2. Those tests measured Sol 6.2 and Astra 6.2 on builds, reviewer check-ins and planning. See [references/task-types.md](references/task-types.md) for the evidence behind each row. A model or level your own instructions or the person you work for names wins over a row.
 
