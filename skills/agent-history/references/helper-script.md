@@ -112,7 +112,7 @@ Use `--machine <id or alias>` on any command. Quote names with spaces. The helpe
 
 `--machine all` supports lookup and discovery commands. Each machine returns its own page (default 20 hits via `--limit`; pass a smaller `--limit` for an initial scan or a larger one when you need more hits per machine). Choose a specific machine for `read` or `show`. A project beneath the caller’s home maps to the same relative folder under the target user’s home. An absolute path outside the caller’s home is used literally. Use `--scope all-projects` when the project is unknown. Dates such as `today` use each selected machine’s clock.
 
-In JSONL each remote hit carries `machine`, and a search hit also carries `run` for `show --machine <machine> --run <run> --id <row id>`. Full search artifacts and readable copies stay on the machine that holds the history. A complete ID lookup with no transcript exits 1. A partially searched fleet exits 3 and writes the missing machines to stderr. Matches from responding machines are still usable.
+In JSONL each remote hit carries `machine`, and a saved search hit also carries `run` for `show --machine <machine> --run <run> --id <row id>`. Full search artifacts and readable copies stay on the machine that holds the history. A complete ID lookup with no transcript exits 1. A partially searched fleet exits 3 and writes the missing machines to stderr. Matches from responding machines are still usable.
 
 ## AI Manager and native homes
 
@@ -139,7 +139,14 @@ In JSONL each remote hit carries `machine`, and a search hit also carries `run` 
 - `--page <n>`: default 1.
 - `--format summary|jsonl`: default `summary`.
 - `--max-preview-chars <n>`: default bounded preview.
-- `--output-root <path>`: default `/tmp/agent-history`.
+- The machine writing the files picks its own managed scratch directory.
+  These copies are temporary. Save anything you need to keep somewhere permanent.
+  If that machine has no disk above reserve, the command still prints results
+  and pagination, with a warning on stderr. There is no saved run to open with
+  `show`. Standalone installations use the system temporary directory.
+- `--output-root <path>` selects a directory on the writing machine. For a
+  managed remote machine, use an existing directory in job scratch on its
+  selected disk or omit the option and use the printed run path.
 - `--codex-home`, `--claude-home`: read only that one home instead of every
   home (see Homes).
 - `--pi-home` and `--prime-home` select alternate homes. `--agy-home` selects one Antigravity home.

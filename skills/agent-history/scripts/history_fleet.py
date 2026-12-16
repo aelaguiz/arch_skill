@@ -16,6 +16,7 @@ INSTALLED = '.agents/skills/agent-history/scripts/agent_history.py'
 # The command is constant. Search expressions, paths, and IDs travel as JSON on stdin.
 REMOTE = f'PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin exec python3 "$HOME/{INSTALLED}" --history-worker'
 worker_machine = ""
+worker_remote = False
 
 
 def followup(command: str) -> str:
@@ -68,7 +69,7 @@ def run_machine(machine: dict, local: str, argv: list[str], cwd: str | None, tim
     else:
         command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-o", "ServerAliveInterval=10",
                    "-o", "ServerAliveCountMax=2", "--", machine["ssh"], REMOTE]
-    request = json.dumps({"machine": machine["id"], "argv": argv, "cwd": cwd})
+    request = json.dumps({"machine": machine["id"], "argv": argv, "cwd": cwd, "remote": machine["id"] != local})
     try:
         result = subprocess.run(command, input=request, capture_output=True, text=True, timeout=timeout)
         return result.returncode, result.stdout, result.stderr

@@ -20,6 +20,7 @@ import os
 import re
 import shlex
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import urllib.parse
@@ -66,7 +67,7 @@ class RunContext:
     cwd: Path
     scope: str
     window: TimeWindow | None
-    output_root: Path
+    output_root: Path | None
     codex_home: Path
     claude_home: Path
     pi_home: Path
@@ -265,9 +266,68 @@ def agy_homes_from_args(args: argparse.Namespace) -> list[Path]:
     return existing_unique_dirs([home / native, *stores], ".")
 
 
-def ensure_run_dir(ctx: RunContext) -> Path:
+def machine_cluster() -> Path | None:
+    # AI Manager can supply a private HOME. The disk policy belongs to the OS user.
+    if os.name == "posix":
+        import pwd
+
+        try:
+            cluster = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".devcluster"
+        except KeyError:
+            return None
+        if (cluster / "machine").is_file() or (cluster / "config/files/cleanup/job-space.py").is_file():
+            return cluster
+    return None
+
+
+def export_root(explicit: Path | None) -> Path | None:
+    """Allocate on the writer. A failed managed allocation must never spill into /tmp."""
+    cluster = machine_cluster()
+    if cluster is None or (explicit is not None and not history_fleet.worker_remote):
+        root = explicit or Path(tempfile.gettempdir()) / "agent-history"
+        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        return root
+
+    helper = cluster / "config/files/cleanup/job-space.py"
+    job = Path("pod-work/agents/agent-history/runs")
+    try:
+        chosen = subprocess.run(
+            [sys.executable, "-B", str(helper), "--scratch", str(job)],
+            check=True, capture_output=True, text=True, timeout=20,
+        )
+        scratch = Path(chosen.stdout.strip())
+        if not (scratch.is_absolute() and scratch.match(str(job / "scratch"))
+                and scratch.is_dir() and scratch.resolve() == scratch):
+            raise ValueError("invalid scratch directory")
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        reason = exc.stderr.strip() if isinstance(exc, subprocess.CalledProcessError) else str(exc)
+        print(f"agent-history: results not saved ({reason})", file=sys.stderr)
+        return None
+
+    if explicit is None:
+        return scratch
+    # Only accept an existing scratch path on this receiver's chosen disk.
+    jobs = scratch.parents[3]
+    if explicit.is_relative_to(jobs) and explicit.is_dir() and explicit.resolve() == explicit:
+        parts = explicit.relative_to(jobs).parts
+        # Match the job boundary in machines, including the older Poker Skill layouts.
+        company = int(parts[:1] in (("cratejoy",), ("pokerskill",)))
+        index = company + 3
+        if parts[:1] == ("pokerskill",) and len(parts) > 1 and parts[1].startswith("job-"):
+            index = 3
+        if parts[company:company + 1] != ("agents",) and parts[index - 1:index] == ("work",):
+            index += 1
+        if parts[index:index + 1] == ("scratch",) and explicit.stat().st_dev == scratch.stat().st_dev:
+            return explicit
+    raise HistoryError("use existing scratch on the receiving disk or omit --output-root")
+
+
+def ensure_run_dir(ctx: RunContext) -> Path | None:
     if ctx.run_dir is not None:
         return ctx.run_dir
+    root = export_root(ctx.output_root)
+    if root is None:
+        return None
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     slug_source = f"{ctx.command}-{ctx.runtime}-{ctx.cwd}"
     slug = hashlib.sha256(slug_source.encode("utf-8")).hexdigest()[:8]
@@ -275,9 +335,9 @@ def ensure_run_dir(ctx: RunContext) -> Path:
     attempt = 1
     while True:
         # Two identical queries in the same second would otherwise collide.
-        run_dir = ctx.output_root / (base if attempt == 1 else f"{base}-{attempt}")
+        run_dir = root / (base if attempt == 1 else f"{base}-{attempt}")
         try:
-            run_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
+            run_dir.mkdir(mode=0o700)
             break
         except FileExistsError:
             attempt += 1
@@ -441,10 +501,12 @@ def write_artifacts(
     results: list[dict[str, Any]],
     sources: list[dict[str, Any]],
     errors: list[dict[str, Any]],
-) -> Path:
-    run_dir = ensure_run_dir(ctx)
+) -> Path | None:
     for index, result in enumerate(results, 1):
         result["id"] = result.get("id") or f"r{index:04d}"
+    run_dir = ensure_run_dir(ctx)
+    if run_dir is None:
+        return None
     manifest = {
         "command": ctx.command,
         "runtime": ctx.runtime,
@@ -476,16 +538,19 @@ def print_summary(
     results: list[dict[str, Any]],
     visible: list[dict[str, Any]],
     sources: list[dict[str, Any]],
-    run_dir: Path,
+    run_dir: Path | None,
     extra_args: list[str],
 ) -> None:
     if ctx.fmt == "jsonl":
         for result in visible:
             if history_fleet.worker_machine:
-                result = dict(result, machine=history_fleet.worker_machine, run=str(run_dir))
+                result = dict(result, machine=history_fleet.worker_machine)
+                if run_dir is not None:
+                    result["run"] = str(run_dir)
             print(json.dumps(result, sort_keys=True, ensure_ascii=False))
         return
 
+    saved = f"; run={run_dir}" if run_dir else ""
     searched_names = list(dict.fromkeys(source.get("name", "unknown") for source in sources))
     searched = ",".join(searched_names) or "none"
     if len(sources) > len(searched_names):
@@ -496,13 +561,13 @@ def print_summary(
         )
         print(
             f"OK agent-history {ctx.command}: {len(results)} matches{capped}; "
-            f"showing {len(visible)}; run={run_dir}"
+            f"showing {len(visible)}{saved}"
         )
     else:
         homes = {"claude": ctx.claude_homes, "codex": ctx.codex_homes, "agy": ctx.agy_homes}.get(ctx.runtime or "", [])
         if homes:
             searched = f"{searched} in {len(homes)} {ctx.runtime} home{'s' if len(homes) != 1 else ''}"
-        print(f"NO_MATCH agent-history {ctx.command}: searched {searched}; run={run_dir}")
+        print(f"NO_MATCH agent-history {ctx.command}: searched {searched}{saved}")
 
     for result in visible:
         timestamp = result.get("timestamp") or "unknown-time"
@@ -515,7 +580,7 @@ def print_summary(
             f"{path}{line} | {result.get('preview')}"
         )
 
-    if visible:
+    if visible and run_dir is not None:
         first_id = visible[0]["id"]
         print(f"show: {history_fleet.followup('show')} --run {shlex.quote(str(run_dir))} --id {first_id} --context 3")
     if len(results) > ctx.page * ctx.limit:
@@ -1825,7 +1890,7 @@ def rebuild_args_for_next_page(args: argparse.Namespace) -> list[str]:
     for flag, value, default in (
         ("--limit", args.limit, DEFAULT_LIMIT), ("--max-results", args.max_results, DEFAULT_MAX_RESULTS),
         ("--max-preview-chars", args.max_preview_chars, DEFAULT_PREVIEW_CHARS),
-        ("--output-root", args.output_root, str(Path(tempfile.gettempdir()) / "agent-history")),
+        ("--output-root", args.output_root, None),
     ):
         if value != default:
             pieces.extend([flag, str(value)])
@@ -1868,7 +1933,7 @@ def context_from_args(args: argparse.Namespace, *, command: str) -> RunContext:
         cwd=Path(args.cwd).expanduser().resolve(),
         scope=args.scope,
         window=TimeWindow(since=since, until=until),
-        output_root=Path(args.output_root).expanduser(),
+        output_root=Path(args.output_root).expanduser() if args.output_root else None,
         codex_home=codex_homes[0] if codex_homes else Path.home() / ".codex",
         claude_home=claude_homes[0] if claude_homes else Path.home() / ".claude",
         claude_homes=claude_homes,
@@ -2486,7 +2551,7 @@ def cmd_read(args: argparse.Namespace) -> int:
         cwd=Path(os.getcwd()),
         scope="session",
         window=None,
-        output_root=Path(args.output_root).expanduser(),
+        output_root=Path(args.output_root).expanduser() if args.output_root else None,
         codex_home=Path.home(),
         claude_home=Path.home(),
         pi_home=Path.home(),
@@ -2520,34 +2585,36 @@ def cmd_read(args: argparse.Namespace) -> int:
     if chain and not args.yours:
         header.append(f"everything the user wrote, from the first session: {read_again} --yours")
 
-    transcript_md = run_dir / ("yours.md" if args.yours else "transcript.md")
-    with transcript_md.open("w", encoding="utf-8") as handle:
-        handle.write(f"# {runtime} session {session_id}\n\n")
-        handle.write("\n".join(f"- {line}" for line in header[1:]) + "\n")
-        scope_note = f"entries after {iso_or_empty(after)}" if after else "every entry"
-        what = "the user's own messages, from the first session on" if args.yours else scope_note
-        handle.write(f"- this file: {what}, untruncated\n\n")
-        for entry in entries:
-            where = f" · {entry['session']}" if args.yours else ""
-            handle.write(f"### {iso_or_empty(entry['ts']) or 'unknown-time'} · {entry['role']}{where}\n\n{entry['text']}\n\n")
-    write_jsonl(
-        run_dir / "entries.jsonl",
-        [
-            {k: (iso_or_empty(v) if k == "ts" else v) for k, v in entry.items() if k != "preview"}
-            for entry in entries
-        ],
-    )
-    write_jsonl(run_dir / "errors.jsonl", errors)
+    if run_dir is not None:
+        transcript_md = run_dir / ("yours.md" if args.yours else "transcript.md")
+        with transcript_md.open("w", encoding="utf-8") as handle:
+            handle.write(f"# {runtime} session {session_id}\n\n")
+            handle.write("\n".join(f"- {line}" for line in header[1:]) + "\n")
+            scope_note = f"entries after {iso_or_empty(after)}" if after else "every entry"
+            what = "the user's own messages, from the first session on" if args.yours else scope_note
+            handle.write(f"- this file: {what}, untruncated\n\n")
+            for entry in entries:
+                where = f" · {entry['session']}" if args.yours else ""
+                handle.write(f"### {iso_or_empty(entry['ts']) or 'unknown-time'} · {entry['role']}{where}\n\n{entry['text']}\n\n")
+        write_jsonl(
+            run_dir / "entries.jsonl",
+            [
+                {k: (iso_or_empty(v) if k == "ts" else v) for k, v in entry.items() if k != "preview"}
+                for entry in entries
+            ],
+        )
+        write_jsonl(run_dir / "errors.jsonl", errors)
 
+    saved = f"; run={run_dir}" if run_dir else ""
     span = f" after {iso_or_empty(after)}" if after else ""
     kind = "messages from the user" if args.yours else "entries"
     print(
-        f"OK agent-history read: {len(entries)} {kind}{span}; showing the last {len(shown)}; "
-        f"run={run_dir}"
+        f"OK agent-history read: {len(entries)} {kind}{span}; showing the last {len(shown)}{saved}"
     )
     for line in header:
         print(line)
-    print(f"readable copy: {transcript_md}")
+    if run_dir is not None:
+        print(f"readable copy: {transcript_md}")
     print("")
     for entry in shown:
         who = f"{entry['session'][:8]} | user" if args.yours else entry["role"]
@@ -2560,7 +2627,7 @@ def cmd_read(args: argparse.Namespace) -> int:
             rendered = preview_text(text, preview_chars + 40)
         print(f"{iso_or_empty(entry['ts']) or 'unknown-time'} | {who} | {rendered}")
     print("")
-    if len(shown) < len(entries):
+    if run_dir is not None and len(shown) < len(entries):
         print(f"earlier entries: {transcript_md}")
     newest = entries[-1]["ts"] if args.yours and entries else last_ts
     if newest is not None:
@@ -2585,7 +2652,7 @@ def add_common_options(parser: argparse.ArgumentParser) -> None:
 
 
 def add_home_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--output-root", default=str(Path(tempfile.gettempdir()) / "agent-history"))
+    parser.add_argument("--output-root", help="directory on the machine writing the results (default: managed scratch when available)")
     # No default: without the flag, every Codex or Claude home on the machine is read.
     parser.add_argument("--codex-home", default=None, help="read only this Codex home")
     parser.add_argument("--claude-home", default=None, help="read only this Claude config folder")
@@ -2645,6 +2712,7 @@ def main(argv: list[str] | None = None) -> int:
         request = json.load(sys.stdin)
         argv = request["argv"]
         history_fleet.worker_machine = request["machine"]
+        history_fleet.worker_remote = request.get("remote", True)
     args = parser.parse_args(argv)
     try:
         if worker:

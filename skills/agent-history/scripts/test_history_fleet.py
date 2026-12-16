@@ -29,6 +29,11 @@ class ManagedFleetTests(unittest.TestCase):
         self.now = datetime.now(timezone.utc).isoformat()
         self.bin = self.root / "bin"
         self.bin.mkdir()
+        # Do not let subprocesses discover or allocate on the test runner's fleet.
+        (self.bin / "sitecustomize.py").write_text(
+            "import os, pwd, types\n"
+            "pwd.getpwuid = lambda uid: types.SimpleNamespace(pw_dir=os.environ.get('OS_HOME', os.environ['HOME']))\n"
+        )
         for home in [self.local, self.remote]:
             (home / self.project).mkdir(parents=True)
             (home / PACKAGE).mkdir(parents=True)
@@ -62,7 +67,7 @@ sys.exit(subprocess.run(['/bin/sh', '-c', sys.argv[-1]], env=env, cwd=env['HOME'
 
     def call(self, *args, **extra):
         env = dict(os.environ, HOME=str(self.local), PATH=str(self.bin) + ":" + os.environ["PATH"],
-                   REMOTE_HOME=str(self.remote), FAKE_LOG=str(self.log))
+                   REMOTE_HOME=str(self.remote), FAKE_LOG=str(self.log), PYTHONPATH=str(self.bin))
         for key in ("CODEX_HOME", "CODEX_SQLITE_HOME", "CLAUDE_CONFIG_DIR"):
             env.pop(key, None)
         env.update(extra)
@@ -79,6 +84,91 @@ sys.exit(subprocess.run(['/bin/sh', '-c', sys.argv[-1]], env=env, cwd=env['HOME'
                                 content="<USER_REQUEST>\nFind the badge.\n</USER_REQUEST>")])
         write_jsonl(store/"history.jsonl", [dict(conversationId=ident, workspace=str(home / (project or self.project)))])
         return store
+
+    def allocator(self, home, disk):
+        helper = home / ".devcluster/config/files/cleanup/job-space.py"
+        helper.parent.mkdir(parents=True, exist_ok=True)
+        helper.write_text(f"""from pathlib import Path
+import sys
+assert sys.argv[1:] == ["--scratch", "pod-work/agents/agent-history/runs"]
+scratch = Path({str(disk)!r}) / sys.argv[2] / "scratch"
+scratch.mkdir(parents=True, exist_ok=True)
+print(scratch)
+""")
+        return helper
+
+    def test_managed_defaults_follow_the_writer_including_private_home(self):
+        self.agy(self.remote, "managed", ID)
+        self.agy(self.local, "managed", OTHER)
+        drive = self.root.resolve() / "receiver SSD"
+        helper = self.allocator(self.remote, drive)
+        result = self.call("search", "--runtime", "agy", "--machine", "studio", "--format", "jsonl", "badge")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        hit = json.loads(result.stdout)
+        run = Path(hit["run"])
+        self.assertEqual(run.parent, drive / "pod-work/agents/agent-history/runs/scratch")
+        self.assertTrue((run / "results.jsonl").is_file())
+        helper.unlink()
+        show = self.call("show", "--machine", "studio", "--run", str(run), "--id", hit["id"])
+        self.assertIn("Find the badge", show.stdout)
+        self.allocator(self.root / "real user", drive)
+        read = self.call("read", OTHER, OS_HOME=str(self.root / "real user"))
+        self.assertIn(f"run={run.parent}/", read.stdout)
+        self.assertTrue(list(run.parent.glob("*-read-*/entries.jsonl")))
+
+    def test_sender_paths_do_not_create_receiver_directories(self):
+        self.agy(self.remote, "managed", ID)
+        drive = self.root.resolve() / "receiver"
+        self.allocator(self.remote, drive)
+        sender = self.local / "pod-work/agents/other/job/scratch"
+        args = ("read", ID, "--machine", "studio", "--output-root")
+        refused = self.call(*args, str(sender))
+        self.assertFalse(sender.exists())
+        self.assertIn("omit --output-root", refused.stdout + refused.stderr)
+        valid = drive / "pod-work/cratejoy/qa/seat/job/scratch/test"
+        valid.mkdir(parents=True)
+        self.assertIn(f"run={valid}/", self.call(*args, str(valid)).stdout)
+        link = valid.parent / "link"
+        link.symlink_to(valid)
+        self.assertEqual(self.call(*args, str(link)).returncode, 2)
+        self.agy(self.local, "managed", ID)
+        self.allocator(self.local, drive)
+        local = self.call("read", ID, "--machine", "caller", "--output-root", str(sender))
+        self.assertIn(f"run={sender}/", local.stdout)
+
+    def test_existing_receiver_scratch_in_both_job_layouts(self):
+        self.agy(self.remote, "managed", ID)
+        drive = self.root.resolve() / "receiver"
+        self.allocator(self.remote, drive)
+        for job in ("pokerskill/pod-1462/job-qa/ST-21528", "pokerskill/job-seat/ST-1",
+                    "pod-42/job-qa/work/ST-2", "cratejoy/system/seat/work/ST-3", "agents/seat/work"):
+            with self.subTest(job=job):
+                target = drive / "pod-work" / job / "scratch"
+                target.mkdir(parents=True)
+                result = self.call("read", ID, "--machine", "studio", "--output-root", str(target))
+                self.assertIn(f"run={target}/", result.stdout)
+
+    def test_no_disk_keeps_text_json_paging_and_read(self):
+        self.agy(self.remote, "managed", ID)
+        self.agy(self.remote, "two", OTHER)
+        self.allocator(self.remote, self.remote).write_text("raise SystemExit('below floor')")
+        args = ("sessions", "--runtime", "agy", "--machine", "studio", "--limit", "1")
+        result = self.call(*args)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("next page:", result.stdout)
+        self.assertNotIn("show:", result.stdout)
+        self.assertIn("not saved", result.stderr)
+        hit = json.loads(self.call(*args, "--format", "jsonl").stdout)
+        self.assertIn("id", hit)
+        self.assertEqual(hit["machine"], "studio")
+        self.assertNotIn("run", hit)
+        read = self.call("read", ID, "--machine", "studio", "--full")
+        self.assertEqual(read.returncode, 0, read.stdout + read.stderr)
+        self.assertIn("Find the badge", read.stdout)
+        self.assertIn("not saved", read.stderr)
+        self.assertNotIn("readable copy:", read.stdout)
+        self.assertNotIn("run=", read.stdout)
+        self.assertNotIn("earlier entries:", read.stdout)
 
     def test_native_managed_retired_and_overrides(self):
         native = self.agy(self.local, None, ID)
