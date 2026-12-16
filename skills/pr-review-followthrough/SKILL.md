@@ -67,7 +67,7 @@ make install
   every pass. A missing section, a `None.` claim contradicted by the diff, or
   a summary that leaves out a user-visible change means not merge-ready.
   Screenshots in the PR body are optional; visual QA proof lives on the pod
-  dashboard record or approval card (`C-138`, `D-5926`). If an image is
+  dashboard record or approval card (`C-138`). If an image is
   embedded, open it, confirm it renders, and confirm it plausibly shows what
   its caption claims.
 - Check the target repository's `AGENTS.md` and merge contract for which

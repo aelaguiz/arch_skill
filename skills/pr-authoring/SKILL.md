@@ -71,7 +71,7 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
   when nothing user-visible changes) plus `Fixes a break:` / `Closes #N` when
   applicable (`pr-metadata`). Real visual QA proof lives on the pod dashboard
   record or approval card (`C-138`) rather than mandatory embedded PR-body
-  screenshots (`D-5926`); include screenshots in the PR body only when they
+  screenshots. Include screenshots in the PR body only when they
   genuinely help the reviewer see the change. Check the target repository's
   `AGENTS.md` and merge contract for merge authority and founder holds
   (`manual-review-and-release`).
