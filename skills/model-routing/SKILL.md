@@ -190,7 +190,7 @@ When Amir explicitly approves a temporary cross-family move, use the same effort
 Pass both a model and a level, every time. Otherwise use each family's newest version: Claude's `opus` and `sonnet` aliases resolve to it, and Codex's catalog lists it in `~/.codex/models_cache.json`.
 
 - Claude Code's Agent tool: `model: "opus"` and `effort: "medium"`.
-- A one-shot Claude run: `claude -p --model opus --effort medium`.
+- For a new one-shot Claude helper, use `aim claude run -- -p --model opus --effort medium`. AI Manager selects a subscription, applies managed settings and MCP tools, and records the launch for Token Usage. The command leaves permission flags to the caller. Keep an existing script’s access and session persistence requirements intact.
 - A Codex native helper: `spawn_agent` with `model` and `reasoning_effort`.
 - A Codex run: `codex exec -m gpt-6.2-sol -c model_reasoning_effort="high"`. Add `-c service_tier="fast"` for Fast, and only when "When speed is worth paying for" says so.
 - An Antigravity (`agy`) run: `agy --print=<prompt> --model gemini-4-carbon --effort medium --output-format stream-json --print-timeout 0 --dangerously-skip-permissions`. Gemini 4 Carbon and Gemini 4 Argon support `low`, `medium` and `high`.
