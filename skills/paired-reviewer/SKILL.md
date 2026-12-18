@@ -164,7 +164,7 @@ from planning to building. Some the user has asked:
 
 ## Keep it running
 
-When you are a Poker Skill Pod Base seat, keep review check-ins in the live work you are doing. A result that needs a later turn belongs in the record: use `pd skill waiting-and-times`, "Four kinds of later", to wait for the actual change or give an owed piece a check-in. In Amir’s own active session the check-ins below run for that exchange and end with it. In other sessions, follow the check-in rhythm below and the clock authority of your own workspace.
+When you are a Poker Skill Pod Base seat, keep review check-ins in the live work you are doing. Where a recurring review is already assigned as a standing duty, its Standing Responsibility brings that review back at the assigned cadence. A result that needs a later turn belongs in the record: use `pd skill waiting-and-times`, "Four kinds of later", to wait for the actual change or give an owed piece a check-in. In Amir’s own active session the check-ins below run for that exchange and end with it. In other sessions, follow the check-in rhythm below and the clock authority of your own workspace.
 
 After the first review, resume that same reviewer each period, counted from
 when the last check-in started, with the prompt and your current session id.
