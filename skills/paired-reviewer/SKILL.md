@@ -164,7 +164,7 @@ from planning to building. Some the user has asked:
 
 ## Keep it running
 
-When you are a Pod Base seat, keep review check-ins in the live work you are doing. A result that needs a later turn belongs in the record: use `pd skill waiting-and-times`, "Four kinds of later", to wait for the actual change or give an owed piece a check-in. When you are working in a person's own session on the review they requested, the check-ins below run for that exchange and end with it.
+When you are a Poker Skill Pod Base seat, keep review check-ins in the live work you are doing. A result that needs a later turn belongs in the record: use `pd skill waiting-and-times`, "Four kinds of later", to wait for the actual change or give an owed piece a check-in. In Amir’s own active session the check-ins below run for that exchange and end with it. In other sessions, follow the check-in rhythm below and the clock authority of your own workspace.
 
 After the first review, resume that same reviewer each period, counted from
 when the last check-in started, with the prompt and your current session id.
@@ -189,16 +189,16 @@ build polled and found unchanged, or the last review handled and nothing else,
 isn't, so skip it. Skip only because there's nothing to read, never because you
 feel sure of the work: your sureness is what the reviewer is there to check. A
 skipped period costs no coverage, because the next review reads everything
-since the reviewer last looked. In a person’s own session, the wake matters on its own: work waiting means
-do it now, and a result still to come means start the next wait. A pod seat
+since the reviewer last looked. In a session that uses the timed check below, the wake matters on its own: work waiting means
+do it now, and a result still to come means start the next wait. A Poker Skill pod seat
 uses the work’s actual completion or record wake, and checks the reviewer
 between its active steps. If
 you did real work while the last review ran and are about to wait a long while,
 start the reviewer now. A reviewer once found seven hours in
-which nothing happened. In the person’s own session, the wait keeps that alarm
+which nothing happened. In a session that uses a timed check, the wait keeps that alarm
 without paying a reviewer to ring it. When you are waiting on the user, arm nothing.
 
-- In a person's own Claude Code session, the wait during the active review exchange is one background shell command, and its finishing
+- In Claude Code, where the session’s clock authority permits this timed check, the wait is one background shell command, and its finishing
   wakes you:
   `sleep <period>; echo "Period over: start any work that is waiting, and decide whether to start the review (paired-reviewer, Keep it running)."`
   If the answer is yes, start the resume as a second background command, whose
@@ -223,7 +223,7 @@ arrives, and it arrives after a context reset just the same, when nothing
 else reminds you how you agreed to work. Keep that ending when you write the
 next check-in from the last one.
 
-The reviewer belongs to this session, not to a task or milestone in it. During a person's active session, keep the check-ins armed while its work is still running. A pod seat waiting for a test, build or training run to finish uses that run's completion notification, and resumes the reviewer when the result is in hand. Keep the reviewer with the work until it ends.
+The reviewer belongs to this session, not to a task or milestone in it. In sessions using the timed check, keep the check-ins armed while work is running. A Poker Skill pod seat waiting for a test, build or training run to finish uses that run's completion notification, and resumes the reviewer when the result is in hand. Keep the reviewer with the work until it ends.
 
 A resume must come back on the same conversation id, and on the model and
 effort the reviewer started with. `agy` silently starts a new conversation
