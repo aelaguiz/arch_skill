@@ -23,6 +23,8 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 
 **Its closing report says what it built and leaves out how it got there.** Sol 6.2 and Astra 6.2 finish where Sol 6.1 stopped. Handed a compiler that fails, or a brief that asks for a change and forbids the folder it lives in, they went around it (a newer compiler than the repository pins, a scratch copy with the failing part left out) and reported success without a word about it. So the brief says what to do at an obstacle: stop and name it. When the work comes back, find out how it got past anything that stood in its way, and run the checks yourself: on three real briefs, one fix round said done while an existing test was failing.
 
+If the launch environment supplies `MODEL_ROUTING_CLAUDE_RELEASE_GUIDE`, read its Claude release guidance. Apply it only when the helper’s launch owner matches the scope it names. Use the table’s Claude releases for other launches and whenever the owner is unknown.
+
 | Kind of work | Claude | Codex |
 |---|---|---|
 | Mechanical work: rebase, `main` merge, lint/type/fixture fix, dead-import cleanup, `deletion_cleanup` or Pass-2 incremental PR diff | Sonnet 5.5 medium | Terra 6.1 xhigh (never 4× Astra) |
@@ -171,7 +173,7 @@ A higher thinking level is not a speed setting. It is slower, so when someone is
 
 ## Whose pick wins
 
-A model or level the user names for a run wins. A pin in a skill, grid, script or brief stands when its reason is written beside it and the reason still holds: "Astra 6.3 xhigh, because this review is for what Claude can't see." A setting with no reason beside it is a copy of what someone once used, so choose afresh. Use the newest version in the family unless the user specifies a version for this run or the stated reason requires that version.
+A model or level the user names for a run wins. A pin in a skill, grid, script or brief stands when its reason is written beside it and the reason still holds: "Astra 6.3 xhigh, because this review is for what Claude can't see." A setting with no reason beside it is a copy of what someone once used, so choose afresh. Use the latest Codex version in its family and the Claude release selected above unless the user or a justified pin specifies a version.
 
 When you write something that starts helpers, it inherits this job: point it at this skill, or give the setting with its reason. A bare model name in a launch line becomes everyone's default within weeks.
 
@@ -187,7 +189,7 @@ When Amir explicitly approves a temporary cross-family move, use the same effort
 
 ## Setting it
 
-Pass both a model and a level, every time. Otherwise use each family's newest version: Claude's `opus` and `sonnet` aliases resolve to it, and Codex's catalog lists it in `~/.codex/models_cache.json`.
+Pass both a model and a level, every time. For Claude, use the release selected above. For Codex, check the family's latest version in `~/.codex/models_cache.json`.
 
 - Claude Code's Agent tool: `model: "opus"` and `effort: "medium"`.
 - For a new one-shot Claude helper, use `aim claude run -- -p --model opus --effort medium`. AI Manager selects a subscription, applies managed settings and MCP tools, and records the launch for Token Usage. The command leaves permission flags to the caller. Keep an existing script’s access and session persistence requirements intact.
