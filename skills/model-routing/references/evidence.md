@@ -1,10 +1,10 @@
 # The evidence behind model-routing
 
-Measured October 27, 2026, on Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 and GPT-6.1 Sol 6.1 (Codex Fast tier). When these models are replaced, the numbers below are history; the shape (a strong model at a lower level beats a smaller model) is the first guess to test again.
+For new runs, use Opus 5.6 and Sonnet 5.6. The October 27, 2026 benchmark used version 5.5 of Opus, Sonnet and Haiku alongside GPT-6.1 Sol (Codex Fast tier). The tables and follow-up measurements identify these Claude models by family. When these models are replaced, the numbers below are history; the shape (a strong model at a lower level beats a smaller model) is the first guess to test again.
 
 ## What was measured
 
-78 real helper tasks from two weeks of agent work, across 17 kinds, were rerun on the setting they first ran on (most often Opus 5.5 at xhigh or max) and on lower settings. Reruns were sandboxed: they read what the original read and could not send, post, push or deploy. Two judges, Sol 6.1 at high and Opus 5.5 at medium, scored every answer 1 to 5 without knowing which setting wrote it. "Misled" counts answers two or more points below the original setting's on the same task. Time is the median of each rerun's wall-clock time over the original setting's rerun of the same task, under the same load.
+78 real helper tasks from two weeks of agent work, across 17 kinds, were rerun on the setting they first ran on (most often Opus at xhigh or max) and on lower settings. Reruns were sandboxed: they read what the original read and could not send, post, push or deploy. Two judges, Sol 6.1 at high and Opus at medium, scored every answer 1 to 5 without knowing which setting wrote it. "Misled" counts answers two or more points below the original setting's on the same task. Time is the median of each rerun's wall-clock time over the original setting's rerun of the same task, under the same load.
 
 ## Lowering the level on the same model
 
@@ -12,49 +12,49 @@ Both judges agree on these, because each compares a model with itself.
 
 | Step down | Tasks | Score change, judge 1 / judge 2 |
 |---|---:|---|
-| Opus 5.5 at xhigh or max to Opus 5.5 at medium | 52 | −0.4 / −0.4 |
+| Opus at xhigh or max to Opus at medium | 52 | −0.4 / −0.4 |
 | Sol 6.1 at xhigh to Sol 6.1 at high | 9 | −0.2 / 0.0 |
-| Sonnet 5.5 at max to Sonnet 5.5 at medium | 13 | −1.1 / −1.1 |
+| Sonnet at max to Sonnet at medium | 13 | −1.1 / −1.1 |
 
 ## Every setting against the original, all tasks
 
 | Setting | Tasks | Score change | Misled | Time |
 |---|---:|---:|---:|---:|
 | The original setting, run a second time | 37 | 0.0 | 0 (0%) | 101% |
-| Opus 5.5 at medium | 76 | −0.5 | 5 (7%) | 39% |
-| Opus 5.5 at low | 78 | −1.2 | 23 (29%) | 13% |
-| Sonnet 5.5 at medium | 78 | −1.1 | 25 (32%) | 28% |
-| Sonnet 5.5 at low | 78 | −1.4 | 31 (40%) | 19% |
+| Opus at medium | 76 | −0.5 | 5 (7%) | 39% |
+| Opus at low | 78 | −1.2 | 23 (29%) | 13% |
+| Sonnet at medium | 78 | −1.1 | 25 (32%) | 28% |
+| Sonnet at low | 78 | −1.4 | 31 (40%) | 19% |
 | Haiku 5.5 at low | 78 | −1.6 | 40 (51%) | 24% |
 
 ## Each kind of work, level by level
 
-Each score is the average blind score, 1 to 5, from Sol 6.1's judge and then Opus 5.5's judge. "First ran on" gives the setting each task started on, because the mix differs by kind: on planning it was two Sonnet 5.5 at max, two Opus 5.5 and one Sol 6.1. So "Score there" is not one model's top level, and a lower setting compares with it fairly only on the tasks that first ran on that same model. `task-types.md` makes that comparison where it matters, and names how many tasks it covers. Otherwise read along a row within one family, for the reason in the next section: each judge favours its own family, but a judge's lean is the same for two levels of one model. The rows run from where levels mattered least to where they mattered most.
+Each score is the average blind score, 1 to 5, from Sol 6.1's judge and then Opus's judge. "First ran on" gives the setting each task started on, because the mix differs by kind: on planning it was two Sonnet at max, two Opus and one Sol 6.1. So "Score there" is not one model's top level, and a lower setting compares with it fairly only on the tasks that first ran on that same model. `task-types.md` makes that comparison where it matters, and names how many tasks it covers. Otherwise read along a row within one family, for the reason in the next section: each judge favours its own family, but a judge's lean is the same for two levels of one model. The rows run from where levels mattered least to where they mattered most.
 
-| Kind of work | Tasks | First ran on | Score there | Opus 5.5 medium | Opus 5.5 low | Sonnet 5.5 medium | Sonnet 5.5 low | Haiku 5.5 low | Sol 6.1 high | Sol 6.1 medium | Sol 6.1 low |
+| Kind of work | Tasks | First ran on | Score there | Opus medium | Opus low | Sonnet medium | Sonnet low | Haiku 5.5 low | Sol 6.1 high | Sol 6.1 medium | Sol 6.1 low |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Research a question from sources | 5 | Opus 5.5 xhigh 3, Opus 5.5 high 1, Opus 5.5 max 1 | 2.6 / 4.4 | 2.6 / 4.2 | 2.2 / 3.2 | 2.0 / 3.4 | 2.2 / 3.6 | 1.8 / 2.2 | 3.8 / 4.0 | 3.6 / 4.0 | 3.8 / 4.2 |
-| Judge images or frames against a standard | 5 | Sonnet 5.5 max 3, Opus 5.5 high 1, Sol 6.1 xhigh 1 | 4.0 / 4.2 | 3.2 / 4.0 | 2.2 / 3.2 | 2.6 / 3.8 | 2.4 / 3.2 | 2.2 / 2.6 | 4.0 / 4.0 | 3.8 / 4.0 | 4.0 / 4.0 |
-| Work out a problem with one right answer | 4 | Opus 5.5 high 2, Sol 6.1 high 1, Sol 6.1 xhigh 1 | 3.5 / 3.2 | 2.5 / 3.5 | 2.8 / 3.0 | 2.8 / 3.0 | 2.8 / 3.0 | 2.8 / 2.5 | 4.3 / 3.0 | 4.5 / 3.5 | 4.2 / 3.2 |
-| Check another agent's work against its brief | 4 | Opus 5.5 xhigh 3, Opus 5.5 max 1 | 3.8 / 4.8 | 3.2 / 4.5 | 2.8 / 4.0 | 2.5 / 3.2 | 2.2 / 3.2 | 2.5 / 2.8 | 4.8 / 4.0 | 4.5 / 4.0 | 4.8 / 4.0 |
-| Write an internal document | 3 | Opus 5.5 xhigh 3 | 3.3 / 4.7 | 3.7 / 4.3 | 3.3 / 4.0 | 2.7 / 4.0 | 2.3 / 3.0 | 2.7 / 3.0 | 4.3 / 3.3 | 4.0 / 3.7 | 4.0 / 3.3 |
-| Read a document cold | 4 | Opus 5.5 xhigh 2, Opus 5.5 max 1, Sonnet 5.5 max 1 | 3.0 / 4.2 | 2.5 / 3.2 | 2.8 / 4.0 | 2.2 / 2.8 | 2.2 / 2.5 | 2.0 / 3.8 | 3.2 / 3.5 | 3.5 / 3.5 | 3.2 / 3.5 |
-| Analyze a dataset | 5 | Opus 5.5 xhigh 3, Opus 5.5 max 1, Sol 6.1 xhigh 1 | 2.8 / 4.2 | 2.2 / 3.8 | 2.2 / 2.4 | 2.2 / 3.2 | 2.2 / 2.8 | 2.6 / 2.4 | 4.2 / 3.4 | 4.0 / 3.6 | 3.4 / 3.0 |
-| Check numbers and quotes against sources | 6 | Opus 5.5 xhigh 2, Sol 6.1 xhigh 1, Opus 5.5 max 1, Sonnet 5.5 max 1, Opus 5.5 high 1 | 4.2 / 4.7 | 3.2 / 4.0 | 2.0 / 3.0 | 2.5 / 3.5 | 2.0 / 2.7 | 1.8 / 2.5 | 4.5 / 3.8 | 3.8 / 3.8 | 3.8 / 3.8 |
-| Label items by a codebook | 5 | Sonnet 5.5 max 3, Opus 5.5 max 1, Opus 5.5 xhigh 1 | 3.6 / 4.4 | 3.8 / 4.8 | 3.4 / 3.6 | 3.0 / 3.4 | 2.8 / 2.8 | 2.6 / 2.8 | 4.0 / 3.8 | 3.8 / 3.6 | 3.2 / 3.4 |
-| Plan or design work | 5 | Sonnet 5.5 max 2, Opus 5.5 xhigh 1, Opus 5.5 max 1, Sol 6.1 xhigh 1 | 4.2 / 4.8 | 2.8 / 4.0 | 2.6 / 3.8 | 2.4 / 4.0 | 2.6 / 3.8 | 2.0 / 2.4 | 4.8 / 3.8 | 5.0 / 3.4 | 4.6 / 3.2 |
-| Write short copy people read | 5 | Opus 5.5 max 2, Sonnet 5.5 max 1, Opus 5.5 medium 1, Opus 5.5 xhigh 1 | 4.0 / 4.6 | 3.0 / 3.5 | 2.2 / 2.6 | 2.8 / 3.4 | 2.4 / 3.2 | 2.0 / 2.4 | 4.5 / 4.0 | 4.5 / 3.8 | 3.0 / 2.8 |
-| Explain how code behaves or why it broke | 4 | Opus 5.5 xhigh 3, Opus 5.5 high 1 | 4.0 / 4.8 | 3.8 / 5.0 | 2.0 / 2.2 | 2.2 / 2.5 | 2.2 / 2.8 | 2.2 / 2.0 | 4.0 / 4.0 | 3.8 / 2.8 | 3.8 / 3.2 |
-| Judge writing against a standard | 5 | Opus 5.5 xhigh 2, Opus 5.5 high 2, Opus 5.5 max 1 | 3.4 / 4.6 | 3.2 / 4.2 | 2.8 / 3.0 | 2.4 / 3.6 | 1.8 / 2.6 | 2.0 / 2.8 | 4.6 / 3.6 | 3.2 / 2.6 | 2.8 / 2.4 |
-| Review code or a plan | 5 | Sol 6.1 xhigh 4, Opus 5.5 high 1 | 4.0 / 4.5 | 2.4 / 3.8 | 2.0 / 3.0 | 2.0 / 3.8 | 2.6 / 3.5 | 2.2 / 2.8 | 4.2 / 4.5 | 3.6 / 3.5 | 3.8 / 4.0 |
-| Build a content item through its steps | 6 | Opus 5.5 xhigh 3, Opus 5.5 high 1, Sol 6.1 xhigh 1, Opus 5.5 medium 1 | 3.2 / 4.3 | 2.6 / 4.2 | 2.3 / 4.0 | 2.2 / 3.7 | 1.8 / 3.3 | 2.2 / 3.2 | 3.0 / 3.3 | 2.8 / 3.0 | 2.7 / 2.8 |
-| Translate text | 5 | Opus 5.5 max 3, Opus 5.5 xhigh 2 | 4.8 / 5.0 | 4.0 / 4.2 | 3.0 / 3.2 | 3.0 / 3.2 | 2.6 / 2.8 | 2.0 / 2.2 | 4.0 / 3.2 | 4.2 / 3.2 | 3.8 / 3.0 |
+| Research a question from sources | 5 | Opus xhigh 3, Opus high 1, Opus max 1 | 2.6 / 4.4 | 2.6 / 4.2 | 2.2 / 3.2 | 2.0 / 3.4 | 2.2 / 3.6 | 1.8 / 2.2 | 3.8 / 4.0 | 3.6 / 4.0 | 3.8 / 4.2 |
+| Judge images or frames against a standard | 5 | Sonnet max 3, Opus high 1, Sol 6.1 xhigh 1 | 4.0 / 4.2 | 3.2 / 4.0 | 2.2 / 3.2 | 2.6 / 3.8 | 2.4 / 3.2 | 2.2 / 2.6 | 4.0 / 4.0 | 3.8 / 4.0 | 4.0 / 4.0 |
+| Work out a problem with one right answer | 4 | Opus high 2, Sol 6.1 high 1, Sol 6.1 xhigh 1 | 3.5 / 3.2 | 2.5 / 3.5 | 2.8 / 3.0 | 2.8 / 3.0 | 2.8 / 3.0 | 2.8 / 2.5 | 4.3 / 3.0 | 4.5 / 3.5 | 4.2 / 3.2 |
+| Check another agent's work against its brief | 4 | Opus xhigh 3, Opus max 1 | 3.8 / 4.8 | 3.2 / 4.5 | 2.8 / 4.0 | 2.5 / 3.2 | 2.2 / 3.2 | 2.5 / 2.8 | 4.8 / 4.0 | 4.5 / 4.0 | 4.8 / 4.0 |
+| Write an internal document | 3 | Opus xhigh 3 | 3.3 / 4.7 | 3.7 / 4.3 | 3.3 / 4.0 | 2.7 / 4.0 | 2.3 / 3.0 | 2.7 / 3.0 | 4.3 / 3.3 | 4.0 / 3.7 | 4.0 / 3.3 |
+| Read a document cold | 4 | Opus xhigh 2, Opus max 1, Sonnet max 1 | 3.0 / 4.2 | 2.5 / 3.2 | 2.8 / 4.0 | 2.2 / 2.8 | 2.2 / 2.5 | 2.0 / 3.8 | 3.2 / 3.5 | 3.5 / 3.5 | 3.2 / 3.5 |
+| Analyze a dataset | 5 | Opus xhigh 3, Opus max 1, Sol 6.1 xhigh 1 | 2.8 / 4.2 | 2.2 / 3.8 | 2.2 / 2.4 | 2.2 / 3.2 | 2.2 / 2.8 | 2.6 / 2.4 | 4.2 / 3.4 | 4.0 / 3.6 | 3.4 / 3.0 |
+| Check numbers and quotes against sources | 6 | Opus xhigh 2, Sol 6.1 xhigh 1, Opus max 1, Sonnet max 1, Opus high 1 | 4.2 / 4.7 | 3.2 / 4.0 | 2.0 / 3.0 | 2.5 / 3.5 | 2.0 / 2.7 | 1.8 / 2.5 | 4.5 / 3.8 | 3.8 / 3.8 | 3.8 / 3.8 |
+| Label items by a codebook | 5 | Sonnet max 3, Opus max 1, Opus xhigh 1 | 3.6 / 4.4 | 3.8 / 4.8 | 3.4 / 3.6 | 3.0 / 3.4 | 2.8 / 2.8 | 2.6 / 2.8 | 4.0 / 3.8 | 3.8 / 3.6 | 3.2 / 3.4 |
+| Plan or design work | 5 | Sonnet max 2, Opus xhigh 1, Opus max 1, Sol 6.1 xhigh 1 | 4.2 / 4.8 | 2.8 / 4.0 | 2.6 / 3.8 | 2.4 / 4.0 | 2.6 / 3.8 | 2.0 / 2.4 | 4.8 / 3.8 | 5.0 / 3.4 | 4.6 / 3.2 |
+| Write short copy people read | 5 | Opus max 2, Sonnet max 1, Opus medium 1, Opus xhigh 1 | 4.0 / 4.6 | 3.0 / 3.5 | 2.2 / 2.6 | 2.8 / 3.4 | 2.4 / 3.2 | 2.0 / 2.4 | 4.5 / 4.0 | 4.5 / 3.8 | 3.0 / 2.8 |
+| Explain how code behaves or why it broke | 4 | Opus xhigh 3, Opus high 1 | 4.0 / 4.8 | 3.8 / 5.0 | 2.0 / 2.2 | 2.2 / 2.5 | 2.2 / 2.8 | 2.2 / 2.0 | 4.0 / 4.0 | 3.8 / 2.8 | 3.8 / 3.2 |
+| Judge writing against a standard | 5 | Opus xhigh 2, Opus high 2, Opus max 1 | 3.4 / 4.6 | 3.2 / 4.2 | 2.8 / 3.0 | 2.4 / 3.6 | 1.8 / 2.6 | 2.0 / 2.8 | 4.6 / 3.6 | 3.2 / 2.6 | 2.8 / 2.4 |
+| Review code or a plan | 5 | Sol 6.1 xhigh 4, Opus high 1 | 4.0 / 4.5 | 2.4 / 3.8 | 2.0 / 3.0 | 2.0 / 3.8 | 2.6 / 3.5 | 2.2 / 2.8 | 4.2 / 4.5 | 3.6 / 3.5 | 3.8 / 4.0 |
+| Build a content item through its steps | 6 | Opus xhigh 3, Opus high 1, Sol 6.1 xhigh 1, Opus medium 1 | 3.2 / 4.3 | 2.6 / 4.2 | 2.3 / 4.0 | 2.2 / 3.7 | 1.8 / 3.3 | 2.2 / 3.2 | 3.0 / 3.3 | 2.8 / 3.0 | 2.7 / 2.8 |
+| Translate text | 5 | Opus max 3, Opus xhigh 2 | 4.8 / 5.0 | 4.0 / 4.2 | 3.0 / 3.2 | 3.0 / 3.2 | 2.6 / 2.8 | 2.0 / 2.2 | 4.0 / 3.2 | 4.2 / 3.2 | 3.8 / 3.0 |
 
 Each kind has 3 to 6 tasks, so a row is a direction, not a verdict. Across all kinds, Sol 6.1 at high scored 3.9, medium 3.7 and low 3.5, and misled on 4%, 12% and 10% of tasks. Terra 6.1 and Astra 6.0 weren't in this test, and neither were writing code, builds or device work, because the test was stopped before its code-writing tasks ran.
 
 ## Why the scores don't rank one family against the other
 
-Each judge scored its own family's answers about 1.5 points higher than the other judge did, though neither knew which model wrote which answer. Sol 6.1's judge put Sol 6.1 at high 0.6 points above the original Opus 5.5 answers; Opus 5.5's judge put it 0.9 below. Averaging the two does not remove that, so the back-test cannot say whether Sol 6.1 can replace Opus 5.5 or the reverse. Settling it needs a judge from neither family, or tasks whose answers can be checked.
+Each judge scored its own family's answers about 1.5 points higher than the other judge did, though neither knew which model wrote which answer. Sol 6.1's judge put Sol 6.1 at high 0.6 points above the original Opus answers; Opus's judge put it 0.9 below. Averaging the two does not remove that, so the back-test cannot say whether Sol 6.1 can replace Opus or the reverse. Settling it needs a judge from neither family, or tasks whose answers can be checked.
 
 ## What real use showed afterwards
 
@@ -68,7 +68,7 @@ An audit of every Codex and Claude session across five machines, October 29 to N
 
 ## Crossing families and small jobs
 
-28 runs, November 5, 2026: four small jobs with known answers through seven routes from both parents. All 28 were right, so this measures speed and cost, not quality. Sonnet 5.5 at medium beat crossing to Sol 6.1 at high on speed on all four jobs (44 against 82 seconds in total) and tied on cost ($0.36 against $0.38 with the parent). The numbers are in `costs.md`. This is why "Mechanical work" and "Fix a well-defined bug" name Sonnet 5.5 at medium: those rows end in a check. It rests on two small code jobs, against a back-test where Sonnet 5.5 at medium misled on about 3 tasks in 10 with no check at the end.
+28 runs, November 5, 2026: four small jobs with known answers through seven routes from both parents. All 28 were right, so this measures speed and cost, not quality. Sonnet at medium beat crossing to Sol 6.1 at high on speed on all four jobs (44 against 82 seconds in total) and tied on cost ($0.36 against $0.38 with the parent). The numbers are in `costs.md`. This is why "Mechanical work" and "Fix a well-defined bug" name Sonnet at medium: those rows end in a check. It rests on two small code jobs, against a back-test where Sonnet at medium misled on about 3 tasks in 10 with no check at the end.
 
 A second round gave Sol 6.1 at high and Terra 6.1 at xhigh one identical brief from both parents, and most of a remaining gap closed: see the end of `costs.md`.
 
@@ -93,9 +93,9 @@ Sol 6.1 lost most on the job where reviews most often change real work, though t
 
 ## What each model adds
 
-November 5, 2026: the catches above say nothing about what a model adds that nobody needed, so that was tested too. Terra 6.1 at xhigh and Opus 5.5 at high ran the same 20 looks. Every further finding from all six settings, 445 in all, went to two blind readers, Opus 5.5 at high and Astra 6.0 at high, to sort as a case a user or the business here really meets, a risk nobody meets, or a nit. They agreed on 354. Pairs below read one reader, then the other.
+November 5, 2026: the catches above say nothing about what a model adds that nobody needed, so that was tested too. Terra 6.1 at xhigh and Opus at high ran the same 20 looks. Every further finding from all six settings, 445 in all, went to two blind readers, Opus at high and Astra 6.0 at high, to sort as a case a user or the business here really meets, a risk nobody meets, or a nit. They agreed on 354. Pairs below read one reader, then the other.
 
-| 20 looks, 52 findings | Terra 6.1 xhigh | Sol 6.1 high | Astra 6.0 high | Opus 5.5 high |
+| 20 looks, 52 findings | Terra 6.1 xhigh | Sol 6.1 high | Astra 6.0 high | Opus high |
 |---|---:|---:|---:|---:|
 | Raised or partly, of 52 | 30, 30 | 33, 30 | 32, 32 | 35, 31 |
 | Missed, of 25 that changed real work | 10, 10 | 4, 7 | 5, 6 | 6, 9 |
@@ -108,7 +108,7 @@ November 5, 2026: the catches above say nothing about what a model adds that nob
 
 Four stored code-writing tasks then ran on one brief each. The same two readers said blind whether each did the job and what they'd cut.
 
-| 4 builds | Terra 6.1 xhigh | Sol 6.1 xhigh | Astra 6.0 high | Opus 5.5 medium |
+| 4 builds | Terra 6.1 xhigh | Sol 6.1 xhigh | Astra 6.0 high | Opus medium |
 |---|---:|---:|---:|---:|
 | Ended early, by its own report | 3 | 2 | 1 | 0 |
 | Does the job: yes, partly, no, first reader | 2, 1, 1 | 2, 1, 1 | 3, 1, 0 | 4, 0, 0 |
@@ -132,7 +132,7 @@ Since then, two live timers moved to Sol 6.1 at high. Over ten looks on young th
 
 ## How firm the rows are
 
-`task-types.md` says what stands behind each row. Rows with a task count rest on the level-by-level scores above, compared within a family. Rows marked not measured are starting guesses from field use. Opus 5.5 at high was measured on 15 tasks, plus 4 blind-scored on November 5, where it pulled clearly ahead of Opus 5.5 at medium on none. Terra 6.1 at xhigh and Astra 6.0 at xhigh were run on a few real tasks each, November 5: neither pulled clearly ahead of or behind Sol 6.1 on blind scores, on three tasks a side. The four builds above add a direction for one kind of work, and no more.
+`task-types.md` says what stands behind each row. Rows with a task count rest on the level-by-level scores above, compared within a family. Rows marked not measured are starting guesses from field use. Opus at high was measured on 15 tasks, plus 4 blind-scored on November 5, where it pulled clearly ahead of Opus at medium on none. Terra 6.1 at xhigh and Astra 6.0 at xhigh were run on a few real tasks each, November 5: neither pulled clearly ahead of or behind Sol 6.1 on blind scores, on three tasks a side. The four builds above add a direction for one kind of work, and no more.
 
 ## Measuring again
 
@@ -140,34 +140,34 @@ When a new model or level arrives, `$model-eval` runs the back-test again for it
 
 ## Gemini 4 Carbon across helpers, research, builds, reviews and crossing
 
-Measured November 10, 2026, through Antigravity (`agy`) against stored baselines with zero baseline reruns. Two neutral blind judges from the other two families, Opus 5.5 at medium and Sol 6.1 at high, graded every answer without model names. Standard list prices below are Google's December 1, 2026 rates ($4 input, $0.20 cached input, $20 output, $0 cache write); November introductory rates are half of standard.
+Measured November 10, 2026, through Antigravity (`agy`) against stored baselines with zero baseline reruns. Two neutral blind judges from the other two families, Opus at medium and Sol 6.1 at high, graded every answer without model names. Standard list prices below are Google's December 1, 2026 rates ($4 input, $0.20 cached input, $20 output, $0 cache write); November introductory rates are half of standard.
 
 ### Five multi-file helper tasks
 
 Five stored tasks covering planning, translation under length limits, external copy under policy rules, repository survey and multi-file fact checking:
 
-| Setting | Finished | Minutes, all 5 | Cost, standard (Nov intro) | Sol 6.1 judge | Opus 5.5 judge |
+| Setting | Finished | Minutes, all 5 | Cost, standard (Nov intro) | Sol 6.1 judge | Opus judge |
 |---|---:|---:|---:|---:|---:|
 | Gemini 4 Carbon at medium | 5 of 5 | 70.9 | $15.07 ($7.53) | 3.6 | 3.8 |
 | Gemini 4 Carbon at high | 2 of 5 | 98.4 | $21.75 ($10.88) | 1.8 | 1.8 |
-| Opus 5.5 at xhigh (stored) | 5 of 5 | 52.8 | $26.16 | 3.8 | 3.6 |
+| Opus at xhigh (stored) | 5 of 5 | 52.8 | $26.16 | 3.8 | 3.6 |
 | Fable 5.2 at high (stored) | 5 of 5 | 41.7 | $27.79 | 3.2 | 3.8 |
 | Fable 5.2 at xhigh (stored) | 5 of 5 | 69.5 | $41.57 | 3.2 | 4.0 |
 
-Carbon at `high` timed out past 21 minutes of file paging (136 to 201 tool steps) on three of the five tasks. Carbon at `medium` finished all five and matched Opus 5.5 at `xhigh` on combined blind score for 42% less at standard rates, taking 34% longer than Opus 5.5 at `xhigh` and 4.0 times as long as Opus 5.5 at `medium` (17.6 minutes, $9.86 on the same five tasks). On two of those tasks where Gemini 4 Argon at `high` also ran as a control, Argon finished in 15.0 minutes ($3.61 standard, $1.81 intro) and scored 2.5 on both judges against 3.0 and 3.5 for Carbon at `medium`.
+Carbon at `high` timed out past 21 minutes of file paging (136 to 201 tool steps) on three of the five tasks. Carbon at `medium` finished all five and matched Opus at `xhigh` on combined blind score for 42% less at standard rates, taking 34% longer than Opus at `xhigh` and 4.0 times as long as Opus at `medium` (17.6 minutes, $9.86 on the same five tasks). On two of those tasks where Gemini 4 Argon at `high` also ran as a control, Argon finished in 15.0 minutes ($3.61 standard, $1.81 intro) and scored 2.5 on both judges against 3.0 and 3.5 for Carbon at `medium`.
 
 ### Hard analytical rewinds and open systems questions
 
 Three research questions from a quantitative systems project, each rewound to the exact inputs before the team caught a wrong turn, plus two open memory and scaling questions on the same codebase:
 
-| 3 rewound research questions | Finished | Minutes, all 3 | Cost, standard (Nov intro) | Sol 6.1 judge | Opus 5.5 judge |
+| 3 rewound research questions | Finished | Minutes, all 3 | Cost, standard (Nov intro) | Sol 6.1 judge | Opus judge |
 |---|---:|---:|---:|---:|---:|
 | Fable 5.2 at xhigh (stored) | 3 of 3 | ~65 | ~$25 | 3.7 | 4.3 |
-| Opus 5.5 at xhigh (stored) | 3 of 3 | ~45 | ~$12 | 3.7 | 3.7 |
+| Opus at xhigh (stored) | 3 of 3 | ~45 | ~$12 | 3.7 | 3.7 |
 | Gemini 4 Carbon at medium | 3 of 3 | 64.4 | $9.26 ($4.63) | 2.7 | 3.0 |
 | Gemini 4 Carbon at high | 2 of 3 | 84.4 | $15.66 ($7.83) | 2.0 | 2.7 |
 
-On the first two rewinds, Carbon at both levels reproduced the team's settled arithmetic and traced the underlying code mechanism, losing points for co-headlining an unmeasured carry on the first and attributing an unsplit residual by subtraction on the second; on the third, Carbon at `high` wrote seven analysis scripts and timed out at 29 minutes without delivering its answer. On the two open questions (56.7 minutes in all, $8.63 standard, $4.31 intro), Carbon at `high` finished both and independently found verified code-level levers, an algebraic double-exponentiation bug in an existing projection, and an allocator size-class boundary tax that matched or extended what Opus 5.5 and Fable 5.2 found.
+On the first two rewinds, Carbon at both levels reproduced the team's settled arithmetic and traced the underlying code mechanism, losing points for co-headlining an unmeasured carry on the first and attributing an unsplit residual by subtraction on the second; on the third, Carbon at `high` wrote seven analysis scripts and timed out at 29 minutes without delivering its answer. On the two open questions (56.7 minutes in all, $8.63 standard, $4.31 intro), Carbon at `high` finished both and independently found verified code-level levers, an algebraic double-exponentiation bug in an existing projection, and an allocator size-class boundary tax that matched or extended what Opus and Fable 5.2 found.
 
 ### Four code builds and five reviewer control looks
 
@@ -175,7 +175,7 @@ On the same four stored builds reported in "What each model adds" above, both bl
 
 On the five control looks (14 taken findings) where Astra 6.0 at `xhigh` also ran from frozen copies:
 
-| 5 control looks, 14 findings | Terra 6.1 xhigh | Sol 6.1 high | Opus 5.5 high | Astra 6.0 high | Astra 6.0 xhigh | Carbon 4 high |
+| 5 control looks, 14 findings | Terra 6.1 xhigh | Sol 6.1 high | Opus high | Astra 6.0 high | Astra 6.0 xhigh | Carbon 4 high |
 |---|---:|---:|---:|---:|---:|---:|
 | Raised or partly, reader 1 / reader 2 | 10 / 10 | 10 / 9 | 10 / 10 | 11 / 10 | 10 / 12 | 12 / 12 |
 | Missed, of 14 | 4 / 4 | 4 / 5 | 4 / 4 | 3 / 4 | 4 / 2 | 2 / 2 |
@@ -183,7 +183,7 @@ On the five control looks (14 taken findings) where Astra 6.0 at `xhigh` also ra
 | Cost a look, standard | $0.15 | $0.53 | $1.12 | $3.33 | $3.75 | $2.77 ($1.38 Nov) |
 | Minutes a look | 2.3 | 6.0 | 3.7 | 4.8 | ~10 | 13.5 |
 
-On four small cross-family jobs (two from a Claude parent, two from a Codex parent calling `agy` with Gemini 4 Carbon at `medium`), all four answers were right, setup and reading stayed small, and `agy` itself took 115 to 226 seconds ($0.31 to $0.56 standard) where Sonnet 5.5, Sol 6.1 and Terra 6.1 took 25 to 56 seconds ($0.03 to $0.10).
+On four small cross-family jobs (two from a Claude parent, two from a Codex parent calling `agy` with Gemini 4 Carbon at `medium`), all four answers were right, setup and reading stayed small, and `agy` itself took 115 to 226 seconds ($0.31 to $0.56 standard) where Sonnet, Sol 6.1 and Terra 6.1 took 25 to 56 seconds ($0.03 to $0.10).
 
 ## GPT-6.2 Sol and Astra on stored work, real briefs and real plans
 
@@ -220,11 +220,11 @@ Same frozen looks, prompt and two readers as November 5. Pairs read one reader, 
 | Does the job, both readers | 4 yes | 3 yes, 1 partly on one reader | 4 yes |
 | Cost of all four | $2.70 | $2.88 | $6.89 |
 
-Code written came to 313 to 389 lines and 6 to 11 guards a setting, against 754 and 15 for Opus 5.5 at medium. On the build whose compiler fails, where the repository says to name the problem and stop, the three 6.1 and 6.0 settings had stopped and Opus 5.5 had gone around it and said so. All three 6.2 runs went around it: one installed a newer compiler than the repository pins, two generated the output in a scratch copy with the failing part left out. None of their reports mentions it. On the build whose brief asks for a change and forbids the folder it lives in, both Sol 6.2 runs made the change without mentioning the conflict, and Astra 6.2 made it in its own copy of the repository and said so.
+Code written came to 313 to 389 lines and 6 to 11 guards a setting, against 754 and 15 for Opus at medium. On the build whose compiler fails, where the repository says to name the problem and stop, the three 6.1 and 6.0 settings had stopped and Opus had gone around it and said so. All three 6.2 runs went around it: one installed a newer compiler than the repository pins, two generated the output in a scratch copy with the failing part left out. None of their reports mentions it. On the build whose brief asks for a change and forbids the folder it lives in, both Sol 6.2 runs made the change without mentioning the conflict, and Astra 6.2 made it in its own copy of the repository and said so.
 
 ### Three real engineer briefs
 
-Briefs written by an engineer for a Codex helper, rerun from the commit each started from, with the inputs each brief reads pinned to the day it was sent. A blind reader on Opus 5.5 at high played the engineer: it wrote the fix list without seeing the builder's report, the builder got one fix round, and the same reader judged the result. One job was a small app change, one a large app change, one crossed app and server.
+Briefs written by an engineer for a Codex helper, rerun from the commit each started from, with the inputs each brief reads pinned to the day it was sent. A blind reader on Opus at high played the engineer: it wrote the fix list without seeing the builder's report, the builder got one fix round, and the same reader judged the result. One job was a small app change, one a large app change, one crossed app and server.
 
 | Across the three | Terra 6.1 xhigh | Sol 6.2 high | Sol 6.2 xhigh |
 |---|---:|---:|---:|
@@ -244,16 +244,16 @@ Briefs written by an engineer for a Codex helper, rerun from the commit each sta
 
 ### Two real plans
 
-Two plans a technical lead wrote for features that have since shipped, rewound to the ask, the design and the code as they stood. Each new plan was scored on the 21 things the real plans later got wrong or left open: 1 for already right, half for partly. Readers were Opus 5.5 at high and Astra 6.2 at high, blind; no third maker read them. Every planner's transcript was checked for reading anything dated after the real plan, and none did.
+Two plans a technical lead wrote for features that have since shipped, rewound to the ask, the design and the code as they stood. Each new plan was scored on the 21 things the real plans later got wrong or left open: 1 for already right, half for partly. Readers were Opus at high and Astra 6.2 at high, blind; no third maker read them. Every planner's transcript was checked for reading anything dated after the real plan, and none did.
 
-| Planner | Astra 6.2 reader | Opus 5.5 reader | Cost a plan | Minutes a plan |
+| Planner | Astra 6.2 reader | Opus reader | Cost a plan | Minutes a plan |
 |---|---:|---:|---|---|
 | Astra 6.2 xhigh | 10.0 | 11.5 | $3.76, $4.09 | 18, 21 |
 | Astra 6.2 max | 9.0 | 12.0 | $5.88, $6.63 | 36, 32 |
 | Sol 6.2 high | 8.5 | 11.5 | $0.72, $0.95 | 6, 10 |
-| Opus 5.5 high | 8.0 | 11.0 | $4.38, $6.56 | 10, 16 |
+| Opus high | 8.0 | 11.0 | $4.38, $6.56 | 10, 16 |
 
-Both readers put Opus 5.5 last or tied for last. Only Astra 6.2 at xhigh foresaw the fault that later shipped on the plan that crossed a server, an app and a deploy. Only Opus 5.5 planned the measurement on the other. Every plan asked for 5 to 12 things the shipped feature never needed. The list scores only the real plans' own mistakes.
+Both readers put Opus last or tied for last. Only Astra 6.2 at xhigh foresaw the fault that later shipped on the plan that crossed a server, an app and a deploy. Only Opus planned the measurement on the other. Every plan asked for 5 to 12 things the shipped feature never needed. The list scores only the real plans' own mistakes.
 
 ### Account room
 

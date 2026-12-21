@@ -445,7 +445,7 @@ def resolve_execution_phrase(
 
     Examples:
     - "Claude Fable 5.1 high" -> claude / claude-fable-5-1 / high
-    - "Claude Opus 4.7 xhigh" -> claude / claude-opus-4-7 / xhigh
+    - "Claude Opus 5.6 xhigh" -> claude / claude-opus-5-6 / xhigh
     - "codex gpt 5.4 mini high" -> codex / gpt-5.4-mini / high
     - "GPT6SOLXI" -> codex / gpt-6-sol / xhigh
     - "GPT61SOLXI" -> codex / gpt-6.1-sol / xhigh

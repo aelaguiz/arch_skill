@@ -56,7 +56,7 @@ honor it. `step_execution.model` and
 `model-and-effort.md`. When Codex uses Fugu, `step_execution.codex_profile` or
 `critic_execution.codex_profile` stores the profile name; the subprocess
 command uses `codex exec -p <profile>`. Do not pass raw shorthand such as
-`opus-4-7` to a subprocess when the runtime requires `claude-fable-5-1`.
+`opus-5-6` to a subprocess when the runtime requires `claude-opus-5-6`.
 
 ## Resolution order
 
