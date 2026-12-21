@@ -12,7 +12,7 @@ Each judge answers with a score and one sentence of reason per run. Keep those r
 
 What a judge sees of a rerun is its final answer, the files it wrote (or its diff), and whether it ended in an error. A rerun that ended in an error but still gave a full answer is graded on the answer.
 
-The first run's judges were GPT-6.1 Sol at high on the Codex pool and Claude Opus 5.5 at medium on a pooled Claude account. Both judged every task, all of a task's reruns in one pass, after every setting for that task had finished. They were not set up alike. Sol's judge ran as a Codex agent with its shell, so it could open the files the answers cited. Opus's ran with no tools, so it could only read what it was given. The brief asks judges to check claims against the files, and only one of them could. Give every judge the same material, the same tools and a comparable thinking level. Otherwise a gap between judges may come from their setup rather than their family.
+The first run's judges were GPT-6.1 Sol at high on the Codex pool and Claude Opus at medium (the release in the [benchmark record](../../model-routing/references/evidence.md)) on a pooled Claude account. Both judged every task, all of a task's reruns in one pass, after every setting for that task had finished. They were not set up alike. Sol's judge ran as a Codex agent with its shell, so it could open the files the answers cited. Opus's ran with no tools, so it could only read what it was given. The brief asks judges to check claims against the files, and only one of them could. Give every judge the same material, the same tools and a comparable thinking level. Otherwise a gap between judges may come from their setup rather than their family.
 
 ## What to compute
 
