@@ -17,8 +17,8 @@ Read November 17, 2026, from the published price pages of OpenAI (API and Codex)
 | Astra 6.0 on Fast | $20 | $2 | $100 | |
 | Luna | $0.10 | $0.01 | $0.50 | Never tested on helper work |
 | Haiku 5.5 | $0.10 | $0.01 | $0.50 | 5 times this above 100k-token prompts |
-| Sonnet 5.6 | $2 | $0.10 | $10 | |
-| Opus 5.6 | $4 | $0.20 | $20 | |
+| Sonnet 5.5 | $2 | $0.10 | $10 | |
+| Opus 5.5 | $4 | $0.20 | $20 | |
 | Fable 5.2 | $8 | $0.20 | $40 | |
 | Fable 5.1 | $10 | $0.25 | $50 | Superseded by Fable 5.2 |
 | Gemini 4 Carbon (standard, from Dec 1) | $4 | $0.20 | $20 | $0 cache write |

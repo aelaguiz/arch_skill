@@ -15,7 +15,7 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 
 - **Yes, and it is code**: it goes to a helper, whichever model you are. On Codex, a build someone will merge (one piece or several parts from a spec) goes to Sol 6.2 at xhigh: on three real engineer briefs it reached a diff ready to merge after one fix round on two, and Terra 6.1 at xhigh on none. Mechanical work that ends in a check (a rebase, a rerun, a sweep, a well-defined fix) goes to Terra 6.1 at xhigh, at about a third of Sol 6.2's cost. This holds when you were about to write the code yourself: write the brief instead. How to start it is under the table.
 - **Yes, and it is not code** (gather, recount, check against sources, label, research from documents): the row below, at the level it names, a test plan walked on a device included. A look you need back inside a minute takes the Claude one, whatever the pools show.
-- **Either way, which column**: Codex's, unless Claude's accounts have more room. Where a row gives a setting in both columns, the two are each family's start for the same work, so what decides between them is whose accounts can spare it, and that moves by the hour. `pd pace` prints the pools in that order on its line "Most room first": when Claude comes before Codex there, take the Claude column. When Codex comes first, or you can't get that line, the work goes to Codex, where all of it went before; if Codex has no room on your machine, stop and surface the pool exhaustion rather than switching families automatically. A Claude helper that can't start for want of room is under "When one family has no room". Plan with twice the previous allowance for eligible Claude accounts. Use provider readings and `pd pace` as reported when they already include that allowance, and honor account eligibility and exhaustion.
+- **Either way, which column**: Codex's, unless Claude's accounts have more room. Where a row gives a setting in both columns, the two are each family's start for the same work, so what decides between them is whose accounts can spare it, and that moves by the hour. `pd pace` prints the pools in that order on its line "Most room first": when Claude comes before Codex there, take the Claude column. When Codex comes first, or you can't get that line, the work goes to Codex, where all of it went before; if Codex has no room on your machine, stop and surface the pool exhaustion rather than switching families automatically. A Claude helper that can't start for want of room is under "When one family has no room".
 - **No.** Its value is what it notices that nobody pointed at, the spec still has open calls, a passing check would not show it is right, or a miss reaches money, players or a number someone acts on. Keep it strong: do it yourself, or the row's Claude setting at high. A second opinion on your own work goes to another maker.
 - **It is smaller than its brief** (a line or two in code you already hold, a lookup with a known target): do it yourself.
 
@@ -23,36 +23,38 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 
 **Its closing report says what it built and leaves out how it got there.** Sol 6.2 and Astra 6.2 finish where Sol 6.1 stopped. Handed a compiler that fails, or a brief that asks for a change and forbids the folder it lives in, they went around it (a newer compiler than the repository pins, a scratch copy with the failing part left out) and reported success without a word about it. So the brief says what to do at an obstacle: stop and name it. When the work comes back, find out how it got past anything that stood in its way, and run the checks yourself: on three real briefs, one fix round said done while an existing test was failing.
 
+If the launch environment supplies `MODEL_ROUTING_CLAUDE_RELEASE_GUIDE`, read its Claude release guidance. Apply it only when the helper’s launch owner matches the scope it names. Use the table’s Claude releases for other launches and whenever the owner is unknown.
+
 | Kind of work | Claude | Codex |
 |---|---|---|
-| Mechanical work: rebase, `main` merge, lint/type/fixture fix, dead-import cleanup, `deletion_cleanup` or Pass-2 incremental PR diff | Sonnet 5.6 medium | Terra 6.1 xhigh (never 4× Astra) |
-| Fix a well-defined bug: cause known, one or two files | Sonnet 5.6 medium | Terra 6.1 xhigh |
-| Build one piece from a full spec | Opus 5.6 medium | Sol 6.2 xhigh |
-| Build across several parts from a spec | Opus 5.6 medium | Sol 6.2 xhigh |
-| New feature with open design calls or algorithm changes | Opus 5.6 high | Sol 6.2 xhigh |
-| Find a bug's cause | Opus 5.6 medium | Sol 6.2 xhigh |
-| Walk a test plan on a device | Opus 5.6 high | Terra 6.1 xhigh |
-| Bring text in line with the facts: PR text, docs after a change | Opus 5.6 medium | Terra 6.1 xhigh |
-| Gather material for you to work through | Sonnet 5.6 high | Terra 6.1 xhigh |
-| Research a question from documents, email or the web | Opus 5.6 medium | Sol 6.2 low |
-| Analyze a dataset | Opus 5.6 medium | Sol 6.2 medium |
-| Check facts against their sources | Opus 5.6 medium | Sol 6.2 medium |
-| Label items by a codebook | Opus 5.6 medium | Sol 6.2 medium |
-| Judge images or frames against a standard | Opus 5.6 medium | Sol 6.2 low |
-| Work out a problem with one right answer | Opus 5.6 medium | Sol 6.2 low |
-| Read a document cold | Opus 5.6 medium | Terra 6.1 xhigh |
-| Explain how code behaves | Opus 5.6 medium | Sol 6.2 high |
-| Judge writing against a standard | Opus 5.6 medium | Sol 6.2 high |
-| Review code or a plan against its spec | Opus 5.6 high | Sol 6.2 high |
-| Check in on running work | Opus 5.6 medium | Sol 6.2 high |
-| Technical plan or system design (non-visual) | Opus 5.6 high | Sol 6.2 high |
-| Design or build a deck, slides, or visual UI/UX | Opus 5.6 high | Never Codex: OpenAI models pack slides with dense, hard-to-follow text and miss visual hierarchy and taste (ST-9342, Dec 1 & Nov 25, 2026); implementing a fully specified code-only script or approved UI spec is still code, and goes where "Start here" sends code |
-| Write short copy people read | Opus 5.6 high | Sol 6.2 medium |
-| Build a content item through its steps | Opus 5.6 high | Sol 6.2 xhigh |
-| Translate text users read | Opus 5.6 xhigh | Sol 6.2 xhigh, untested: lower levels misled on 2 of 5 |
-| Second opinion, once, on a high-stakes plan or critical-path PR (`>=150` net added lines or `backend/`, `db/`, `billing/`, `auth/`, `solver/`) | Opus 5.6 high | Astra 6.3 high (never on routine rework, `deletion_cleanup`, or Pass-2 diffs — Astra costs 4× Sol: `$8/$0.40/$40` vs `$2/$0.10/$10`, `I-1498`) |
+| Mechanical work: rebase, `main` merge, lint/type/fixture fix, dead-import cleanup, `deletion_cleanup` or Pass-2 incremental PR diff | Sonnet 5.5 medium | Terra 6.1 xhigh (never 4× Astra) |
+| Fix a well-defined bug: cause known, one or two files | Sonnet 5.5 medium | Terra 6.1 xhigh |
+| Build one piece from a full spec | Opus 5.5 medium | Sol 6.2 xhigh |
+| Build across several parts from a spec | Opus 5.5 medium | Sol 6.2 xhigh |
+| New feature with open design calls or algorithm changes | Opus 5.5 high | Sol 6.2 xhigh |
+| Find a bug's cause | Opus 5.5 medium | Sol 6.2 xhigh |
+| Walk a test plan on a device | Opus 5.5 high | Terra 6.1 xhigh |
+| Bring text in line with the facts: PR text, docs after a change | Opus 5.5 medium | Terra 6.1 xhigh |
+| Gather material for you to work through | Sonnet 5.5 high | Terra 6.1 xhigh |
+| Research a question from documents, email or the web | Opus 5.5 medium | Sol 6.2 low |
+| Analyze a dataset | Opus 5.5 medium | Sol 6.2 medium |
+| Check facts against their sources | Opus 5.5 medium | Sol 6.2 medium |
+| Label items by a codebook | Opus 5.5 medium | Sol 6.2 medium |
+| Judge images or frames against a standard | Opus 5.5 medium | Sol 6.2 low |
+| Work out a problem with one right answer | Opus 5.5 medium | Sol 6.2 low |
+| Read a document cold | Opus 5.5 medium | Terra 6.1 xhigh |
+| Explain how code behaves | Opus 5.5 medium | Sol 6.2 high |
+| Judge writing against a standard | Opus 5.5 medium | Sol 6.2 high |
+| Review code or a plan against its spec | Opus 5.5 high | Sol 6.2 high |
+| Check in on running work | Opus 5.5 medium | Sol 6.2 high |
+| Technical plan or system design (non-visual) | Opus 5.5 high | Sol 6.2 high |
+| Design or build a deck, slides, or visual UI/UX | Opus 5.5 high | Never Codex: OpenAI models pack slides with dense, hard-to-follow text and miss visual hierarchy and taste (ST-9342, Dec 1 & Nov 25, 2026); implementing a fully specified code-only script or approved UI spec is still code, and goes where "Start here" sends code |
+| Write short copy people read | Opus 5.5 high | Sol 6.2 medium |
+| Build a content item through its steps | Opus 5.5 high | Sol 6.2 xhigh |
+| Translate text users read | Opus 5.5 xhigh | Sol 6.2 xhigh, untested: lower levels misled on 2 of 5 |
+| Second opinion, once, on a high-stakes plan or critical-path PR (`>=150` net added lines or `backend/`, `db/`, `billing/`, `auth/`, `solver/`) | Opus 5.5 high | Astra 6.3 high (never on routine rework, `deletion_cleanup`, or Pass-2 diffs — Astra costs 4× Sol: `$8/$0.40/$40` vs `$2/$0.10/$10`, `I-1498`) |
 
-The Claude rows carry the same families and thinking levels forward to 5.6. The back-tests below record the releases that ran them. Use `gpt-6.3-astra` for Astra. Its effort recommendations carry forward the November 17 tests of Astra 6.2. Those tests measured Sol 6.2 and Astra 6.2 on builds, reviewer check-ins and planning. See [references/task-types.md](references/task-types.md) for the evidence behind each row. A model or level your own instructions or the person you work for names wins over a row.
+Use `gpt-6.3-astra` for Astra. Its effort recommendations carry forward the November 17 tests of Astra 6.2. Those tests measured Sol 6.2 and Astra 6.2 on builds, reviewer check-ins and planning. See [references/task-types.md](references/task-types.md) for the evidence behind each row. A model or level your own instructions or the person you work for names wins over a row.
 
 **Starting it.**
 
@@ -171,7 +173,7 @@ A higher thinking level is not a speed setting. It is slower, so when someone is
 
 ## Whose pick wins
 
-A model or level the user names for a run wins. A pin in a skill, grid, script or brief stands when its reason is written beside it and the reason still holds: "Astra 6.3 xhigh, because this review is for what Claude can't see." A setting with no reason beside it is a copy of what someone once used, so choose afresh. Use the newest version in the family unless the user specifies a version for this run or the stated reason requires that version.
+A model or level the user names for a run wins. A pin in a skill, grid, script or brief stands when its reason is written beside it and the reason still holds: "Astra 6.3 xhigh, because this review is for what Claude can't see." A setting with no reason beside it is a copy of what someone once used, so choose afresh. Use the latest Codex version in its family and the Claude release selected above unless the user or a justified pin specifies a version.
 
 When you write something that starts helpers, it inherits this job: point it at this skill, or give the setting with its reason. A bare model name in a launch line becomes everyone's default within weeks.
 
@@ -183,11 +185,11 @@ Whether to delegate belongs to `agent-delegate`, but your choice of setting star
 
 Codex, Claude and Antigravity run on separate pools of accounts. When a pool has no room, never auto-switch a session or helper onto another model family, another provider, or an unapproved paid API key — and never silently absorb a Codex-routed code build inside a Claude session just because Codex has no room (doing it yourself on the other family is still an unapproved cross-family switch; only edits smaller than their brief stay with you per "Start here"). Hold the step and surface the pool exhaustion to the lead or Amir so capacity (or an explicitly approved move) is fixed at the source rather than silently burning another pool or changing model behavior. The table above is for choosing the right model when designing a job or getting an independent second opinion, never for automatic failover. One move is not a switch: work that "Start here" sent to a Claude helper only because Claude's accounts had more room goes to Codex, where it would otherwise have gone, when that helper can't start for want of room.
 
-When Amir explicitly approves a temporary cross-family move, use the same effort mapping — Astra 6.3 at xhigh for Opus 5.6 at high, Sol 6.2 at xhigh for Opus 5.6 at medium or low (both measured on Sol 6.1 and Astra 6.0; take medium where following a long brief matters), and Opus 5.6 at medium for Terra 6.1 at xhigh's mechanical/check work — record which model stood in wherever the work records its models, and return to the assigned family once its pool has room.
+When Amir explicitly approves a temporary cross-family move, use the same effort mapping — Astra 6.3 at xhigh for Opus 5.5 at high, Sol 6.2 at xhigh for Opus 5.5 at medium or low (both measured on Sol 6.1 and Astra 6.0; take medium where following a long brief matters), and Opus 5.5 at medium for Terra 6.1 at xhigh's mechanical/check work — record which model stood in wherever the work records its models, and return to the assigned family once its pool has room.
 
 ## Setting it
 
-Pass both a model and a level, every time. Otherwise use each family's newest version: Claude's `opus` and `sonnet` aliases resolve to it, and Codex's catalog lists it in `~/.codex/models_cache.json`.
+Pass both a model and a level, every time. For Claude, use the release selected above. For Codex, check the family's latest version in `~/.codex/models_cache.json`.
 
 - Claude Code's Agent tool: `model: "opus"` and `effort: "medium"`.
 - For a new one-shot Claude helper, use `aim claude run -- -p --model opus --effort medium`. AI Manager selects a subscription, applies managed settings and MCP tools, and records the launch for Token Usage. The command leaves permission flags to the caller. Keep an existing script’s access and session persistence requirements intact.
