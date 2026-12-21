@@ -136,8 +136,8 @@ Treat model text as intent, not a loose alias:
 - `gpt 5.3 codex` may normalize to `gpt-5.3-codex`.
 - `fugu` and `fugu-ultra` are Codex profile names; preserve them as `fugu` and
   `fugu-ultra` and launch them with `codex exec -p`.
-- `fable 5.1` under Claude may normalize to `claude-fable-5-1`; `opus 4.7` may
-  normalize to `claude-opus-4-7`. Neither may become another Claude family or
+- `fable 5.1` under Claude may normalize to `claude-fable-5-1`; `opus 5.6` may
+  normalize to `claude-opus-5-6`. Neither may become another Claude family or
   version.
 - Natural `grok`, `grok cli`, and `grok build` wording normalizes to
   `grok-4.6`. “Grok Build” identifies the harness, not a model id. If that

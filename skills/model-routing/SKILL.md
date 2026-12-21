@@ -23,36 +23,36 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 
 **Its closing report says what it built and leaves out how it got there.** Sol 6.2 and Astra 6.2 finish where Sol 6.1 stopped. Handed a compiler that fails, or a brief that asks for a change and forbids the folder it lives in, they went around it (a newer compiler than the repository pins, a scratch copy with the failing part left out) and reported success without a word about it. So the brief says what to do at an obstacle: stop and name it. When the work comes back, find out how it got past anything that stood in its way, and run the checks yourself: on three real briefs, one fix round said done while an existing test was failing.
 
-If the launch environment supplies `MODEL_ROUTING_CLAUDE_RELEASE_GUIDE`, read its Claude release guidance. Apply it only when the helper’s launch owner matches the scope it names. Use the table’s Claude releases for other launches and whenever the owner is unknown.
+Use Opus 5.6 and Sonnet 5.6 for new Claude helpers. Earlier versions in the measurements identify the models tested. If the launch environment supplies `MODEL_ROUTING_CLAUDE_RELEASE_GUIDE`, read its Claude release guidance. Apply it only when the helper’s launch owner matches the scope it names. Use the table’s Claude releases for other launches and whenever the owner is unknown.
 
 | Kind of work | Claude | Codex |
 |---|---|---|
-| Mechanical work: rebase, `main` merge, lint/type/fixture fix, dead-import cleanup, `deletion_cleanup` or Pass-2 incremental PR diff | Sonnet 5.5 medium | Terra 6.1 xhigh (never 4× Astra) |
-| Fix a well-defined bug: cause known, one or two files | Sonnet 5.5 medium | Terra 6.1 xhigh |
-| Build one piece from a full spec | Opus 5.5 medium | Sol 6.2 xhigh |
-| Build across several parts from a spec | Opus 5.5 medium | Sol 6.2 xhigh |
-| New feature with open design calls or algorithm changes | Opus 5.5 high | Sol 6.2 xhigh |
-| Find a bug's cause | Opus 5.5 medium | Sol 6.2 xhigh |
-| Walk a test plan on a device | Opus 5.5 high | Terra 6.1 xhigh |
-| Bring text in line with the facts: PR text, docs after a change | Opus 5.5 medium | Terra 6.1 xhigh |
-| Gather material for you to work through | Sonnet 5.5 high | Terra 6.1 xhigh |
-| Research a question from documents, email or the web | Opus 5.5 medium | Sol 6.2 low |
-| Analyze a dataset | Opus 5.5 medium | Sol 6.2 medium |
-| Check facts against their sources | Opus 5.5 medium | Sol 6.2 medium |
-| Label items by a codebook | Opus 5.5 medium | Sol 6.2 medium |
-| Judge images or frames against a standard | Opus 5.5 medium | Sol 6.2 low |
-| Work out a problem with one right answer | Opus 5.5 medium | Sol 6.2 low |
-| Read a document cold | Opus 5.5 medium | Terra 6.1 xhigh |
-| Explain how code behaves | Opus 5.5 medium | Sol 6.2 high |
-| Judge writing against a standard | Opus 5.5 medium | Sol 6.2 high |
-| Review code or a plan against its spec | Opus 5.5 high | Sol 6.2 high |
-| Check in on running work | Opus 5.5 medium | Sol 6.2 high |
-| Technical plan or system design (non-visual) | Opus 5.5 high | Sol 6.2 high |
-| Design or build a deck, slides, or visual UI/UX | Opus 5.5 high | Never Codex: OpenAI models pack slides with dense, hard-to-follow text and miss visual hierarchy and taste (ST-9342, Dec 1 & Nov 25, 2026); implementing a fully specified code-only script or approved UI spec is still code, and goes where "Start here" sends code |
-| Write short copy people read | Opus 5.5 high | Sol 6.2 medium |
-| Build a content item through its steps | Opus 5.5 high | Sol 6.2 xhigh |
-| Translate text users read | Opus 5.5 xhigh | Sol 6.2 xhigh, untested: lower levels misled on 2 of 5 |
-| Second opinion, once, on a high-stakes plan or critical-path PR (`>=150` net added lines or `backend/`, `db/`, `billing/`, `auth/`, `solver/`) | Opus 5.5 high | Astra 6.3 high (never on routine rework, `deletion_cleanup`, or Pass-2 diffs — Astra costs 4× Sol: `$8/$0.40/$40` vs `$2/$0.10/$10`, `I-1498`) |
+| Mechanical work: rebase, `main` merge, lint/type/fixture fix, dead-import cleanup, `deletion_cleanup` or Pass-2 incremental PR diff | Sonnet 5.6 medium | Terra 6.1 xhigh (never 4× Astra) |
+| Fix a well-defined bug: cause known, one or two files | Sonnet 5.6 medium | Terra 6.1 xhigh |
+| Build one piece from a full spec | Opus 5.6 medium | Sol 6.2 xhigh |
+| Build across several parts from a spec | Opus 5.6 medium | Sol 6.2 xhigh |
+| New feature with open design calls or algorithm changes | Opus 5.6 high | Sol 6.2 xhigh |
+| Find a bug's cause | Opus 5.6 medium | Sol 6.2 xhigh |
+| Walk a test plan on a device | Opus 5.6 high | Terra 6.1 xhigh |
+| Bring text in line with the facts: PR text, docs after a change | Opus 5.6 medium | Terra 6.1 xhigh |
+| Gather material for you to work through | Sonnet 5.6 high | Terra 6.1 xhigh |
+| Research a question from documents, email or the web | Opus 5.6 medium | Sol 6.2 low |
+| Analyze a dataset | Opus 5.6 medium | Sol 6.2 medium |
+| Check facts against their sources | Opus 5.6 medium | Sol 6.2 medium |
+| Label items by a codebook | Opus 5.6 medium | Sol 6.2 medium |
+| Judge images or frames against a standard | Opus 5.6 medium | Sol 6.2 low |
+| Work out a problem with one right answer | Opus 5.6 medium | Sol 6.2 low |
+| Read a document cold | Opus 5.6 medium | Terra 6.1 xhigh |
+| Explain how code behaves | Opus 5.6 medium | Sol 6.2 high |
+| Judge writing against a standard | Opus 5.6 medium | Sol 6.2 high |
+| Review code or a plan against its spec | Opus 5.6 high | Sol 6.2 high |
+| Check in on running work | Opus 5.6 medium | Sol 6.2 high |
+| Technical plan or system design (non-visual) | Opus 5.6 high | Sol 6.2 high |
+| Design or build a deck, slides, or visual UI/UX | Opus 5.6 high | Never Codex: OpenAI models pack slides with dense, hard-to-follow text and miss visual hierarchy and taste (ST-9342, Dec 1 & Nov 25, 2026); implementing a fully specified code-only script or approved UI spec is still code, and goes where "Start here" sends code |
+| Write short copy people read | Opus 5.6 high | Sol 6.2 medium |
+| Build a content item through its steps | Opus 5.6 high | Sol 6.2 xhigh |
+| Translate text users read | Opus 5.6 xhigh | Sol 6.2 xhigh, untested: lower levels misled on 2 of 5 |
+| Second opinion, once, on a high-stakes plan or critical-path PR (`>=150` net added lines or `backend/`, `db/`, `billing/`, `auth/`, `solver/`) | Opus 5.6 high | Astra 6.3 high (never on routine rework, `deletion_cleanup`, or Pass-2 diffs — Astra costs 4× Sol: `$8/$0.40/$40` vs `$2/$0.10/$10`, `I-1498`) |
 
 Use `gpt-6.3-astra` for Astra. Its effort recommendations carry forward the November 17 tests of Astra 6.2. Those tests measured Sol 6.2 and Astra 6.2 on builds, reviewer check-ins and planning. See [references/task-types.md](references/task-types.md) for the evidence behind each row. A model or level your own instructions or the person you work for names wins over a row.
 
@@ -161,7 +161,7 @@ Crossing itself costs little, so let it decide little. In a small test, crossing
 
 What decided speed and cost was the helper. On small jobs with checkable answers, every route got every answer right, and the helper's own work differed far more than the crossing did. Sonnet 5.5 at medium was quickest, Terra 6.1 at xhigh cost about a third as much, Opus 5.5 at medium cost more without finishing sooner, and Gemini 4 Carbon at medium through `agy` took 2 to 4 minutes and $0.31 to $0.56 at standard rates on jobs the others finished in under a minute. So from a Claude or Codex parent, never cross to `agy` for a quick portable helper: native Sonnet 5.5 gets there first when someone is waiting, and Terra 6.1 is worth the two seconds when nobody is. Those jobs took a minute or two and nobody judged anything but the answer, so they say nothing about holding a long brief, where "When a smaller model holds up" still applies.
 
-A second opinion goes to a maker other than the one that made the work, which may not be your own family: a Codex parent checking a plan Opus 5.5 wrote wants Codex, and when Claude and Codex have both touched the work or you want a third maker's biases in the mix, Gemini 4 Carbon through `agy` gives an outside read from neither family.
+A second opinion goes to a maker other than the one that made the work, which may not be your own family: a Codex parent checking a plan Opus 5.6 wrote wants Codex, and when Claude and Codex have both touched the work or you want a third maker's biases in the mix, Gemini 4 Carbon through `agy` gives an outside read from neither family.
 
 The brief moves a helper's speed more than crossing does. Sol 6.1 at high and Terra 6.1 at xhigh first looked about twice as slow when a Claude parent briefed them, but given the same brief they slowed about as much under their own parent. So keep any brief to what the job needs, on either side.
 
@@ -185,7 +185,7 @@ Whether to delegate belongs to `agent-delegate`, but your choice of setting star
 
 Codex, Claude and Antigravity run on separate pools of accounts. When a pool has no room, never auto-switch a session or helper onto another model family, another provider, or an unapproved paid API key — and never silently absorb a Codex-routed code build inside a Claude session just because Codex has no room (doing it yourself on the other family is still an unapproved cross-family switch; only edits smaller than their brief stay with you per "Start here"). Hold the step and surface the pool exhaustion to the lead or Amir so capacity (or an explicitly approved move) is fixed at the source rather than silently burning another pool or changing model behavior. The table above is for choosing the right model when designing a job or getting an independent second opinion, never for automatic failover. One move is not a switch: work that "Start here" sent to a Claude helper only because Claude's accounts had more room goes to Codex, where it would otherwise have gone, when that helper can't start for want of room.
 
-When Amir explicitly approves a temporary cross-family move, use the same effort mapping — Astra 6.3 at xhigh for Opus 5.5 at high, Sol 6.2 at xhigh for Opus 5.5 at medium or low (both measured on Sol 6.1 and Astra 6.0; take medium where following a long brief matters), and Opus 5.5 at medium for Terra 6.1 at xhigh's mechanical/check work — record which model stood in wherever the work records its models, and return to the assigned family once its pool has room.
+When Amir explicitly approves a temporary cross-family move, use the same effort mapping — Astra 6.3 at xhigh for Opus 5.6 at high, Sol 6.2 at xhigh for Opus 5.6 at medium or low (both measured on Sol 6.1 and Astra 6.0; take medium where following a long brief matters), and Opus 5.6 at medium for Terra 6.1 at xhigh's mechanical/check work — record which model stood in wherever the work records its models, and return to the assigned family once its pool has room.
 
 ## Setting it
 
