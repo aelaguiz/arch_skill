@@ -90,7 +90,7 @@ Follow the shared model-resolution doctrine:
   the resolver's last resort on a Codex lane is `gpt-6.2-sol` at `xhigh`, reported with `model_source=default` and `effort_source=preference_default`.
 - Preserve family and numeric version exactly. `gpt-6-luna` may normalize to
   `gpt-6-luna`; it must not become `gpt-6.2-sol`, `gpt-5.4`, or `gpt-5.5`. `fable 5.1` may normalize to
-  `claude-fable-5-1`, and `opus 4.7` may normalize to `claude-opus-4-7`, and `opus 5.5` to `claude-opus-5-5`;
+  `claude-fable-5-1`, and `sonnet 5.6` may normalize to `claude-sonnet-5-6`, and `opus 5.6` to `claude-opus-5-6`;
   neither may become another Claude family or version.
 - If the user says `gpt 5.4`, `gpt 5.5`, or a variant of either while choosing
   a model, do not execute it. Say that the old model is blocked and ask whether
@@ -98,7 +98,7 @@ Follow the shared model-resolution doctrine:
   rewrite the version yourself.
 - Infer runtime only from unambiguous family evidence: `gpt`/`gbt`/`fugu`/
   `fugu-ultra`/`codex`/`sol`/`luna`/`terra` implies Codex; `claude fable`, `fable`,
-  `claude opus`, or `opus` implies Claude; `agent`, `cursor`, `cursor agent`,
+  `claude opus`, `opus`, or `sonnet` implies Claude; `agent`, `cursor`, `cursor agent`,
   or `cursor-agent` implies Cursor Agent only for Composer.
   natural `grok`, `grok build`, `grok cli`, `grok-4.6`, or an explicit legacy
   `grok-*` slug implies Grok; `kimi`, `kimi code`, `kimi k3`, `k3`, or
@@ -117,8 +117,8 @@ Follow the shared model-resolution doctrine:
   not model-list ids; preserve the profile names exactly and launch them with
   `-p`.
 - For Claude, preserve the named supported Claude family and version. Fable 5.1
-  resolves to `claude-fable-5-1`; Opus 4.7 resolves to `claude-opus-4-7`; Opus 5.5 resolves to `claude-opus-5-5`. If the
-  user names Sonnet or Haiku, fail loud and ask for a supported Claude choice.
+  resolves to `claude-fable-5-1`; Sonnet 5.6 resolves to `claude-sonnet-5-6`; Opus 5.6 resolves to `claude-opus-5-6`. If the
+  user names Haiku, fail loud and ask for a supported Claude choice.
 - For Cursor Agent, always use `composer-2.5-fast`. Accept `composer`,
   `composer 2.5`, `composer-2.5`, `composer-2.5-fast`, or bare `2.5` in a
   Cursor Agent context as that runnable id. Do not use Cursor model discovery
@@ -143,9 +143,7 @@ Follow the shared model-resolution doctrine:
   suffix such as `gemini-4-carbon-medium` reads as model plus effort. A natural
   version the catalog does not have, such as `gemini 4.5 carbon`, `gemini 4.5 argon`, or `gemini 3 flash`, or a Gemini version with neither Carbon, Argon, nor Flash, such as
   `gemini 2.5 pro`, fails; never rewrite it. Only Gemini models run through
-  agy: its catalog also lists Claude Opus 5.5, Claude Sonnet 5.5, and GPT-OSS,
-  but Opus stays on Claude Code and this doctrine routes neither Sonnet nor
-  GPT-OSS. Before the first agy launch, run `agy models`. If it says to sign in, stop and
+  agy: use Claude Code for Opus and Sonnet. GPT-OSS is unsupported. Before the first agy launch, run `agy models`. If it says to sign in, stop and
   report that agy is signed out: a signed-out headless agy run opens the
   Google sign-in page in the user's browser. Each model line is
   `<id-with-effort-suffix>\t<display name>`, and the base id is the id without
@@ -167,7 +165,7 @@ Always announce the mapping before execution:
 
 ```text
 Model A: "Claude Fable 5.1 high" -> runtime=claude, model=claude-fable-5-1, effort=high
-Model B: "Claude Opus 5.5 xhigh" -> runtime=claude, model=claude-opus-5-5, effort=xhigh
+Model B: "Claude Opus 5.6 xhigh" -> runtime=claude, model=claude-opus-5-6, effort=xhigh
 Model C: "codex" -> runtime=codex, model=gpt-6.2-sol, effort=xhigh, model_source=default, effort_source=preference_default
 Model D: "codex high" -> runtime=codex, model=gpt-6.2-sol, effort=high, model_source=default
 Model E: "luna xhigh" -> runtime=codex, model=gpt-6-luna, effort=xhigh

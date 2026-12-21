@@ -99,10 +99,10 @@ Infer runtime only when the user's wording makes it unambiguous:
   `gpt-6.2-sol`, `gpt-6-luna`, `gpt-6.1-terra`, `GPT6SOLXI`,
   `GPT6LUNAXI`, `GPT56TERRAXI`, `gpt-5.3-codex`, `fugu high`, or
   `fugu-ultra xhigh` implies `runtime=codex`.
-- `claude fable`, `fable`, `claude opus`, or `opus` implies
+- `claude fable`, `fable`, `claude opus`, `opus`, or `sonnet` implies
   `runtime=claude`.
-- `sonnet` and `haiku` are not supported by this repo's subprocess doctrine;
-  ask for a supported Claude choice instead of silently running them.
+- `haiku` is not supported by this repo's subprocess doctrine;
+  ask for a supported Claude choice instead of silently running it.
 - `agent`, `cursor`, `cursor agent`, or `cursor-agent` implies
   `runtime=agent` only for Composer. Cursor Agent always resolves to
   `composer-2.5-fast`.
@@ -147,7 +147,7 @@ Treat model text as intent, not a loose alias:
   the resolver's last resort on a Codex lane is `gpt-6.2-sol` at `xhigh`, reported with `model_source=default` and `effort_source=preference_default`.
 - Preserve model family and numeric version exactly. `gpt-6-luna` may normalize to
   `gpt-6-luna`; it must not become `gpt-6.2-sol`, `gpt-5.4`, or `gpt-5.5`. `fable 5.1` may normalize to
-  `claude-fable-5-1`, and `opus 4.7` may normalize to `claude-opus-4-7`, and `opus 5.5` to `claude-opus-5-5`;
+  `claude-fable-5-1`, and `sonnet 5.6` may normalize to `claude-sonnet-5-6`, and `opus 5.6` to `claude-opus-5-6`;
   neither may become another Claude family or version.
 - If the user says `gpt 5.4`, `gpt 5.5`, or a variant of either while choosing
   a model, do not execute it. Say that the old model is blocked and ask whether
@@ -158,8 +158,8 @@ Treat model text as intent, not a loose alias:
   Fugu, resolve `fugu` and `fugu-ultra` as Codex profiles, not model-list ids;
   preserve the profile names exactly and launch them with `-p`.
 - For Claude, preserve the named supported Claude family and version. Fable 5.1
-  resolves to `claude-fable-5-1`; Opus 4.7 resolves to `claude-opus-4-7`; Opus 5.5 resolves to `claude-opus-5-5`. If the
-  user names Sonnet or Haiku, fail loud and ask for a supported Claude choice.
+  resolves to `claude-fable-5-1`; Sonnet 5.6 resolves to `claude-sonnet-5-6`; Opus 5.6 resolves to `claude-opus-5-6`. If the
+  user names Haiku, fail loud and ask for a supported Claude choice.
 - For Cursor Agent, always use `composer-2.5-fast`. Accept `agent`, `cursor`,
   `cursor agent`, `cursor-agent`, `composer`, `composer 2.5`,
   `composer-2.5`, `composer-2.5-fast`, or bare `2.5` only in Cursor Agent
@@ -186,9 +186,7 @@ Treat model text as intent, not a loose alias:
   suffix such as `gemini-4-carbon-medium` reads as model `gemini-4-carbon` plus
   effort `medium`. A natural version the catalog does not have, such as `gemini 4.5 carbon`, `gemini 4.5 argon`, or `gemini 3 flash`, or a Gemini version with neither
   Carbon, Argon, nor Flash, such as `gemini 2.5 pro`, fails; never rewrite it. Only
-  Gemini models run through agy: its catalog also lists Claude Opus 5.5,
-  Claude Sonnet 5.5, and GPT-OSS, but Opus stays on Claude Code and this
-  doctrine routes neither Sonnet nor GPT-OSS. Before the first agy launch, run `agy models`. If it says to sign in, stop and
+  Gemini models run through agy: use Claude Code for Opus and Sonnet. GPT-OSS is unsupported. Before the first agy launch, run `agy models`. If it says to sign in, stop and
   report that agy is signed out: a signed-out headless agy run opens the
   Google sign-in page in the user's browser. Each model line is `<id-with-effort-suffix>\t<display name>`,
   and the base id is the id without its `-low`, `-medium`, or `-high` suffix.
@@ -203,7 +201,7 @@ Always announce the raw-to-resolved mapping before execution:
 
 ```text
 Claude Fable 5.1 high -> runtime=claude, model=claude-fable-5-1, effort=high
-Claude Opus 5.5 high -> runtime=claude, model=claude-opus-5-5, effort=high
+Claude Opus 5.6 high -> runtime=claude, model=claude-opus-5-6, effort=high
 Codex -> runtime=codex, model=gpt-6.2-sol, effort=xhigh, model_source=default, effort_source=preference_default
 Codex high -> runtime=codex, model=gpt-6.2-sol, effort=high, model_source=default
 Luna xhigh -> runtime=codex, model=gpt-6-luna, effort=xhigh
