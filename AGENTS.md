@@ -67,6 +67,11 @@ Claude Code, Gemini CLI, and the Antigravity CLI (`agy`).
   workflow: the job, key context to inspect, expected output, and verification
   to run. Leave out invented checks, conditions, refusal paths, cross-checks,
   edge-case policy, and exception lists.
+- If your change can make someone else's work stop, wait or ask, have one
+  reader who didn't write it answer two questions before it lands: who does
+  this stop on an ordinary day, and when did its absence last hurt someone?
+  With no such day and no words of Amir's, leave it out. Taking a stop out
+  needs no reader.
 - Do not write unit tests that lock skill doctrine to exact wording. Avoid
   tests that read `skills/<slug>/SKILL.md`, skill reference docs, prompt
   doctrine, or usage docs only to assert phrase or regex presence/absence.
