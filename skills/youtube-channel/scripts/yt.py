@@ -515,8 +515,6 @@ def cmd_upload(a):
         a.made_for_kids = False
     status = build_status(a)
     status.setdefault("privacyStatus", "private")
-    if goes_public(status):
-        die("upload it private, then make it public or book it with `update` once it has its check against the social guide")
     body = {"snippet": snippet, "status": status}
     if len(a.title) > 100 or "<" in a.title or ">" in a.title:
         die("titles are at most 100 characters and can't contain < or >")
@@ -528,6 +526,8 @@ def cmd_upload(a):
     if a.dry_run:
         print(json.dumps(body, indent=2))
         return
+    if goes_public(status):
+        die("upload it private, then make it public or book it with `update` once it has its check against the social guide")
     status_code, headers, _ = http(
         "POST", f"{UPLOAD}/videos", params={"uploadType": "resumable", "part": "snippet,status",
                                              "notifySubscribers": str(a.notify).lower()},
