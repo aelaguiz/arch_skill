@@ -61,11 +61,16 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
   `none`, explicit human-approved expansions or `none`, and material
   out-of-scope findings intentionally not built. Point to plan anchors; do not
   copy the contract or create a second plan.
-- **Record linkage:** Link every tracked PR to its existing record using the
-  repository's linkage contract so progress and rework stay visible on the
-  record; for pure maintenance, ops, CI, or release chores that legitimately
-  have no tracked work item, use the repository's explicit maintenance
-  exemption rather than manufacturing a fake task.
+- **Record linkage:** Give the record the PR belongs to a line of its own in
+  the body, `Part of: <record id or link>`, unless the repository names another
+  form. Trackers place a PR by that line, by the one issue it closes or by a
+  record id in brackets that ends its title, and they skip the prose. A PR that
+  only mentions its record in a sentence belongs to nobody, so once the session
+  that wrote it ends, nobody who knows the work is shown it and a finished
+  change can sit unmerged for days. Name the record the work was asked on: the
+  task, the issue it fixes or the plan it builds. Pure maintenance, ops, CI or
+  release chores that have no tracked work item take the repository's
+  maintenance exemption. Never make up a record to fill the line.
 - Every PR body includes a brief plain-text `## User-Facing Changes` summary
   (what a player or user sees, reads, hears, or does differently, or `None.`
   when nothing user-visible changes) plus `Fixes a break:` / `Closes #N` when
