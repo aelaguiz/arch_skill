@@ -85,24 +85,40 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
   and local filesystem paths are forbidden. A dead image is a publication
   blocker, not a caveat.
 - When the PR enumerates user-facing changes, or changes behavior a human
-  could verify, include a QA Test Plan written from the tester's seat, not the
-  debugger's: numbered steps on a real build with the expected result per
-  step, runnable by a non-engineer; the setup lane that gets a tester into
-  the right state (account type, seeded data, dev-menu toggle, internal
-  build), or exactly what an engineer must hand the tester; and a link to a
-  visual guide when the path is more than a couple of steps. "Verified
-  locally" and test-file names are not a test plan.
+  could verify, include a QA Test Plan: what someone else still has to check,
+  and what can show it. Whoever reads it books people and devices from your
+  words, and the change waits for them, so start from what you have already
+  shown. A test that runs the real screen or the real server, fails on the old
+  code and passes on yours has settled its question, and a tester repeating it
+  on a phone learns nothing new. Name those tests. The plan is the rest:
+  whatever a person will see that no such test covers, and whatever the tests
+  had to pretend, such as how the app starts, a slow or lost connection, a
+  purchase sheet, a push, the keyboard, an animation, or a flow of new screens
+  nobody has walked together. Write that as numbered steps on a real build
+  with the expected result per step, runnable by a non-engineer, on the fewest
+  devices that can show it; the setup lane that gets a tester into the right
+  state (account type, seeded data, dev-menu toggle, internal build), or
+  exactly what an engineer must hand the tester; and a link to a visual guide
+  when the path is more than a couple of steps. When nothing is left, say so
+  and ask for no device: a number that was computed wrongly, and is drawn by
+  the real screen in a test that failed before the fix, is one of those. A
+  walk the repository or its shipping procedure always asks for, such as a real
+  purchase, still stands.
+  "Verified locally" is never the plan, because it doesn't say what was
+  checked or what could still be wrong.
 - Every bug-fix PR includes a `Reproduction: Before And After` section: the
-  exact steps that made the bug happen on a build without the fix with the
-  observed failure, then the same steps re-run on the fixed build with the
-  observed correct behavior, naming the build identity (version/build or
-  commit) on both sides. The pair is the proof that the fix fixes the bug
-  rather than a theory about it. Compressed triggers, seeded state, and
-  direct entry at the failing step are encouraged over soaks and
-  full-journey replays; name the compression so the reader knows why it is
-  equally valid. Write `not attempted because <blocking fact>` plus the
-  substituting evidence only when reproduction was genuinely impossible;
-  "low value", "obvious", and time pressure are not blocking facts.
+  exact steps that made the bug happen without the fix with the observed
+  failure, then the same steps with the fix and the observed correct
+  behavior, naming the commit or build on both sides. The pair is the proof
+  that the fix fixes the bug rather than a theory about it. Reproduce it where
+  the fault lives. A test that fails on the old commit and passes on yours is
+  the whole pair when it runs the code at fault for real. A fault that only a
+  device, its operating system or a store can show needs a build on a device.
+  Compressed triggers, seeded state, and direct entry at the failing step are
+  encouraged over soaks and full-journey replays; name the compression so the
+  reader knows why it is equally valid. Write `not attempted because <blocking
+  fact>` plus the substituting evidence only when reproduction was genuinely
+  impossible; "low value", "obvious", and time pressure are not blocking facts.
 - Do not turn the final answer into "here is the PR text." The final answer is a publication receipt plus any real caveats.
 
 ## First move

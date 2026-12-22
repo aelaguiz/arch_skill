@@ -8,51 +8,33 @@ Template note:
 
 ## User-Facing Changes (required in every PR — never delete this section)
 
-Pick exactly one shape:
-
-**None:**
-
-```
-None. Nothing a user can see, read, hear, or do changes in this PR.
-```
-
-**Enumerated** (the default when anything visible changes):
-
-```
-1. **<what changed, named from the user's seat>** — screen/flow: <where>.
-   ![<caption>](<https image URL that renders>)
-```
-
-**Waived:**
-
-```
-Waived by <human>: <date>, "<their words, quoted>". Changes: <one-line list anyway>.
-```
-
-Rules: the enumerated list is exhaustive — every loader, spinner, skeleton,
-empty state, error toast, copy edit, layout shift, color/animation/timing
-change, re-sequenced or removed screen. Screenshots come from the running app
-on this PR's head build; before/after pairs when modifying an existing
-surface; a screen recording or frame series for timing/animation changes.
-Verify every image URL returns HTTP 200 with an image or video content type
-before publishing. Only a human can approve or waive; never write a waiver
-the human did not utter, and never downgrade an enumerated list to `None`.
+`None.` when nothing a person can see, read, hear or do changes. Otherwise one
+plain line per change: what is different and where, named from the user's seat.
+Count everything a person meets: loaders, empty states, error messages, copy
+edits, timing, and a screen that moved or went away. Add a picture when it
+helps the reviewer see the change.
 
 ## QA Test Plan (required whenever User-Facing Changes are enumerated)
 
 Answer from the tester's seat, not the debugger's:
 
-1. **Steps:** numbered, on a real build, with the expected result per step. A
-   non-engineer must be able to run them: no code, no debugger, no shell.
-2. **Setup:** how the tester reaches the state this PR changes: account type,
+1. **Already shown:** the tests that run the real screen or server, fail on
+   the old code and pass on yours. When that covers everything a person will
+   see and the tests pretended nothing in doubt, say no device is needed and
+   stop here, unless the repository or its shipping procedure always asks for a walk of
+   this path.
+2. **Steps:** for what is left, numbered, on a real build, with the expected
+   result per step, on the fewest devices that can show it. A non-engineer
+   must be able to run them: no code, no debugger, no shell.
+3. **Setup:** how the tester reaches the state this PR changes: account type,
    seeded data, dev-menu toggle, internal/TestFlight build. If setup needs an
    engineer, name exactly what the engineer hands the tester.
-3. **Visual guide:** link an annotated walkthrough when the path is more than
+4. **Visual guide:** link an annotated walkthrough when the path is more than
    a couple of steps.
 
 Omit only when the User-Facing Changes claim is a truthful `None` and no
-behavior a human could verify changed. "Verified locally" and test-file names
-are not a test plan.
+behavior a human could verify changed. "Verified locally" is not a test plan:
+it doesn't say what was checked or what could still be wrong.
 
 ## Plan Scope Receipt (plan-backed changes only)
 
@@ -78,22 +60,19 @@ Omit the section for changes with no governing plan.
 
 ### Reproduction: Before And After
 
-[Required for every bug fix. The pair is the proof: exact steps that made
-the bug happen on a build without the fix, then the same steps re-run clean
-on the fixed build, with build identity (version/build or commit) named on
-both sides. Compressed triggers, seeded state, and direct entry at the
-failing step beat soaks and full-journey replays; name the compression so
-the reader knows why it is equally valid. If reproduction was genuinely
-impossible, write `not attempted because <blocking fact>` and the evidence
-that substitutes.]
+[Required for every bug fix: the steps that made the bug happen without the
+fix, then the same steps with it, with the commit or build named on both sides.
+SKILL.md says where to reproduce it and what counts. If reproduction was
+genuinely impossible, write `not attempted because <blocking fact>` and the
+evidence that substitutes.]
 
-**Before — build without the fix:** `<version/build or commit>`
+**Before — without the fix:** `<commit, or version/build>`
 1. [Exact step]
 2. [Exact step]
 
 **Observed:** [the failure, quoted or screenshotted]
 
-**After — fixed build:** `<version/build or commit>`
+**After — with the fix:** `<commit, or version/build>`
 1. [Same steps]
 
 **Observed:** [the corrected behavior]
