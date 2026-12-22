@@ -1,6 +1,8 @@
-# The evidence behind model-routing
+# Our own runs, October and November 2026
 
-For new runs, use Opus 5.6 and Sonnet 5.6. The October 27, 2026 benchmark used version 5.5 of Opus, Sonnet and Haiku alongside GPT-6.1 Sol (Codex Fast tier). The tables and follow-up measurements identify these Claude models by family. When these models are replaced, the numbers below are history; the shape (a strong model at a lower level beats a smaller model) is the first guess to test again.
+This is history. Since December 21, 2026 the settings in `SKILL.md` come from published benchmarks, in [benchmarks.md](benchmarks.md). These runs stay for what no benchmark covers: how helpers behave on our briefs, reviewers on a timer, what models add that nobody asked for, and the kinds of work [task-types.md](task-types.md) calls carry-overs. Where one of them disagrees with a current score of the same thing, the score is newer and on the model you will run.
+
+The October 27, 2026 benchmark used version 5.5 of Opus, Sonnet and Haiku alongside GPT-6.1 Sol (Codex Fast tier). The tables below name these Claude models by family.
 
 ## What was measured
 
@@ -29,7 +31,7 @@ Both judges agree on these, because each compares a model with itself.
 
 ## Each kind of work, level by level
 
-Each score is the average blind score, 1 to 5, from Sol 6.1's judge and then Opus's judge. "First ran on" gives the setting each task started on, because the mix differs by kind: on planning it was two Sonnet at max, two Opus and one Sol 6.1. So "Score there" is not one model's top level, and a lower setting compares with it fairly only on the tasks that first ran on that same model. `task-types.md` makes that comparison where it matters, and names how many tasks it covers. Otherwise read along a row within one family, for the reason in the next section: each judge favours its own family, but a judge's lean is the same for two levels of one model. The rows run from where levels mattered least to where they mattered most.
+Each score is the average blind score, 1 to 5, from Sol 6.1's judge and then Opus's judge. "First ran on" gives the setting each task started on, because the mix differs by kind: on planning it was two Sonnet at max, two Opus and one Sol 6.1. So "Score there" is not one model's top level, and a lower setting compares with it fairly only on the tasks that first ran on that same model. Read along a row within one family, for the reason in the next section: each judge favours its own family, but a judge's lean is the same for two levels of one model. The rows run from where levels mattered least to where they mattered most.
 
 | Kind of work | Tasks | First ran on | Score there | Opus medium | Opus low | Sonnet medium | Sonnet low | Haiku 5.5 low | Sol 6.1 high | Sol 6.1 medium | Sol 6.1 low |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -68,7 +70,7 @@ An audit of every Codex and Claude session across five machines, October 29 to N
 
 ## Crossing families and small jobs
 
-28 runs, November 5, 2026: four small jobs with known answers through seven routes from both parents. All 28 were right, so this measures speed and cost, not quality. Sonnet at medium beat crossing to Sol 6.1 at high on speed on all four jobs (44 against 82 seconds in total) and tied on cost ($0.36 against $0.38 with the parent). The numbers are in `costs.md`. This is why "Mechanical work" and "Fix a well-defined bug" name Sonnet at medium: those rows end in a check. It rests on two small code jobs, against a back-test where Sonnet at medium misled on about 3 tasks in 10 with no check at the end.
+28 runs, November 5, 2026: four small jobs with known answers through seven routes from both parents. All 28 were right, so this measures speed and cost, not quality. Sonnet at medium beat crossing to Sol 6.1 at high on speed on all four jobs (44 against 82 seconds in total) and tied on cost ($0.36 against $0.38 with the parent). The helpers' own times and costs are in `costs.md`. It is why Sonnet at medium was first put on work that ends in a check. It rests on two small code jobs, against a back-test where Sonnet at medium misled on about 3 tasks in 10 with no check at the end.
 
 A second round gave Sol 6.1 at high and Terra 6.1 at xhigh one identical brief from both parents, and most of a remaining gap closed: see the end of `costs.md`.
 
@@ -130,13 +132,11 @@ Four stored code-writing tasks then ran on one brief each. The same two readers 
 
 Since then, two live timers moved to Sol 6.1 at high. Over ten looks on young threads, one averaged $0.40 a look against $3.85 for the first six looks of the Astra 6.0 at xhigh thread before it, and the other $0.71 at one look an hour, all at list price. Sessions took nine of ten logged findings, two looks found nothing, and no finding asked for a new guard.
 
-## How firm the rows are
+## How firm these are
 
-`task-types.md` says what stands behind each row. Rows with a task count rest on the level-by-level scores above, compared within a family. Rows marked not measured are starting guesses from field use. Opus at high was measured on 15 tasks, plus 4 blind-scored on November 5, where it pulled clearly ahead of Opus at medium on none. Terra 6.1 at xhigh and Astra 6.0 at xhigh were run on a few real tasks each, November 5: neither pulled clearly ahead of or behind Sol 6.1 on blind scores, on three tasks a side. The four builds above add a direction for one kind of work, and no more.
+Rows with a task count rest on the level-by-level scores above, compared within a family. Opus at high was measured on 15 tasks, plus 4 blind-scored on November 5, where it pulled clearly ahead of Opus at medium on none. Terra 6.1 at xhigh and Astra 6.0 at xhigh were run on a few real tasks each, November 5: neither pulled clearly ahead of or behind Sol 6.1 on blind scores, on three tasks a side. The four builds above add a direction for one kind of work, and no more.
 
-## Measuring again
-
-When a new model or level arrives, `$model-eval` runs the back-test again for it and updates this skill from the result. The first run's method, log, tasks, tooling and scores are in psbrain at `projects/agent-watcher/efficiency-profile/task-routing/`.
+The first run's method, log, tasks, tooling and scores are in psbrain at `projects/agent-watcher/efficiency-profile/task-routing/`.
 
 ## Gemini 4 Carbon across helpers, research, builds, reviews and crossing
 

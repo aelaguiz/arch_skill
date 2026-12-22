@@ -1,17 +1,34 @@
 ---
 name: model-eval
-description: "Evaluate a new model or thinking level for our agents' helper work and update `model-routing` from the result: run only the new model on the last back-test's real helper tasks, have blind judges score its answers against each brief beside the stored answers of today's routing picks, and change the router's examples, commands and evidence where the result holds up. Use when a new model or version comes out (a new Opus, Sol, Sonnet, Gemini) and the user asks to evaluate it, back-test it, rerun the model eval, or get the model router updated with the latest models. Not for choosing one helper's model right now (model-routing), or which model an application's code should call."
+description: "Update `model-routing` when a model ships, a new thinking level appears or a price moves: read the published benchmarks for it level by level, change the rows they support, record the scores with their date, level and tester, and check that fresh agents pick what the new table says. Back-test on our own helper tasks (the new model only, sandboxed, blind-judged beside stored answers) for a kind of work no benchmark covers, or when the user asks for one. Use when a new model or version comes out (a new Opus, Sol, Sonnet, Gemini) and the user asks to evaluate it, update the router with the latest models, or rerun the model eval. Not for choosing one helper's model right now (model-routing), or which model an application's code should call."
 metadata:
-  short-description: "Back-test a new model and update model-routing"
+  short-description: "Set model-routing from published benchmarks"
 ---
 
 # Model Eval
 
-`model-routing` tells every agent which model and thinking level to give a helper. Its examples come from a back-test of real helper tasks, and they go stale when a new model arrives. This skill runs that back-test again for the new model and updates the router from what holds up.
+`model-routing` tells every agent which model and thinking level to give a helper. Its table is set from published benchmarks, and it goes stale when a model arrives. This skill reads the benchmarks again and updates the table from what they support. Our own back-test stays for the work no benchmark covers.
 
-You are done when the router says what the new evidence supports, its evidence file carries the new numbers with their date, and the user has seen what changed, why, and what the run cost. Nothing is published before that. A run that finds nothing worth changing is also a finished run: record its numbers and say so.
+You are done when the table says what the evidence supports, the scores behind it are recorded with their date, level and tester, fresh agents pick what you meant, and the user has seen what changed and why. A look that finds nothing worth changing is also finished: record the scores and say so.
 
 Speed here means what it means in the router: wall-clock time until the parent has an answer it can act on. A faster setting that misleads costs more than the minutes it saved, because the parent acts on the wrong answer or redoes the work.
+
+## Read the published benchmarks first
+
+Others now test each release at every level, on far more tasks than we can rerun, within days. Our widest back-test took ten hours and 874 reruns, and was out of date in two months. So start from their scores. [references/reading-benchmarks.md](references/reading-benchmarks.md) lists the pages, what each decides and how to read it.
+
+Take one kind of work at a time and ask which test is nearest to it. An overall index hides the thing you need: in December 2026 Astra 6.3 and Sonnet 5.6 were four points apart overall at high, and seven the other way on whether a maintainer would merge the change. Then compare settings, a model at a level, in the same test:
+
+- **Look along a model's levels before you look across models.** The cheapest level that still scores like the ones above it is the start. Opus 5.6 scored 54 at low on merges and 54 at high, so builds start at low, while Sol 6.2 fell off below medium.
+- **Move a setting for a wide gap, or for equal quality at a clearly lower cost or time.** A few points either way is a tie, and a tie keeps the setting people already know.
+- **Weigh who ran the test and how much of it there is.** An independent run outranks a maker's own table or a company selling a product around one model. Read the count behind a score: Opus 5.6 sat high on a writing board on 2 comparisons.
+- **Take the test run in the tool our helpers use** where there are two, since the tool changes the score.
+- **Count the cost of a task and its minutes, not the price of a token.** A cheaper token that needs twice as many is a dearer helper.
+- **Leave alone what a person ruled on.** Decks and visual design stay where the people who read them put them. Record the score beside the ruling.
+
+When a new model isn't on a benchmark yet, say so in the row and keep what the row had. Its last version is a lead, not a score. Where no benchmark tests a kind of work, the row stays as it was, unless the model at that level fell so far everywhere else that keeping it there would be careless, and then say that is why it moved.
+
+Back-test when the user asks for one, or when a row matters, no benchmark comes near it, and a wrong pick would cost more than the run. The rest of this page, to "Updating the router", is how.
 
 ## Start from the question the new model asks
 
@@ -72,15 +89,26 @@ While the run goes, watch the disk, the machine's load and the accounts, and tra
 
 ## Updating the router
 
-`model-routing` teaches how to choose, and its `references/task-types.md` says where each kind of work starts, as a dated reading of the evidence. Keep that shape, and build anything new in it with `$intuition-building` and `$skill-authoring`. Change what the evidence supports: the settings in that file, the commands under "Setting it", and the reasoning when a new model changes it. For example, if a smaller model now holds on some kinds, "When a smaller model holds up" has to change too. Prices and run costs go in `references/costs.md`, dated, so a price change never touches the teaching. Rewrite `references/evidence.md` with the new numbers, dated and naming the models measured; the old numbers become history. Search arch_skill for the old pick's model id, because other skills that pin a helper follow the router and change with it.
+Every setting is written once, in the table in `model-routing`'s `SKILL.md`. Around it:
 
-Then check that the updated router teaches what you meant. Give a few fresh agents only a task each: one the change should move, one it should leave alone, and one nearby ask that isn't about helpers at all. See whether each loads the router, what it picks, and whether its reason is the router's idea in its own words or a copied row.
+- `references/task-types.md` holds each row's reasons and says whether they are firm, a lead or a carry-over.
+- `references/benchmarks.md` holds the scores, each with its level and tester, under the date you read them. Replace the old scores; git keeps them.
+- `references/costs.md` holds dated prices, so a price change never touches the teaching.
+- `references/weaknesses.md` gets a row for a new model when a score or a run shows a weakness, and a new version starts from its family's row.
+- `references/evidence.md` is our own runs. Add to it only when you ran something.
+
+Read the teaching sections again too, since a new model can make one untrue: when Opus 5.6 turned out flat from low to high on code, "What a thinking level buys" and "Step up on a miss" had to say so. A model that leaves the table goes into "What stays off the table" with its reason, or the next agent will wonder and use it. Build anything new with `$intuition-building` and `$skill-authoring`.
+
+Then find what follows the router: search arch_skill for the old pick's model id, because other skills pin a helper or name a default, and `skills/_shared/model_resolution.py` turns a phrase like "helium xhigh" into a launch. Check that each new setting really starts, with the command the router gives, on a small job with a right answer. A model on a benchmark may not be one our sign-ins can run.
+
+Last, check that the updated router teaches what you meant. Give a few fresh agents only a task each: some the change should move, some it should leave alone, and one nearby ask that isn't about helpers at all. See what each picks, and whether its reason is the router's idea in its own words or a copied row. Fix a miss in the words that caused it and ask again.
 
 arch_skill is public, so the router's examples stay generic and its numbers aggregate; case detail stays in the run's folder.
 
-Then tell the user, in plain words (`$readable-reports` for the write-up): what changed in routing and why, the numbers behind each change against the reference, the cases that misled, what is still open, and what the run cost. The change alters how every agent picks its helpers, so it is published when the user says so.
+Then tell the user, in plain words (`$readable-reports` for a write-up): what changed in routing and why, the scores behind each change, what no benchmark covers, and what differs from what they were told. The change alters how every agent picks its helpers, so it is published when the user says so.
 
 ## References
 
+- [references/reading-benchmarks.md](references/reading-benchmarks.md): the pages to read, what each decides, how to read it and what to watch for. Read at the start of every update.
 - [references/rerun-setup.md](references/rerun-setup.md): where the last run's tasks, tooling and data live, the sandbox and the Claude and Codex command lines, project context, code tasks, accounts, and watching a run. Read when setting up or restarting reruns.
 - [references/judging-and-reading.md](references/judging-and-reading.md): the blind scoring brief, what to compute, how to test a judge, and how to read small samples. Read when judging and when deciding what the scores support.

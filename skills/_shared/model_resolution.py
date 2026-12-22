@@ -31,9 +31,10 @@ PREFERRED_KIMI_MODEL = "kimi-code/k3"
 KIMI_DEFAULT_EFFORT = "max"
 KIMI_EFFORT_ENV = "KIMI_MODEL_THINKING_EFFORT"
 KIMI_NO_AUTO_UPDATE_ENV = "KIMI_CODE_NO_AUTO_UPDATE"
-PREFERRED_AGY_MODEL = "gemini-4-carbon"
-AGY_ARGON_MODEL = "gemini-4-argon"
-AGY_FLASH_MODEL = "gemini-3.8-flash"
+PREFERRED_AGY_MODEL = "gemini-4-neon"
+AGY_HELIUM_MODEL = "gemini-helium"
+AGY_HYDROGEN_MODEL = "gemini-4-hydrogen"
+AGY_CARBON_MODEL = "gemini-4-carbon"
 PREFERRED_AGY_EFFORT = "high"
 # Every scripted agy launch streams events, waits for the whole turn (older
 # builds stopped print mode after 5 minutes), and skips permission prompts a
@@ -120,30 +121,39 @@ _CODEX_ULTRA_MODELS = {
 }
 _CLAUDE_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 _KIMI_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
-_AGY_EFFORTS = {"low", "medium", "high"}
+_AGY_EFFORTS = {"low", "medium", "high", "xhigh"}
+_AGY_CARBON_EFFORTS = {"low", "medium", "high"}
 _AGY_KEYWORD_RE = re.compile(
-    r"\b(agy|antigravity|gemini|carbon|argon)\b", re.IGNORECASE
+    r"\b(agy|antigravity|gemini|neon|helium|hydrogen|carbon|argon)\b", re.IGNORECASE
 )
-_AGY_SLUG_RE = re.compile(r"\bgemini-\d[a-z0-9.]*(?:-[a-z0-9.]+)+\b", re.IGNORECASE)
+_AGY_SLUG_RE = re.compile(
+    r"\bgemini-(?:\d[a-z0-9.]*(?:-[a-z0-9.]+)+|helium(?:-[a-z0-9.]+)*)\b", re.IGNORECASE
+)
 _AGY_EFFORT_SUFFIX_RE = re.compile(
     r"-(?:none|minimal|low|medium|high|xhigh|max|ultra)$", re.IGNORECASE
 )
 _AGY_NATURAL_RE = re.compile(
-    r"\b(?:gemini[\s_]*(?P<version>\d+(?:\.\d+)?)?[\s_]*)?(?P<family>carbon|argon|flash)\b"
+    r"\b(?:gemini[\s_]*(?P<version>\d+(?:\.\d+)?)?[\s_]*)?(?P<family>neon|helium|hydrogen|carbon)\b"
     r"(?:[\s_-]*v?(?P<post_version>\d+(?:\.\d+)?)\b)?",
     re.IGNORECASE,
 )
 _AGY_OTHER_FAMILY_RE = re.compile(
-    r"\b(?P<flash_lite>flash[\s_-]*lite)\b|\b(?P<family>pro|nano|lite|composer)\b",
+    r"\b(?P<flash_lite>flash[\s_-]*lite)\b|\b(?P<family>pro|nano|lite|flash|composer)\b",
     re.IGNORECASE,
 )
+_AGY_RETIRED_RE = re.compile(r"\bargon\b", re.IGNORECASE)
 _AGY_UNSUPPORTED_EFFORT_RE = re.compile(r"\b(none|minimal|off)\b", re.IGNORECASE)
 _AGY_SIGN_IN_RE = re.compile(r"sign[\s-]*in|log[\s-]*in|authenticat", re.IGNORECASE)
 _AGY_NATURAL_MODELS = {
-    "carbon": ("4", PREFERRED_AGY_MODEL),
-    "argon": ("4", AGY_ARGON_MODEL),
-    "flash": ("3.8", AGY_FLASH_MODEL),
+    "neon": ("4", PREFERRED_AGY_MODEL),
+    "helium": (None, AGY_HELIUM_MODEL),
+    "hydrogen": ("4", AGY_HYDROGEN_MODEL),
+    "carbon": ("4", AGY_CARBON_MODEL),
 }
+_AGY_MODEL_CHOICES = (
+    f"{PREFERRED_AGY_MODEL!r}, {AGY_HELIUM_MODEL!r}, {AGY_HYDROGEN_MODEL!r}, "
+    f"{AGY_CARBON_MODEL!r}, or an exact gemini-* id"
+)
 _CLAUDE_FAMILY_RE = re.compile(
     r"\b(?P<family>fable|opus|sonnet|haiku)"
     r"(?:[\s_-]*(?P<version>\d+(?:[\.-]\d+)*))?\b",
@@ -376,7 +386,7 @@ def discover_agy_models() -> list[str]:
     """Return base model ids from `agy models` when available.
 
     Each model line is `<id>\t<display name>`, and each id carries its effort
-    as a suffix (`gemini-4-argon-high`). Return the ids without that suffix.
+    as a suffix (`gemini-4-neon-high`). Return the ids without that suffix.
     Any other output shape is treated as unavailable rather than guessed.
     """
 
@@ -465,13 +475,12 @@ def resolve_execution_phrase(
     - "grok composer 2.5 high" -> grok / grok-composer-2.5-fast / high
     - "kimi k3" -> kimi / kimi-code/k3 / max
     - "kimi-code/k3 xhigh" -> kimi / kimi-code/k3 / xhigh
+    - "gemini" -> agy / gemini-4-neon / high
+    - "gemini neon medium" -> agy / gemini-4-neon / medium
+    - "gemini-4-neon-xhigh" -> agy / gemini-4-neon / xhigh
+    - "helium xhigh" -> agy / gemini-helium / xhigh
+    - "hydrogen high" -> agy / gemini-4-hydrogen / high
     - "carbon" -> agy / gemini-4-carbon / high
-    - "gemini 4 carbon medium" -> agy / gemini-4-carbon / medium
-    - "gemini-4-carbon-low" -> agy / gemini-4-carbon / low
-    - "argon" -> agy / gemini-4-argon / high
-    - "gemini 4 argon medium" -> agy / gemini-4-argon / medium
-    - "gemini-4-argon-low" -> agy / gemini-4-argon / low
-    - "gemini flash high" -> agy / gemini-3.8-flash / high
 
     The function raises ModelResolutionError when a required value is missing
     or when exact-version-preserving model discovery is impossible. Cursor
@@ -955,9 +964,10 @@ def _validate_kimi_effort(effort: str, raw: str) -> None:
 
 
 def _validate_agy_effort(model: str, effort: str, raw: str) -> None:
-    if effort in _AGY_EFFORTS:
+    allowed = _AGY_CARBON_EFFORTS if model == AGY_CARBON_MODEL else _AGY_EFFORTS
+    if effort in allowed:
         return
-    allowed_text = ", ".join(sorted(_AGY_EFFORTS))
+    allowed_text = ", ".join(sorted(allowed))
     raise ModelResolutionError(
         f"{raw!r} uses effort {effort!r}, but {model!r} in agy supports only: "
         f"{allowed_text}"
@@ -978,8 +988,8 @@ def _resolve_agy_model(
         return candidate, model_source
     gemini_models = ", ".join(m for m in normalized_models if m.startswith("gemini-"))
     hint = (
-        "; Gemini 4 Carbon and Argon in agy need a Google AI Ultra sign-in"
-        if candidate in {PREFERRED_AGY_MODEL, AGY_ARGON_MODEL}
+        "; Gemini 4 Carbon in agy needs a Google AI Ultra sign-in"
+        if candidate == AGY_CARBON_MODEL
         else ""
     )
     raise ModelResolutionError(
@@ -990,6 +1000,11 @@ def _resolve_agy_model(
 
 
 def _extract_agy_model_candidate(lowered: str) -> tuple[str, str]:
+    if _AGY_RETIRED_RE.search(lowered):
+        raise ModelResolutionError(
+            "Gemini 4 Argon is retired and agy no longer runs it; name "
+            f"{_AGY_MODEL_CHOICES}"
+        )
     slug = _AGY_SLUG_RE.search(lowered)
     if slug:
         return _AGY_EFFORT_SUFFIX_RE.sub("", slug.group(0)), "explicit"
@@ -998,8 +1013,7 @@ def _extract_agy_model_candidate(lowered: str) -> tuple[str, str]:
         family = "flash lite" if other.group("flash_lite") else other.group("family")
         raise ModelResolutionError(
             f"{family!r} is not an agy model this resolver routes; name "
-            f"{PREFERRED_AGY_MODEL!r}, {AGY_ARGON_MODEL!r}, {AGY_FLASH_MODEL!r}, "
-            "or an exact gemini-* id"
+            f"{_AGY_MODEL_CHOICES}"
         )
     natural = _AGY_NATURAL_RE.search(lowered)
     if natural:
@@ -1015,9 +1029,8 @@ def _extract_agy_model_candidate(lowered: str) -> tuple[str, str]:
         return model, "explicit"
     if re.search(r"\bgemini[\s_-]*\d", lowered):
         raise ModelResolutionError(
-            "Gemini wording names a version without Carbon, Argon, or Flash; name "
-            f"{PREFERRED_AGY_MODEL!r}, {AGY_ARGON_MODEL!r}, {AGY_FLASH_MODEL!r}, "
-            "or an exact gemini-* id"
+            "Gemini wording names a version without a model name; name "
+            f"{_AGY_MODEL_CHOICES}"
         )
     return PREFERRED_AGY_MODEL, "default"
 

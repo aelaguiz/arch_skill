@@ -1,7 +1,7 @@
 interface:
   display_name: "Model Eval"
-  short_description: "Back-test a new model and update model-routing"
-  default_prompt: "Use $model-eval to evaluate the new model for our helper work: work out what its arrival asks, run only the new model on the last back-test's tasks, have blind judges chosen for the comparison score its answers beside the stored ones, and update model-routing from what holds up."
+  short_description: "Set model-routing from published benchmarks"
+  default_prompt: "Use $model-eval to update model-routing for the new model: read the published benchmarks for it at every thinking level, change the rows they support, record the scores with their date, level and tester, and check that fresh agents pick what the table now says. Back-test on our own helper tasks only for work no benchmark covers."
 
 policy:
   allow_implicit_invocation: false
