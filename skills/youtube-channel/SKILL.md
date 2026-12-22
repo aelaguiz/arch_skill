@@ -48,7 +48,7 @@ python3 "{baseDir}/scripts/yt.py" upload video.mp4 --title "..." --description-f
   --captions captions.vtt:en --playlist PL... --wait
 ```
 
-Check the result with `yt.py video <id>` (processing state, file size and shape, captions, settings). Once the owner says yes, `update <id> --privacy public`, or `--publish-at 2026-11-01T15:00:00Z` to schedule (the helper keeps a scheduled video private until then, as YouTube requires).
+Check the result with `yt.py video <id>` (processing state, file size and shape, captions, settings). Once the owner says yes and the video has its passed check against the social guide (`social_guide.py` in PS Brain writes it), `update <id> --privacy public`, or `--publish-at 2026-11-01T15:00:00Z` to schedule (the helper keeps a scheduled video private until then, as YouTube requires).
 
 An API upload ignores the defaults set in Studio for new uploads, so say on every upload what the video should carry: category, languages, the disclosure flags, the playlist. Two limits come from the channel itself: until it is phone-verified (`whoami` says whether videos over 15 minutes are allowed), a longer video is accepted and then rejected in processing, and custom thumbnails are refused.
 
