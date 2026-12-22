@@ -38,4 +38,4 @@ Kinds have four to six tasks each, so a kind's row shows a direction, not a verd
 
 Before the router moves any kind of work, read that kind's misleading cases: the answers, both judges' reasons, and the brief. `backtest/cases.md` in the last run shows the form. The cases show what the lower setting skipped. If what it skipped is something the parent would catch on reading, the step down may still hold. If it is the one thing the task existed to find, it doesn't.
 
-The last run's numbers are in `model-routing`'s `references/evidence.md`, which you will rewrite. For a new version of a model, the closest comparison is that file's row for the setting it would replace.
+The last run's numbers are in `model-routing`'s `references/evidence.md`, where yours go too, dated. For a new version of a model, the closest comparison is that file's row for the setting it would replace.

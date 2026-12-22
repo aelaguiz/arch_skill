@@ -166,7 +166,7 @@ In JSONL each remote hit carries `machine`, and a saved search hit also carries 
 - `child_usage_attributed` records are never returned; they are accounting.
 - `agy` reads each conversation's transcript and takes its title, project
   folder, and parent conversation from `conversation_summaries.db`. Prompts
-  have agy's `<USER_REQUEST>` wrapper removed. `search` also matches Argon's
+  have agy's `<USER_REQUEST>` wrapper removed. `search` also matches the model's
   replies (`message`), its reasoning (`thinking`), tool calls including
   subagent briefs (`tool_call`), tool output (`tool_output`), and system
   messages (`system`). A subagent result names its parent conversation in

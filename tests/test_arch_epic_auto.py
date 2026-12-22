@@ -509,29 +509,39 @@ class ArchEpicAutoModeTests(unittest.TestCase):
 
     AGY_MODELS_OUTPUT = (
         "Fetching available models...\n"
-        "gemini-4-carbon-medium\tGemini 4 Carbon (Medium)\n"
-        "gemini-4-carbon-high\tGemini 4 Carbon (High)\n"
-        "gemini-4-carbon-low\tGemini 4 Carbon (Low)\n"
-        "gemini-4-argon-medium\tGemini 4 Argon (Medium)\n"
-        "gemini-4-argon-high\tGemini 4 Argon (High)\n"
-        "gemini-4-argon-low\tGemini 4 Argon (Low)\n"
-        "gemini-3.8-flash-high\tGemini 3.8 Flash (High)\n"
-        "gemini-3.8-flash-medium\tGemini 3.8 Flash (Medium)\n"
-        "gemini-3.8-flash-low\tGemini 3.8 Flash (Low)\n"
+        "gemini-4-neon-high\tGemini Neon (High)\n"
+        "gemini-4-neon-xhigh\tGemini Neon (XHigh)\n"
+        "gemini-4-neon-medium\tGemini Neon (Medium)\n"
+        "gemini-4-neon-low\tGemini Neon (Low)\n"
+        "gemini-4-carbon-medium\tGemini Carbon (Medium)\n"
+        "gemini-4-carbon-high\tGemini Carbon (High)\n"
+        "gemini-4-carbon-low\tGemini Carbon (Low)\n"
+        "gemini-helium-high\tGemini Helium (High)\n"
+        "gemini-helium-xhigh\tGemini Helium (XHigh)\n"
+        "gemini-4-hydrogen-high\tGemini Hydrogen (High)\n"
         "claude-opus-5-5-high\tClaude Opus 5.5 (High)\n"
         "gpt-oss-120b-medium\tGPT-OSS 120B (Medium)\n"
     )
-    AGY_CATALOG = ["gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon"]
+    AGY_CATALOG = [
+        "gemini-4-carbon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "gemini-helium",
+    ]
 
-    def test_agy_carbon_and_argon_default_to_high_with_preference_provenance(self):
+    def test_agy_models_default_to_high_with_preference_provenance(self):
         for phrase, expected_model in (
+            ("gemini", "gemini-4-neon"),
+            ("agy", "gemini-4-neon"),
+            ("Antigravity", "gemini-4-neon"),
+            ("neon", "gemini-4-neon"),
+            ("Gemini Neon", "gemini-4-neon"),
+            ("Gemini 4 Neon", "gemini-4-neon"),
+            ("helium", "gemini-helium"),
+            ("Gemini Helium", "gemini-helium"),
+            ("gemini-helium", "gemini-helium"),
+            ("hydrogen", "gemini-4-hydrogen"),
             ("carbon", "gemini-4-carbon"),
-            ("Gemini 4 Carbon", "gemini-4-carbon"),
-            ("gemini", "gemini-4-carbon"),
-            ("agy", "gemini-4-carbon"),
-            ("Antigravity", "gemini-4-carbon"),
-            ("argon", "gemini-4-argon"),
-            ("Gemini 4 Argon", "gemini-4-argon"),
         ):
             with self.subTest(phrase=phrase):
                 resolved = self.model_resolution.resolve_execution_phrase(
@@ -545,19 +555,16 @@ class ArchEpicAutoModeTests(unittest.TestCase):
 
     def test_agy_preserves_explicit_model_and_effort(self):
         cases = [
-            ("carbon low", "gemini-4-carbon", "low"),
+            ("neon low", "gemini-4-neon", "low"),
+            ("Gemini 4 Neon medium", "gemini-4-neon", "medium"),
+            ("gemini-4-neon-xhigh", "gemini-4-neon", "xhigh"),
+            ("gemini-4-neon high", "gemini-4-neon", "high"),
+            ("antigravity agent neon high", "gemini-4-neon", "high"),
+            ("helium xhigh", "gemini-helium", "xhigh"),
+            ("gemini-helium-xhigh", "gemini-helium", "xhigh"),
+            ("gemini-helium xhigh", "gemini-helium", "xhigh"),
+            ("Gemini Hydrogen high", "gemini-4-hydrogen", "high"),
             ("Gemini 4 Carbon medium", "gemini-4-carbon", "medium"),
-            ("gemini-4-carbon-low", "gemini-4-carbon", "low"),
-            ("gemini-4-carbon high", "gemini-4-carbon", "high"),
-            ("antigravity agent carbon high", "gemini-4-carbon", "high"),
-            ("argon low", "gemini-4-argon", "low"),
-            ("Gemini 4 Argon medium", "gemini-4-argon", "medium"),
-            ("gemini-4-argon-low", "gemini-4-argon", "low"),
-            ("gemini-4-argon high", "gemini-4-argon", "high"),
-            ("gemini flash medium", "gemini-3.8-flash", "medium"),
-            ("Gemini 3.8 Flash low", "gemini-3.8-flash", "low"),
-            ("gemini-3.8-flash-high", "gemini-3.8-flash", "high"),
-            ("antigravity agent argon high", "gemini-4-argon", "high"),
         ]
         for phrase, model, effort in cases:
             with self.subTest(phrase=phrase):
@@ -570,20 +577,17 @@ class ArchEpicAutoModeTests(unittest.TestCase):
                 self.assertEqual(resolved.effort, effort)
                 self.assertEqual(resolved.effort_source, "explicit")
 
-    def test_agy_rejects_efforts_argon_does_not_offer(self):
-        for phrase in (
-            "carbon xhigh",
-            "carbon max",
-            "gemini-4-carbon-xhigh",
-            "argon xhigh",
-            "argon max",
-            "gemini ultra",
-            "gemini-4-argon-xhigh",
+    def test_agy_rejects_efforts_a_model_does_not_offer(self):
+        for phrase, allowed in (
+            ("carbon xhigh", "supports only: high, low, medium$"),
+            ("gemini-4-carbon-xhigh", "supports only: high, low, medium$"),
+            ("neon max", "supports only: high, low, medium, xhigh$"),
+            ("helium max", "supports only: high, low, medium, xhigh$"),
+            ("gemini ultra", "supports only: high, low, medium, xhigh$"),
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(
-                    self.model_resolution.ModelResolutionError,
-                    "supports only: high, low, medium",
+                    self.model_resolution.ModelResolutionError, allowed
                 ):
                     self.model_resolution.resolve_execution_phrase(
                         phrase,
@@ -592,14 +596,14 @@ class ArchEpicAutoModeTests(unittest.TestCase):
 
     def test_agy_refuses_unlisted_or_rewritten_gemini_identity(self):
         for phrase, message in (
-            ("gemini 4.5 carbon high", "unsupported version '4.5'"),
-            ("gemini 4.5 argon high", "unsupported version '4.5'"),
-            ("gemini 3 flash high", "unsupported version '3'"),
+            ("gemini 4.5 neon high", "unsupported version '4.5'"),
+            ("gemini 4.5 helium high", "unsupported version '4.5'"),
+            ("gemini 3 flash high", "is not an agy model"),
             ("gemini 3 pro high", "is not an agy model"),
             ("gemini pro high", "is not an agy model"),
             ("gemini flash lite low", "is not an agy model"),
             ("gemini nano", "is not an agy model"),
-            ("gemini 3 high", "without Carbon, Argon, or Flash"),
+            ("gemini 3 high", "without a model name"),
             ("gemini-9-nope high", "did not match an available agy model id"),
         ):
             with self.subTest(phrase=phrase):
@@ -612,24 +616,32 @@ class ArchEpicAutoModeTests(unittest.TestCase):
                         agy_models=self.AGY_CATALOG,
                     )
 
-    def test_agy_catalog_without_carbon_or_argon_names_the_ultra_requirement(self):
-        for phrase in ("carbon high", "argon high"):
+    def test_agy_refuses_retired_argon_instead_of_running_carbon(self):
+        for phrase in ("argon", "Gemini 4 Argon medium", "gemini-4-argon-high"):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(
-                    self.model_resolution.ModelResolutionError,
-                    "Google AI Ultra",
+                    self.model_resolution.ModelResolutionError, "Argon is retired"
                 ):
                     self.model_resolution.resolve_execution_phrase(
-                        phrase,
-                        agy_models=["gemini-3.8-flash"],
+                        phrase, agy_models=self.AGY_CATALOG
                     )
+
+    def test_agy_catalog_without_carbon_names_the_ultra_requirement(self):
+        with self.assertRaisesRegex(
+            self.model_resolution.ModelResolutionError,
+            "Google AI Ultra",
+        ):
+            self.model_resolution.resolve_execution_phrase(
+                "carbon high",
+                agy_models=["gemini-4-neon"],
+            )
 
     def test_agy_mixed_provider_phrases_fail_loud(self):
         for phrase in (
             "agy opus high",
-            "argon claude-opus-5-5 high",
+            "neon claude-opus-5-5 high",
             "agy gpt-oss-120b medium",
-            "cursor agent argon",
+            "cursor agent neon",
             "gemini and kimi k3 high",
         ):
             with self.subTest(phrase=phrase):
@@ -648,7 +660,7 @@ class ArchEpicAutoModeTests(unittest.TestCase):
             "multiple distinct effort levels",
         ):
             self.model_resolution.resolve_execution_phrase(
-                "argon low high",
+                "neon low high",
                 agy_models=self.AGY_CATALOG,
             )
 
@@ -664,9 +676,10 @@ class ArchEpicAutoModeTests(unittest.TestCase):
             self.model_resolution.parse_agy_models(self.AGY_MODELS_OUTPUT),
             [
                 "claude-opus-5-5",
-                "gemini-3.8-flash",
-                "gemini-4-argon",
                 "gemini-4-carbon",
+                "gemini-4-hydrogen",
+                "gemini-4-neon",
+                "gemini-helium",
                 "gpt-oss-120b",
             ],
         )
@@ -683,7 +696,7 @@ class ArchEpicAutoModeTests(unittest.TestCase):
             return_value=mock.Mock(returncode=0, stdout=self.AGY_MODELS_OUTPUT),
         ) as run:
             models = self.model_resolution.discover_agy_models()
-        self.assertIn("gemini-4-argon", models)
+        self.assertIn("gemini-4-neon", models)
         self.assertEqual(run.call_args.args[0], ["agy", "models"])
 
         with mock.patch.object(
@@ -701,8 +714,8 @@ class ArchEpicAutoModeTests(unittest.TestCase):
             self.assertEqual(self.model_resolution.discover_agy_models(), [])
 
     def test_agy_version_after_the_model_name_is_checked_not_dropped(self):
-        for phrase in ("argon 4.5 high", "argon 5 high", "gemini argon 4.5 medium",
-                       "argon v5", "gemini flash 4"):
+        for phrase in ("neon 4.5 high", "neon 5 high", "gemini neon 4.5 medium",
+                       "neon v5", "helium 4"):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(
                     self.model_resolution.ModelResolutionError,
@@ -711,8 +724,8 @@ class ArchEpicAutoModeTests(unittest.TestCase):
                     self.model_resolution.resolve_execution_phrase(
                         phrase, agy_models=self.AGY_CATALOG
                     )
-        for phrase, model in (("argon 4 high", "gemini-4-argon"),
-                              ("gemini flash 3.8 low", "gemini-3.8-flash")):
+        for phrase, model in (("neon 4 high", "gemini-4-neon"),
+                              ("gemini hydrogen 4 low", "gemini-4-hydrogen")):
             with self.subTest(phrase=phrase):
                 resolved = self.model_resolution.resolve_execution_phrase(
                     phrase, agy_models=self.AGY_CATALOG
@@ -721,12 +734,12 @@ class ArchEpicAutoModeTests(unittest.TestCase):
 
     def test_agy_rejects_other_model_names_and_unoffered_effort_words(self):
         for phrase, message in (
-            ("gemini 4 argon pro", "'pro' is not an agy model"),
+            ("gemini 4 neon pro", "'pro' is not an agy model"),
             ("agy composer", "'composer' is not an agy model"),
-            ("argon composer 2.5", "'composer' is not an agy model"),
-            ("argon minimal", "names effort 'minimal'"),
-            ("gemini-4-argon-none", "names effort 'none'"),
-            ("argon off", "names effort 'off'"),
+            ("neon composer 2.5", "'composer' is not an agy model"),
+            ("neon minimal", "names effort 'minimal'"),
+            ("gemini-4-neon-none", "names effort 'none'"),
+            ("neon off", "names effort 'off'"),
         ):
             with self.subTest(phrase=phrase):
                 with self.assertRaisesRegex(
@@ -752,17 +765,17 @@ class ArchEpicAutoModeTests(unittest.TestCase):
             with self.assertRaisesRegex(
                 self.model_resolution.ModelResolutionError, "not signed in"
             ):
-                self.model_resolution.resolve_execution_phrase("argon high")
+                self.model_resolution.resolve_execution_phrase("neon high")
             with self.assertRaisesRegex(
                 self.model_resolution.ModelResolutionError, "not signed in"
             ):
-                self.model_resolution.check_agy_ready("gemini-4-argon")
+                self.model_resolution.check_agy_ready("gemini-4-neon")
 
     def test_agy_readiness_requires_the_model_in_a_readable_catalog(self):
         listed = mock.Mock(returncode=0, stdout=self.AGY_MODELS_OUTPUT)
-        flash_only = mock.Mock(
+        carbon_only = mock.Mock(
             returncode=0,
-            stdout="gemini-3.8-flash-high\tGemini 3.8 Flash (High)\n",
+            stdout="gemini-4-carbon-high\tGemini Carbon (High)\n",
         )
         with mock.patch.object(
             self.model_resolution.shutil, "which", return_value="/usr/local/bin/agy"
@@ -770,20 +783,20 @@ class ArchEpicAutoModeTests(unittest.TestCase):
             with mock.patch.object(
                 self.model_resolution.subprocess, "run", return_value=listed
             ):
-                self.model_resolution.check_agy_ready("gemini-4-argon")
+                self.model_resolution.check_agy_ready("gemini-4-neon")
             with mock.patch.object(
-                self.model_resolution.subprocess, "run", return_value=flash_only
+                self.model_resolution.subprocess, "run", return_value=carbon_only
             ):
                 with self.assertRaisesRegex(
                     self.model_resolution.ModelResolutionError,
-                    "does not list 'gemini-4-argon'",
+                    "does not list 'gemini-4-neon'",
                 ):
-                    self.model_resolution.check_agy_ready("gemini-4-argon")
+                    self.model_resolution.check_agy_ready("gemini-4-neon")
 
     def test_shared_agy_cli_primitives_are_canonical(self):
         self.assertEqual(
-            self.model_resolution.agy_model_args("gemini-4-argon", "high"),
-            ["--model", "gemini-4-argon", "--effort", "high"],
+            self.model_resolution.agy_model_args("gemini-4-neon", "high"),
+            ["--model", "gemini-4-neon", "--effort", "high"],
         )
         self.assertEqual(
             self.model_resolution.agy_prompt_arg("--model looks like a flag"),
@@ -803,8 +816,8 @@ class ArchEpicAutoModeTests(unittest.TestCase):
     def test_role_policy_threads_agy_catalog_and_same_as(self):
         policy = self.model_resolution.resolve_role_execution_policy(
             {
-                "epic_planner": "argon",
-                "implementation_worker": "gemini flash medium",
+                "epic_planner": "neon",
+                "implementation_worker": "helium xhigh",
                 "critic": "same as epic_planner",
             },
             agy_models=self.AGY_CATALOG,
@@ -813,7 +826,7 @@ class ArchEpicAutoModeTests(unittest.TestCase):
         self.assertEqual(policy["roles"]["epic_planner"]["effort"], "high")
         self.assertEqual(
             policy["roles"]["implementation_worker"]["model"],
-            "gemini-3.8-flash",
+            "gemini-helium",
         )
         self.assertEqual(policy["roles"]["critic"]["source"], "same_as:epic_planner")
 
@@ -2380,27 +2393,27 @@ class ArchEpicAgyRunnerTests(unittest.TestCase):
                     return self.runner._policy_from_file(policy_path)
 
             roles = {
-                "epic_planner": "argon",
-                "implementation_worker": "gemini flash medium",
+                "epic_planner": "carbon",
+                "implementation_worker": "helium high",
                 "critic": "same as epic_planner",
             }
-            policy = load(roles, ["gemini-3.8-flash", "gemini-4-argon"])
+            policy = load(roles, ["gemini-helium", "gemini-4-carbon"])
             stderr = io.StringIO()
             with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit):
-                load(roles, ["gemini-3.8-flash"])
+                load(roles, ["gemini-helium"])
 
         planner = policy["roles"]["epic_planner"]
         self.assertEqual(
             (planner["runtime"], planner["model"], planner["effort"]),
-            ("agy", "gemini-4-argon", "high"),
+            ("agy", "gemini-4-carbon", "high"),
         )
         self.assertEqual(planner["effort_source"], "preference_default")
         self.assertEqual(
             policy["roles"]["implementation_worker"]["model"],
-            "gemini-3.8-flash",
+            "gemini-helium",
         )
         self.assertEqual(policy["roles"]["critic"]["source"], "same_as:epic_planner")
-        self.assertEqual(policy["roles"]["critic"]["model"], "gemini-4-argon")
+        self.assertEqual(policy["roles"]["critic"]["model"], "gemini-4-carbon")
         self.assertIn("Google AI Ultra", stderr.getvalue())
 
 

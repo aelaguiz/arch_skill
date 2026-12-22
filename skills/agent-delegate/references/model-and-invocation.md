@@ -9,7 +9,7 @@ the result.
 Use it to resolve what the user meant by "Claude", "Codex",
 "Cursor Agent", "Grok", "Kimi", "fable 5.1 high", "opus high", "gpt-6.2-sol xhigh",
 "luna xhigh", "terra high", "fugu high", "fugu-ultra xhigh",
-"composer-2.5-fast", "grok-4.6", "kimi k3", "carbon high", "argon high", "gemini flash", or
+"composer-2.5-fast", "grok-4.6", "kimi k3", "neon high", "helium xhigh", or
 similar phrasing, and to run the
 selected worker subprocess or explicit parallel group of worker subprocesses.
 Fresh-resumable is the default: new children start cold but capture a session
@@ -37,7 +37,7 @@ Every delegation child needs:
 - `effort` - the reasoning effort level, or the previous session effort when a
   resume intentionally reuses it.
 
-With no model or level named, choose both with `$model-routing`. Kimi and agy lanes keep their harness defaults (`kimi-code/k3` at `max`, `gemini-4-carbon` at `high`).
+With no model or level named, choose both with `$model-routing`. Kimi and agy lanes keep their harness defaults (`kimi-code/k3` at `max`, `gemini-4-neon` at `high`).
 
 Resume mode also needs either:
 
@@ -111,8 +111,9 @@ Infer runtime only when the user's wording makes it unambiguous:
 - `kimi`, `kimi code`, `kimi k3`, `k3`, or `moonshot` implies `runtime=kimi`.
   An omitted Kimi model resolves to `kimi-code/k3`; an omitted Kimi effort
   resolves to `max` and is reported as a model default.
-- `agy`, `antigravity`, `gemini`, `carbon`, `argon`, or an exact `gemini-*` id implies
-  `runtime=agy`. An omitted agy model resolves to `gemini-4-carbon`; an omitted
+- `agy`, `antigravity`, `gemini`, `neon`, `helium`, `hydrogen`, `carbon`, or an exact
+  `gemini-*` id implies
+  `runtime=agy`. An omitted agy model resolves to `gemini-4-neon`; an omitted
   agy effort resolves to `high` and is reported as a preference default.
   "Antigravity agent" names agy, not Cursor Agent; only the word `cursor`
   selects Cursor Agent beside an agy word, and that phrase then fails as mixed.
@@ -132,7 +133,7 @@ Infer runtime only when the user's wording makes it unambiguous:
   Kimi effort is the deliberate `max` model default; omitted agy effort is the
   deliberate `high` preference default.
 
-With no model or level named, choose both with `$model-routing`. Kimi and agy lanes keep their harness defaults (`kimi-code/k3` at `max`, `gemini-4-carbon` at `high`). When a caller passes neither on a Codex lane, the resolver's last resort on a Codex lane is `gpt-6.2-sol` at `xhigh`, reported with `model_source=default` and `effort_source=preference_default`. Do not default the runtime itself.
+With no model or level named, choose both with `$model-routing`. Kimi and agy lanes keep their harness defaults (`kimi-code/k3` at `max`, `gemini-4-neon` at `high`). When a caller passes neither on a Codex lane, the resolver's last resort on a Codex lane is `gpt-6.2-sol` at `xhigh`, reported with `model_source=default` and `effort_source=preference_default`. Do not default the runtime itself.
 
 ## Model Phrase Resolution
 
@@ -178,22 +179,22 @@ Treat model text as intent, not a loose alias:
   auto-resolve older Kimi-for-coding/K2.7 aliases in this K3 contract, and do
   not pass another provider's model id to Kimi. When availability matters,
   inspect the top-level `.models` keys from `kimi provider list --json`.
-- For agy, bare `agy`, `antigravity`, `gemini`, and `carbon`, natural
-  `gemini 4 carbon`, and the exact id `gemini-4-carbon` resolve to
-  `gemini-4-carbon`. `argon`, `gemini 4 argon`, and `gemini-4-argon` resolve to
-  `gemini-4-argon`. `gemini flash`, `gemini 3.8 flash`, or `gemini-3.8-flash`
-  resolves to `gemini-3.8-flash`, and only when Flash is named. A baked effort
-  suffix such as `gemini-4-carbon-medium` reads as model `gemini-4-carbon` plus
-  effort `medium`. A natural version the catalog does not have, such as `gemini 4.5 carbon`, `gemini 4.5 argon`, or `gemini 3 flash`, or a Gemini version with neither
-  Carbon, Argon, nor Flash, such as `gemini 2.5 pro`, fails; never rewrite it. Only
-  Gemini models run through agy: use Claude Code for Opus and Sonnet. GPT-OSS is unsupported. Before the first agy launch, run `agy models`. If it says to sign in, stop and
-  report that agy is signed out: a signed-out headless agy run opens the
-  Google sign-in page in the user's browser. Each model line is `<id-with-effort-suffix>\t<display name>`,
-  and the base id is the id without its `-low`, `-medium`, or `-high` suffix.
-  Carbon and Argon need a Google AI Ultra sign-in, so a machine without one will not
-  list them. If the catalog lists models but not the requested one, fail and
-  name the sign-in as the likely cause; never substitute Flash or another
-  provider.
+- For agy, bare `agy`, `antigravity`, `gemini`, and `neon`, natural
+  `gemini neon`, and the exact id `gemini-4-neon` resolve to `gemini-4-neon`.
+  `helium` resolves to `gemini-helium`, `hydrogen` to `gemini-4-hydrogen`, and
+  `carbon` to `gemini-4-carbon`, each only when named. `argon` fails: it is
+  retired, and agy no longer runs it. A baked effort suffix such as
+  `gemini-4-neon-medium` reads as model plus effort. A natural version the
+  catalog does not have, such as `gemini 4.5 neon`, or a Gemini version with
+  none of those names, such as `gemini 2.5 pro`, fails; never rewrite it. Only
+  Gemini models run through agy: use Claude Code for Opus and Sonnet. GPT-OSS
+  is unsupported. Before the first agy launch, run `agy models`. If it says to
+  sign in, stop and report that agy is signed out: a signed-out headless agy
+  run opens the Google sign-in page in the user's browser. Each model line is
+  `<id-with-effort-suffix>\t<display name>`, and the base id is the id without
+  its `-low`, `-medium`, `-high`, or `-xhigh` suffix. If the catalog lists
+  models but not the requested one, fail and name the sign-in as the likely
+  cause; never substitute another Gemini model or another provider.
 - Do not run paid trial prompts to discover whether a Claude model exists. Use
   the CLI help/config surface when available; otherwise ask.
 
@@ -210,10 +211,10 @@ Fugu Ultra xhigh -> runtime=codex, model=fugu-ultra, codex_profile=fugu-ultra, e
 Grok Build high -> runtime=grok, model=grok-4.6, effort=high
 Kimi K3 high -> runtime=kimi, model=kimi-code/k3, effort=high
 Kimi -> runtime=kimi, model=kimi-code/k3, effort=max, effort_source=model_default
-Carbon high -> runtime=agy, model=gemini-4-carbon, effort=high
-Argon high -> runtime=agy, model=gemini-4-argon, effort=high
-Gemini -> runtime=agy, model=gemini-4-carbon, effort=high, model_source=default, effort_source=preference_default
-Gemini Flash medium -> runtime=agy, model=gemini-3.8-flash, effort=medium
+Neon high -> runtime=agy, model=gemini-4-neon, effort=high
+Helium xhigh -> runtime=agy, model=gemini-helium, effort=xhigh
+Gemini -> runtime=agy, model=gemini-4-neon, effort=high, model_source=default, effort_source=preference_default
+Carbon medium -> runtime=agy, model=gemini-4-carbon, effort=medium
 agy opus high -> fail: names Claude and agy; Opus runs through Claude Code
 ```
 
@@ -249,13 +250,12 @@ verification, blockers, session metadata, and run directories.
   `KIMI_MODEL_THINKING_EFFORT=<level>`; Kimi has no `--effort` flag. Preserve an
   explicit `medium` or `xhigh` verbatim as a forced override, but never select
   either by default or inference and never remap one effort to another.
-- agy's Gemini models accept `low`, `medium`, and `high` via `--effort`, and
-  an omitted effort resolves to `high` with
-  `effort_source=preference_default`. `xhigh`, `max`, and `ultra` fail before
-  launch; agy's generic help lists more effort words, but its catalog offers
-  only those three per Gemini model. Pass the base id with `--model` and the
-  effort with `--effort`, even when the user named a baked id such as
-  `gemini-4-carbon-high`.
+- agy's Neon, Helium, and Hydrogen accept `low`, `medium`, `high`, and `xhigh`
+  via `--effort`; Carbon stops at `high`. An omitted effort resolves to `high`
+  with `effort_source=preference_default`. `max` and `ultra` fail before
+  launch; agy's generic help lists more effort words than its catalog offers.
+  Pass the base id with `--model` and the effort with `--effort`, even when the
+  user named a baked id such as `gemini-4-neon-high`.
 - Cursor Agent does not expose a separate `--effort` flag in the local CLI.
   Store effort as `encoded-in-model` and pass only
   `--model "composer-2.5-fast"`.
