@@ -680,6 +680,47 @@ class AgentHistoryScriptTests(unittest.TestCase):
             self.assertEqual(search.returncode, 0, search.stderr)
             self.assertIn("No, that is wrong", search.stdout)
 
+    def test_search_finds_the_same_rows_with_and_without_ripgrep(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "project"
+            project.mkdir()
+            texts = ['He said read the "menu" first', "Le café\nEst fermé", "READ THE manual", "nothing here"]
+            stamp = {"timestamp": now_iso()}
+            claude = [
+                {"type": "assistant", "sessionId": "s", "cwd": str(project), **stamp, "message": {"role": "assistant", "content": text}}
+                for text in texts
+            ]
+            claude[-1]["message"]["content"] = [{"type": "tool_use", "name": "Bash", "input": {"command": "ls"}}]
+            write_jsonl(root / "claude" / "projects" / "p" / "s.jsonl", claude)
+            rollout = root / "codex" / "sessions" / "2026" / "05" / "02" / "rollout-2026-05-02T10-00-00-t.jsonl"
+            write_jsonl(
+                rollout,
+                [{**stamp, "type": "session_meta", "payload": {"id": "t", "cwd": str(project)}}]
+                + [{**stamp, "type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"text": text}]}} for text in texts],
+            )
+            with rollout.open("a", encoding="utf-8") as handle:
+                handle.write('{"timestamp": "2020-01-01T00:00:00Z", "type": read the BROKEN line from another day\n')
+            no_rg = "import shutil, sys; shutil.which = lambda *a, **k: None; import agent_history; sys.exit(agent_history.main(sys.argv[1:]))"
+            # Each term, and how many Claude and Codex rows hold it.
+            for term, in_claude, in_codex in [
+                ("read the", 2, 2), ('the "menu', 1, 1), ("café", 1, 1), ("fermé", 1, 1), ("tool_use bash", 1, 0), ('"', 2, 1), ("absent", 0, 0),
+            ]:
+                for runtime, expected in (("claude", in_claude), ("codex", in_codex)):
+                    found = []
+                    for command in ([str(SCRIPT)], ["-c", no_rg]):
+                        done = subprocess.run(
+                            [sys.executable, *command, "search", "--runtime", runtime, "--cwd", str(project),
+                             f"--{runtime}-home", str(root / runtime), "--output-root", str(root), term],
+                            cwd=SCRIPT.parent, text=True, capture_output=True, check=False,
+                        )
+                        self.assertEqual(done.returncode, 0, done.stderr)
+                        run_dir = self.extract_run_dir(done.stdout)
+                        found.append([json.loads(line)["text"] for line in (run_dir / "results.jsonl").read_text().splitlines()])
+                        self.assertEqual((run_dir / "errors.jsonl").read_text(), "", "a line from another day was decoded")
+                    self.assertEqual(found[0], found[1], (term, runtime))
+                    self.assertEqual(len(found[0]), expected, (term, runtime, found[0]))
+
     def test_current_project_scope_filters_other_project(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

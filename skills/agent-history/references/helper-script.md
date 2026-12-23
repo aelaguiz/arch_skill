@@ -12,7 +12,10 @@ evidence, and writes the answer.
 ## Dependency Model
 
 The helper is self-contained Python and uses only the standard library. It has
-no runtime package dependencies.
+no runtime package dependencies. When `rg` is installed it finds the lines a
+Claude or Codex search could use, so only those are decoded. A search by words
+over a busy day costs seconds that way. `--regex` still decodes every line in the
+time window, so search for a plain phrase from it first when one will do.
 
 Run it from the skill's own folder:
 
