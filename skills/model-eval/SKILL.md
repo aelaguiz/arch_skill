@@ -97,7 +97,7 @@ Every setting is written once, in the table in `model-routing`'s `SKILL.md`. Aro
 - `references/weaknesses.md` gets a row for a new model when a score or a run shows a weakness, and a new version starts from its family's row.
 - `references/evidence.md` is our own runs. Add to it only when you ran something.
 
-Read the teaching sections again too, since a new model can make one untrue: when Opus 5.6 turned out flat from low to high on code, "What a thinking level buys" and "Step up on a miss" had to say so. A model that leaves the table goes into "What stays off the table" with its reason, or the next agent will wonder and use it. Build anything new with `$intuition-building` and `$skill-authoring`.
+Read the teaching sections again too, in `../model-routing/SKILL.md` and `../model-routing/references/why.md`, since a new model can make one untrue: when Opus 5.6 turned out flat from low to high on code, "What a thinking level buys" and "Step up on a miss" had to say so. A model that leaves the table goes into "What stays off the table" with its reason, or the next agent will wonder and use it. Build anything new with `$intuition-building` and `$skill-authoring`.
 
 Then find what follows the router: search arch_skill for the old pick's model id, because other skills pin a helper or name a default, and `skills/_shared/model_resolution.py` turns a phrase like "helium xhigh" into a launch. Check that each new setting really starts, with the command the router gives, on a small job with a right answer. A model on a benchmark may not be one our sign-ins can run.
 

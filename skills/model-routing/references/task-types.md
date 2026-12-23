@@ -36,7 +36,7 @@ A row is firm when a benchmark tests that work on these versions at these levels
 
 **Technical plan or system design. A carry-over.** No benchmark. On two real plans of ours, scored on 21 things the real ones got wrong, Astra 6.2 at xhigh did best, Sol 6.2 at high came within two points at a fifth of the cost, and Opus 5.5 at high was last or tied for last. For a plan that crosses a server, an app and a deploy, get a second one from Astra 6.3 at xhigh.
 
-**Check in on running work. A carry-over.** Our 20 saved check-ins, in "Which reviews need deep thinking".
+**Check in on running work. A carry-over.** Our 20 saved check-ins, in "Which reviews need deep thinking" in [why.md](why.md).
 
 ## Words, pictures and sound
 
