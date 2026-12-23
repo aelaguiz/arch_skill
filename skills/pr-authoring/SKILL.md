@@ -90,10 +90,11 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
   (`$how-much-to-test` says which do, where the workspace has it), include a QA
   Test Plan as well: what someone else still has to check, and what can show it. Whoever reads it books people and devices from your
   words, and the change waits for them, so start from what you have already
-  shown. A test that runs the real screen or the real server, fails on the old
+  shown. A check that runs the real screen or the real server, fails on the old
   code and passes on yours has settled its question, and a tester repeating it
-  on a phone learns nothing new. Name those tests. The plan is the rest:
-  whatever a person will see that no such test covers, and whatever the tests
+  on a phone learns nothing new. Say what you ran and what it showed. It counts
+  the same when you've since deleted it. The plan is the rest:
+  whatever a person will see that no such check covers, and whatever the checks
   had to pretend, such as how the app starts, a slow or lost connection, a
   purchase sheet, a push, the keyboard, an animation, or a flow of new screens
   nobody has walked together. Write that as numbered steps on a real build
@@ -113,14 +114,16 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
   failure, then the same steps with the fix and the observed correct
   behavior, naming the commit or build on both sides. The pair is the proof
   that the fix fixes the bug rather than a theory about it. Reproduce it where
-  the fault lives. A test that fails on the old commit and passes on yours is
-  the whole pair when it runs the code at fault for real. A fault that only a
-  device, its operating system or a store can show needs a build on a device.
+  the fault lives. A check that fails on the old commit and passes on yours is
+  the whole pair when it runs the code at fault for real. Writing it down here
+  is the proof, so the check itself can go. Whether it stays as an automated
+  test is a separate question, which `$how-much-to-test` answers where the
+  workspace has it. A fault that only a device, its operating system or a store
+  can show needs a build on a device.
   Compressed triggers, seeded state, and direct entry at the failing step are
   encouraged over soaks and full-journey replays; name the compression so the
-  reader knows why it is equally valid. Write `not attempted because <blocking
-  fact>` plus the substituting evidence only when reproduction was genuinely
-  impossible; "low value", "obvious", and time pressure are not blocking facts.
+  reader knows why it is equally valid. If you couldn't make the bug happen,
+  say why, and what you're going on instead.
 - Do not turn the final answer into "here is the PR text." The final answer is a publication receipt plus any real caveats.
 
 ## First move
