@@ -14,11 +14,13 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import hashlib
 import json
 import os
 import re
 import shlex
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -26,7 +28,7 @@ import tempfile
 import urllib.parse
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 import history_fleet
 
@@ -87,6 +89,8 @@ class RunContext:
     agy_homes: list[Path] = field(default_factory=list)
     claude_homes: list[Path] = field(default_factory=list)
     codex_homes: list[Path] = field(default_factory=list)
+    # A search's words, for passing over transcript lines that cannot match.
+    words: list[bytes] | None = None
 
 
 @dataclass
@@ -345,10 +349,33 @@ def ensure_run_dir(ctx: RunContext) -> Path | None:
     return run_dir
 
 
-def read_jsonl(path: Path, errors: list[dict[str, Any]]) -> Iterable[tuple[int, dict[str, Any]]]:
+def read_jsonl(
+    path: Path,
+    errors: list[dict[str, Any]],
+    wanted: Callable[[bytes], bool] | None = None,
+    *,
+    ends: int = 0,
+    at: list[tuple[int, int]] | None = None,
+) -> Iterable[tuple[int, dict[str, Any]]]:
+    """Rows of a transcript. One can run to gigabytes, and decoding JSON is most of the cost of
+    reading it, so `wanted` sees each raw line first and a line it refuses is never decoded.
+    Lines within `ends` bytes of either end of the file are decoded whatever it says.
+    `at` (from `lines_with`) names the only lines to read, by number and byte offset."""
+
+    def lines(handle: Any) -> Iterable[tuple[int, bytes]]:
+        for line_no, offset in at or []:
+            handle.seek(offset)
+            yield line_no, handle.readline()
+
     try:
-        with path.open("r", encoding="utf-8", errors="replace") as handle:
-            for line_no, line in enumerate(handle, 1):
+        with path.open("rb") as handle:
+            last = os.fstat(handle.fileno()).st_size - ends
+            read = 0
+            for line_no, raw in enumerate(handle, 1) if at is None else lines(handle):
+                start, read = read, read + len(raw)
+                if wanted is not None and not (ends and (start < ends or read > last)) and not wanted(raw):
+                    continue
+                line = raw.decode("utf-8", errors="replace")
                 if not line.strip():
                     continue
                 try:
@@ -368,6 +395,94 @@ def read_jsonl(path: Path, errors: list[dict[str, Any]]) -> Iterable[tuple[int, 
         return
     except OSError as exc:
         errors.append({"path": str(path), "error": str(exc)})
+
+
+# Structure is always written plainly, and the same characters inside someone's text are
+# escaped (\"role\"), so these find a row's own fields and never words about them.
+USER_ROLE = re.compile(rb'"role":\s*"user"')
+USER_ROW = re.compile(rb'"type":\s*"user"')
+TEXT_BLOCK = re.compile(rb'"type":\s*"text"')
+TOOL_RESULT_BLOCK = re.compile(rb'"type":\s*"tool_result"')
+CODEX_TIME = re.compile(rb'\{"timestamp":\s*"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.\d+)?Z"')
+
+
+def claude_prompt_line(raw: bytes) -> bool:
+    """Could this row hold words the user typed? Most user rows only carry a tool's output."""
+    return bool(USER_ROW.search(raw)) and not (TOOL_RESULT_BLOCK.search(raw) and not TEXT_BLOCK.search(raw))
+
+
+def claude_typed_line(raw: bytes) -> bool:
+    """What `read --yours` and the link to an earlier session need: prompts, queued prompts, titles."""
+    return b"absorbed_mid_turn" in raw or b"-title" in raw or claude_prompt_line(raw)
+
+
+def codex_typed_line(raw: bytes) -> bool:
+    return bool(USER_ROLE.search(raw))
+
+
+def search_words(args: argparse.Namespace) -> list[bytes] | None:
+    """For each search term, the longest run of plain words in it, which the raw line must
+    contain however its punctuation is escaped. None when a term has no such run, or for
+    --regex: then every line is decoded."""
+    if args.regex:
+        return None
+    words = []
+    for term in args.query or []:
+        if term.strip():
+            # A tool call is matched as "tool_use Bash {...}", and that join is ours, not the line's.
+            run = r"[a-z0-9_]+" if "tool_use" in term.lower() else r"[a-z0-9_]+(?: [a-z0-9_]+)*"
+            found = re.findall(run, term.lower())
+            if not found:
+                return None
+            words.append(max(found, key=len).encode())
+    return words
+
+
+def lines_with(paths: list[Path], patterns: list[str] | None) -> dict[Path, list[tuple[int, int]]] | None:
+    """Where these files match any pattern: line number and byte offset. ripgrep reads
+    transcripts over ten times as cheaply as Python does. None means read every line here,
+    which is also what happens when ripgrep is missing or could not read a file."""
+    rg = shutil.which("rg", path=os.pathsep.join([os.environ.get("PATH", ""), "/opt/homebrew/bin", "/usr/local/bin"]))
+    if patterns is None or rg is None:
+        return None
+    options = "--no-config --text --ignore-case --threads 2 --no-heading --with-filename --null --line-number --byte-offset --max-columns 1"
+    command = [rg, *options.split(), *(part for pattern in patterns for part in ("-e", pattern)), "--"]
+    found: dict[Path, list[tuple[int, int]]] = {path: [] for path in paths}
+    for start in range(0, len(paths), 1000):
+        done = subprocess.run([*command, *map(str, paths[start:start + 1000])], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        if done.returncode not in (0, 1):
+            return None
+        for hit in done.stdout.splitlines():
+            name, _, place = hit.partition(b"\0")
+            line_no, offset, _ = place.split(b":", 2)
+            found[Path(os.fsdecode(name))].append((int(line_no), int(offset)))
+    return found
+
+
+def line_patterns(ctx: RunContext, mode: str) -> list[str] | None:
+    """What a line must contain for this search to use it, for `lines_with`; None when any line might do."""
+    words = [word.decode() for word in ctx.words] if ctx.words else None
+    if ctx.runtime == "claude":
+        queued = ["queue-operation"]
+        return {"prompts": [r'"type":\s*"user"'], "commands": queued, "goals": queued, "search": words}.get(mode)
+    typed = [r'"role":\s*"user"']
+    patterns = {"prompts": typed, "commands": typed, "goals": ["_goal"], "search": words}.get(mode)
+    return patterns and [*patterns, "session_meta"]
+
+
+def codex_line_in_window(window: TimeWindow | None) -> Callable[[bytes], bool] | None:
+    """Codex puts the time first on each line, so one from another day can be passed over undecoded."""
+    if window is None:
+        return None
+    since, until = (
+        moment.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S").encode() for moment in (window.since, window.until)
+    )
+
+    def wanted(raw: bytes) -> bool:
+        stamp = CODEX_TIME.match(raw)
+        return stamp is None or since <= stamp[1] <= until or b"session_meta" in raw[:200]
+
+    return wanted
 
 
 def cap_text(text: str, max_chars: int = DEFAULT_TEXT_CHARS) -> tuple[str, bool]:
@@ -760,10 +875,12 @@ def extract_codex_rollout_records(
     paths = codex_rollout_paths(threads, ctx)
     sources = [{"name": "codex_rollouts", "path": str(path)} for path in paths]
     results: list[dict[str, Any]] = []
+    wanted = codex_line_in_window(ctx.window)
+    places = lines_with(paths, line_patterns(ctx, mode)) or {}
     for path in paths:
         thread_id = ""
         cwd = ""
-        for line_no, row in read_jsonl(path, errors):
+        for line_no, row in read_jsonl(path, errors, wanted, at=places.get(path)):
             ts = parse_timestamp(row.get("timestamp"))
             row_type = row.get("type")
             payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
@@ -1034,8 +1151,10 @@ def collect_claude_project_records(
     sources = [{"name": "claude_project_jsonl", "path": str(path)} for path in files]
     results: list[dict[str, Any]] = []
     sessions: dict[str, dict[str, Any]] = {}
+    wanted = claude_prompt_line if mode == "prompts" else None
+    places = lines_with(files, line_patterns(ctx, mode)) or {}
     for path in files:
-        for line_no, row in read_jsonl(path, errors):
+        for line_no, row in read_jsonl(path, errors, wanted, at=places.get(path)):
             record_type = str(row.get("type") or "")
             session_id = str(row.get("sessionId") or "")
             cwd = str(row.get("cwd") or "")
@@ -1863,6 +1982,7 @@ def collect_across_homes(
 def execute_search_command(args: argparse.Namespace) -> int:
     ctx = context_from_args(args, command=args.command)
     matcher = build_matcher(args) if args.command == "search" else None
+    ctx.words = search_words(args) if args.command == "search" else None
     if ctx.runtime == "codex":
         results, sources, errors = collect_codex(ctx, args.command, matcher)
     elif ctx.runtime == "claude":
@@ -2029,6 +2149,18 @@ class SessionFile:
     path: Path
 
 
+FULL_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+
+
+@functools.lru_cache(maxsize=None)
+def claude_project_folders(home: Path) -> list[str]:
+    try:
+        with os.scandir(home / "projects") as entries:
+            return [entry.path for entry in entries if entry.is_dir()]
+    except OSError:
+        return []
+
+
 def find_session_files(args: argparse.Namespace, ident: str, runtimes: Iterable[str]) -> tuple[list[SessionFile], list[str]]:
     """Find transcripts whose session id starts with `ident`, by file name only."""
     claude_homes, codex_homes = homes_from_args(args)
@@ -2039,7 +2171,14 @@ def find_session_files(args: argparse.Namespace, ident: str, runtimes: Iterable[
         if runtime == "claude":
             searched.append(f"{len(claude_homes)} Claude homes")
             for home in claude_homes:
-                for path in (home / "projects").glob(f"*/{ident}*.jsonl"):
+                if FULL_ID.fullmatch(wanted):
+                    # One check by name in each project folder. Listing them costs several times
+                    # as much, and a busy Mac has tens of thousands.
+                    names = (os.path.join(folder, f"{ident}.jsonl") for folder in claude_project_folders(home))
+                    paths = [Path(name) for name in names if os.path.exists(name)]
+                else:
+                    paths = list((home / "projects").glob(f"*/{ident}*.jsonl"))
+                for path in paths:
                     found.append(SessionFile("claude", path.stem, path))
         elif runtime == "codex":
             searched.append(f"{len(codex_homes)} Codex homes")
@@ -2128,9 +2267,13 @@ class EntryLog:
             self.meta["cwd"] = str(cwd)
 
 
-def claude_entries(path: Path, errors: list[dict[str, Any]]) -> EntryLog:
+# Enough of a transcript's two ends to say when the session began and was last active.
+SESSION_ENDS = 1_000_000
+
+
+def claude_entries(path: Path, errors: list[dict[str, Any]], *, typed_only: bool = False) -> EntryLog:
     log = EntryLog()
-    for line_no, row in read_jsonl(path, errors):
+    for line_no, row in read_jsonl(path, errors, claude_typed_line if typed_only else None, ends=SESSION_ENDS):
         record_type = str(row.get("type") or "")
         ts = parse_timestamp(row.get("timestamp"))
         log.note_cwd(row.get("cwd"))
@@ -2197,9 +2340,9 @@ def codex_output_text(output: Any) -> str:
     return content_to_text(output)
 
 
-def codex_entries(path: Path, errors: list[dict[str, Any]]) -> EntryLog:
+def codex_entries(path: Path, errors: list[dict[str, Any]], *, typed_only: bool = False) -> EntryLog:
     log = EntryLog()
-    for line_no, row in read_jsonl(path, errors):
+    for line_no, row in read_jsonl(path, errors, codex_typed_line if typed_only else None, ends=SESSION_ENDS):
         ts = parse_timestamp(row.get("timestamp"))
         row_type = row.get("type")
         payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
@@ -2402,7 +2545,7 @@ def session_chain(args: argparse.Namespace, runtime: str, session_id: str, log: 
         chain.append(item)
         if path is None:
             break
-        item["log"] = claude_entries(path, [])
+        item["log"] = claude_entries(path, [], typed_only=True)
         current_log, current_id = item["log"], earlier_id
     return chain
 
@@ -2517,7 +2660,10 @@ def cmd_read(args: argparse.Namespace) -> int:
     ordered = file_newest_first(files)
     chosen = ordered[0]
     errors: list[dict[str, Any]] = []
-    log = READ_PARSERS[runtime](chosen.path, errors)
+    if args.yours and runtime in {"claude", "codex"}:
+        log = READ_PARSERS[runtime](chosen.path, errors, typed_only=True)
+    else:
+        log = READ_PARSERS[runtime](chosen.path, errors)
     if runtime == "agy":
         info = agy_conversations(chosen.path.parents[4], errors, session_id).get(session_id, {})
         log.meta["title"] = log.meta["title"] or info.get("title", "")
