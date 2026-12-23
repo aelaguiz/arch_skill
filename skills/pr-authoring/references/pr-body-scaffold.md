@@ -66,9 +66,8 @@ Omit the section for changes with no governing plan.
 
 [Required for every bug fix: the steps that made the bug happen without the
 fix, then the same steps with it, with the commit or build named on both sides.
-SKILL.md says where to reproduce it and what counts. If reproduction was
-genuinely impossible, write `not attempted because <blocking fact>` and the
-evidence that substitutes.]
+SKILL.md says where to reproduce it and what counts. If you couldn't make the
+bug happen, say why, and what you're going on instead.]
 
 **Before — without the fix:** `<commit, or version/build>`
 1. [Exact step]
