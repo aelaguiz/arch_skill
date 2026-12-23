@@ -118,7 +118,7 @@ When Amir explicitly approves a temporary cross-family move, use the other colum
 
 Pass both a model and a level, every time. For Claude, use the release selected above. For Codex, check the family's latest version in `~/.codex/models_cache.json`.
 
-- Claude, as under "Starting it". For `aim claude run`, AI Manager selects a subscription, applies managed settings and MCP tools, and records the launch for Token Usage. The helper starts with full permission. Limit a read-only reviewer with `--tools`. Keep an existing script’s access and session persistence requirements intact.
+- Claude, as under "Starting it". For `aim claude run`, AI Manager selects a subscription, applies managed settings and MCP tools, and records the launch for Token Usage. The helper starts with full permission. Limit a read-only reviewer with `--tools`. Unless it needs a connected service, also pass `--strict-mcp-config --mcp-config '{"mcpServers":{}}'`: a `--tools` list without `ToolSearch` loads every service's tool descriptions in full (about 258,000 tokens at the start instead of 14,000). Keep an existing script’s access and session persistence requirements intact.
 - A Codex native helper: `spawn_agent` with `model` and `reasoning_effort`.
 - A Codex run: the command under "Starting it". Add `-c service_tier="fast"` for Fast, and only when "When speed is worth paying for" in [references/why.md](references/why.md) says so.
 - An Antigravity (`agy`) run: the command under "Starting it". Neon (`gemini-4-neon`), Helium (`gemini-helium`) and Hydrogen (`gemini-4-hydrogen`) take `low`, `medium`, `high` and `xhigh`; Carbon (`gemini-4-carbon`) stops at `high`. `agy models` lists what this sign-in can run. Neon at high can take 25 minutes on a build, so give it no short timeout.
