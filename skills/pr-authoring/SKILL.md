@@ -84,9 +84,11 @@ This is a prompt-only skill. Do not add scripts, controller state, or test harne
   return HTTP 200 with an image or video content type. `file://`, localhost,
   and local filesystem paths are forbidden. A dead image is a publication
   blocker, not a caveat.
-- When the PR enumerates user-facing changes, or changes behavior a human
-  could verify, include a QA Test Plan: what someone else still has to check,
-  and what can show it. Whoever reads it books people and devices from your
+- Say how you tested it: who you tested as (a new player, one with months of
+  history, a member), what you did and what you saw. For most changes that is
+  all a reviewer needs. When the change needs a second person to test it
+  (`$how-much-to-test` says which do, where the workspace has it), include a QA
+  Test Plan as well: what someone else still has to check, and what can show it. Whoever reads it books people and devices from your
   words, and the change waits for them, so start from what you have already
   shown. A test that runs the real screen or the real server, fails on the old
   code and passes on yours has settled its question, and a tester repeating it

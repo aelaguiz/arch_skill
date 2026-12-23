@@ -14,7 +14,11 @@ Count everything a person meets: loaders, empty states, error messages, copy
 edits, timing, and a screen that moved or went away. Add a picture when it
 helps the reviewer see the change.
 
-## QA Test Plan (required whenever User-Facing Changes are enumerated)
+## How It Was Tested
+
+Who you tested as, what you did and what you saw, in a line or two.
+
+## QA Test Plan (only when a second person still has to test it)
 
 Answer from the tester's seat, not the debugger's:
 
@@ -32,9 +36,9 @@ Answer from the tester's seat, not the debugger's:
 4. **Visual guide:** link an annotated walkthrough when the path is more than
    a couple of steps.
 
-Omit only when the User-Facing Changes claim is a truthful `None` and no
-behavior a human could verify changed. "Verified locally" is not a test plan:
-it doesn't say what was checked or what could still be wrong.
+Leave it out when your own look settled it, which is most changes. "Verified
+locally" is not a test plan: it doesn't say what was checked or what could
+still be wrong.
 
 ## Plan Scope Receipt (plan-backed changes only)
 
