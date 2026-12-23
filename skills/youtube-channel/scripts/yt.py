@@ -36,6 +36,7 @@ import mimetypes
 import os
 import secrets
 import socket
+import subprocess
 import sys
 import time
 import urllib.error
@@ -478,6 +479,23 @@ def build_status(a, current=None):
     return st
 
 
+def goes_public(new, old=None):
+    """True when this change makes a video public or books it to go public."""
+    old = old or {}
+    return ((new.get("privacyStatus") == "public" and old.get("privacyStatus") != "public")
+            or bool(new.get("publishAt") and new.get("publishAt") != old.get("publishAt")))
+
+
+def need_guide_pass(vid):
+    """A video goes public only with its passed check against the social guide, kept by video id."""
+    checker = os.path.expanduser("~/workspace/psbrain/pods/social/studio/scripts/social_guide.py")
+    folder = os.environ.get("SOCIAL_GUIDE_DIR") or os.path.expanduser(
+        "~/workspace/psbrain/pods/social/youtube/work/2026-11-13-pace-test/scratch/guide")
+    r = subprocess.run([sys.executable, "-I", checker, "need", os.path.join(folder, vid + ".json")], check=False)
+    if r.returncode:
+        die(f"{vid} has no passed check against the social guide, so nothing was sent")
+
+
 def cmd_upload(a):
     path = a.file
     if not os.path.isfile(path):
@@ -508,6 +526,8 @@ def cmd_upload(a):
     if a.dry_run:
         print(json.dumps(body, indent=2))
         return
+    if goes_public(status):
+        die("upload it private, then make it public or book it with `update` once it has its check against the social guide")
     status_code, headers, _ = http(
         "POST", f"{UPLOAD}/videos", params={"uploadType": "resumable", "part": "snippet,status",
                                              "notifySubscribers": str(a.notify).lower()},
@@ -629,6 +649,8 @@ def cmd_update(a):
     if a.dry_run:
         print("dry run: nothing sent")
         return
+    if goes_public(new_st, st):
+        need_guide_pass(a.id)
     resp = api("PUT", "/videos", {"part": ",".join(parts)}, body=body)
     print(f"updated {resp['id']}: privacy {resp.get('status', v['status']).get('privacyStatus')}")
     save_json(a.json_out, resp)
