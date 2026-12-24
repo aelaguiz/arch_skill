@@ -197,12 +197,12 @@ def api(method, path, params=None, body=None, base=DATA, raise_on_error=False):
                 raise_on_error=raise_on_error)[2]
 
 
-def pages(path, params, limit, base=DATA):
+def pages(path, params, limit, base=DATA, raise_on_error=False):
     """Yield items across pages until `limit` items (None = all)."""
     params = dict(params)
     n = 0
     while True:
-        resp = api("GET", path, params, base=base)
+        resp = api("GET", path, params, base=base, raise_on_error=raise_on_error)
         for item in resp.get("items", []):
             yield item
             n += 1
@@ -365,8 +365,24 @@ def _matches_privacy(v, privacy):
 
 def _uploads_ids(limit=None):
     uploads = mine()["contentDetails"]["relatedPlaylists"]["uploads"]
-    return list(dict.fromkeys(it["contentDetails"]["videoId"] for it in pages(
-        "/playlistItems", {"part": "contentDetails", "playlistId": uploads, "maxResults": 50}, limit)))
+
+    def ids_in(playlist, limit=None, may_be_missing=False):
+        params = {"part": "contentDetails", "playlistId": playlist, "maxResults": 50}
+        try:
+            return [it["contentDetails"]["videoId"]
+                    for it in pages("/playlistItems", params, limit, raise_on_error=may_be_missing)]
+        except ApiHttpError as e:
+            if e.code == 404:  # a channel with no live streams, say, has no list of them
+                return []
+            die(str(e))
+
+    ids = ids_in(uploads, limit)
+    if not limit:
+        # Paging the uploads list repeats some videos and drops others: on December 24, 2026 it gave 331 of Poker Skill's
+        # 370 public videos. YouTube's own lists of a channel's Shorts, long videos and live streams hold the rest.
+        for kind in ("UUSH", "UULF", "UULV"):
+            ids += ids_in(kind + uploads[2:], may_be_missing=True)
+    return list(dict.fromkeys(ids))
 
 
 def _search_mine_ids(limit=None):

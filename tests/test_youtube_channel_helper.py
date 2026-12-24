@@ -63,7 +63,9 @@ class UpdateMergeTests(unittest.TestCase):
         self.assertEqual(sent[0][3]["snippet"]["tags"], ["a", "b", "c"])
 
     def test_publish_at_forces_private_and_drops_read_only_status(self):
-        sent, out = self.run_update(publish_at="2027-01-01T15:00:00Z")
+        with patch.object(yt, "need_guide_pass") as guide:
+            sent, out = self.run_update(publish_at="2027-01-01T15:00:00Z")
+        guide.assert_called_once_with(CURRENT["id"])  # a scheduled video goes public, so its guide check is asked for
         status = sent[0][3]["status"]
         self.assertEqual(status["privacyStatus"], "private")
         self.assertEqual(status["publishAt"], "2027-01-01T15:00:00Z")
