@@ -15,8 +15,8 @@ browser work divided among agents.
 ## Task notes and reconciliation
 
 Use the task's existing notes; no new tracking system is needed. Record the
-bound profile and directory, your tab group id, pages and windows you
-created (including a created window's starting tab, which reads as `user`),
+chosen profile and directory, your task id, pages and windows you
+created (including a created window's starting tab),
 pages of others you were asked to work in, exact paths of local artifacts,
 and anything retained or unknown.
 
@@ -34,9 +34,9 @@ an unresolved change on it just to make the counts balance.
 
 ## Lifecycle
 
-`ownership` in `browser.pages.list()` tells you whose a page is now, but
-your notes tell you what you created: after a reconnect your own pages read
-`other-agent`, and a created window's starting tab reads `user`. Duplicate
+`page.taskId` in `context.pages()` tells you whose a page is now, but your
+notes tell you what you created: after a reconnect your own pages carry your
+old task's id. Duplicate
 pages can share a URL and title, so match on page ID plus your notes, not
 on title.
 
@@ -50,12 +50,11 @@ A timed-out open, close, navigation, or window call has an unknown outcome:
 list before opening another page, prove a page is gone before reusing its ID,
 and read the page's current URL before navigating again.
 
-Before closing a tab group with `tab_groups` `close`, list it and prove every
+Before closing a tab group with `neo.closeTabGroup`, list it and prove every
 member is yours. Before closing a window you created, prove every page in it
-is yours. Never close a window you did not create. Turn off focus emulation
-on pages you keep.
+is yours. Never close a window you did not create.
 
-When the bound profile was loaded only for this task, leave it loaded; other
+When the profile was loaded only for this task, leave it loaded; other
 agents may be using it.
 
 ## Mutation safety
@@ -78,30 +77,34 @@ because it makes recovery easier.
 
 | Symptom | Class | First response |
 | --- | --- | --- |
-| Argument validation error | Call error | Read the tool's live schema and correct the call. |
+| Argument validation error | Call error | Read `run`'s description and correct the call. |
 | Missing or stale ref | Page changed | Snapshot again and retry once with a fresh ref. |
 | A handle from an earlier turn fails instantly | Tab gone or no longer yours | Do not retry it; relist `mine` pages or open a fresh one. |
-| `page_out_of_scope` | Popup or a page outside the bound profile | Check the binding; popups are not reachable (`logins-and-oauth.md`). |
-| `profile_gone`, `pinned_window_closed`, `default_profile_unavailable` | Stale binding | `browser_target` `get`, then `set` or `clear` explicitly. |
-| `target_change_in_run` | Rebinding inside `run` | Rebind with `browser_target` between calls. |
-| Run died at about 30 seconds | Wall-clock cap | Split the work into smaller runs; the timeout cannot be raised. |
+| `page_not_in_task`, or your page is missing from `context.pages()` | Another profile, another task, or a popup | `neo.getProfile()`, then `neo.task(id)`; popups are not reachable (`logins-and-oauth.md`). |
+| `profile_not_found` | Misspelled name; it is case-sensitive | Check it against the task; never pick a similar one. |
+| `profile_not_loaded` | The profile has no window yet | Load it and open its window (`profiles-and-focus.md`). |
+| `profile_gone`, `pinned_window_closed`, `default_profile_unavailable` | Stale choice | Choose the profile again, and prove it in the next run. |
+| A page opened in `Work` though you chose another profile | It was opened in the run that chose | Close that page if it is yours; prove the profile in a new run, then reopen. |
+| "Use run", or a tool such as `browser_target` is missing | Instructions older than neo 0.0.116 | Do the step in `run`. |
+| A wait gave up at 30 seconds | One wait's limit | Look at the page; pass a longer `timeout` only when you know it is coming. |
+| `result_too_large` | Over 256 KiB returned | Return less, or a `Buffer` read back with `neo.readOutput`. |
 | Success reported, page unchanged | Site ignored input or wrong target | Reread the application state. |
-| Sparse snapshot | Page readiness or extraction | Use `read`, `grep`, or a bounded `evaluate_in_page`. |
+| Sparse snapshot | Page readiness or extraction | Use `neo.readMarkdown`, a section's snapshot, or a bounded `page.evaluate`. |
 | `browser session not connected` | Neo not running or paired | Tell the user to start BrowserOS neo; do not switch browsers. |
-| HTTP 5xx or closed channel | Transport | Reconnect, `browser_target` `get`, then one small read-only listing. |
-| Login page or account chooser | Wrong profile until proved otherwise | `get`; outside `Work`, reopen the site in `Work`. |
+| HTTP 5xx or closed channel | Transport | Reconnect, `neo.getProfile()`, then one small read-only listing. |
+| Login page or account chooser | Wrong profile until proved otherwise | `neo.getProfile()`; outside `Work`, reopen the site in `Work`. |
 | CAPTCHA, code prompt, or password | Sign-in gate | Work it yourself (`logins-and-oauth.md`). |
 
 Recovery order:
 
 1. Read the exact error; a failed `run` returns it with captured logs.
 2. Do not repeat the same expensive call unchanged.
-3. Reacquire the binding, page, or refs when stale.
+3. Reacquire the profile, page, or refs when stale.
 4. Read back ambiguous state before any retry.
 5. Use a smaller honest proof when the requested one is not available.
 6. Restart neo only as a last step, with the user's say-so and after
    making sure no other agent's work or unresolved change is in flight.
-   Afterwards rebind and rediscover every page and ref.
+   Afterwards choose the profile again and rediscover every page and ref.
 
 If the same operation fails twice, change approach or name the exact
 blocker. An unknown change is not a failed attempt and is never repeated to
@@ -110,7 +113,7 @@ reach that count.
 ## Parallel ownership
 
 Give each agent its own browser task, not the parent's pages. Each agent
-binds its own profile in its own session, opens its own pages, and returns
+chooses and proves its own profile in its own session, opens its own pages, and returns
 created, closed, retained, and unknown counts. Never let two agents drive or
 poll the same page at once. Neo runs at most a handful of pages per agent
 comfortably; serialize large screenshots and long scripts.
@@ -127,7 +130,7 @@ Return the result first, then:
 ```text
 Browser result: <outcome or exact blocker>
 Target: <non-sensitive site/workspace/object label>
-Profile: <bound profile name, read back with browser_target get>
+Profile: <profile name, read back with neo.getProfile()>
 Proof: <what proves it, and its limits>
 Change outcome: <not applicable, verified, or unknown, with readback>
 Pages: created <n> = closed <n> + retained <n> + unknown/orphan <n>

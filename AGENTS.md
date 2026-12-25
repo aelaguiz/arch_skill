@@ -100,7 +100,7 @@ Claude Code, Gemini CLI, and the Antigravity CLI (`agy`).
 - Use `$browseros` before any browser call; agent browser work uses only
   BrowserOS neo (the `browseros-neo` MCP server), with the installed
   `browseros-neo` skill for its tools. Never take the user's foreground
-  focus, and keep verifying the bound profile with `browser_target` `get`.
+  focus, and prove the profile with `neo.getProfile()` before any page opens.
 - Use `$herdr` for requested live Herdr control and `$herdr-helper` for
   cross-session migration. Use `$agent-history` for past session evidence,
   never as the default for live status or streaming.

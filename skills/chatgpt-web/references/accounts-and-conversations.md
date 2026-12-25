@@ -21,8 +21,10 @@ Names and count vary; these examples are not a fixed inventory or rotation
 order. The label is how you find the profile and which login it holds. It is
 not the model: choosing the profile and choosing the model are two separate
 steps with two separate proofs.
-List them with `browser_profiles` `list` and bind one with `browser_target`
-`set` and its exact name; a tab title or window never tells you the
+List them with
+`return (await neo.listProfiles()).profiles.map(p => p.name).filter(n => /^pro\d+$/.test(n))`
+and choose one with `neo.selectProfile` and its exact name, as `$browseros`
+shows: choose in one run, prove in the next, and only then open a page; a tab title or window never tells you the
 profile. A profile that is not loaded or has no window gets one as
 `$browseros` describes. The user's `Work` profile
 is excluded: do not use it for ChatGPT or test its Pro availability. Preserve
@@ -49,7 +51,7 @@ into a destination conversation rather than assuming that account has the thread
 
 ## Verify login without exposing session data
 
-On the verified `https://chatgpt.com/` page, use `evaluate_in_page`
+On the verified `https://chatgpt.com/` page, use `page.evaluate`
 for the following boolean-only check:
 
 ```javascript
@@ -171,8 +173,8 @@ prove a Pro rate limit.
    recently verified working account; otherwise check the next consultation
    profile not yet examined. Never include `Work` in this search.
    Do not repeatedly retry the capped account.
-2. Rebind with `browser_target` `set` to that profile, read it back with
-   `get`, and select or open one page of your own there. Verify login, then select the
+2. Choose that profile with `neo.selectProfile`, prove it with
+   `neo.getProfile()` in the next run, and select or open one page of your own there. Verify login, then select the
    requested literal configuration in that page's picker and read it back; the
    previous account's setting does not carry over, and arriving in another
    profile labeled `Pro` proves nothing about its model. If unavailable,

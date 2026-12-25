@@ -1,114 +1,109 @@
 # Profiles and Focus in BrowserOS neo
 
-Read before binding a profile, creating a window, or working a page that
+Read before choosing a profile, creating a window, or working a page that
 misbehaves in the background. `SKILL.md` owns the rules; this file has the
-mechanics. Tool descriptions are the source of truth for exact arguments.
+mechanics. The description of neo's `run` tool is the source of truth for exact
+arguments.
 
 ## Contents
 
-- Bind and verify the profile
+- Choose and verify the profile
 - A profile with no window
-- Background work and hidden pages
+- Background work
 - Calls that take focus, and what to use instead
 - Identity beyond the profile
 
-## Bind and verify the profile
+## Choose and verify the profile
 
 ```text
-browser_profiles action="list"            -> names, directories, loaded or not
-browser_target   action="set" name="pro3" -> binds this task's session
-browser_target   action="get"             -> binding + live status
-browser_target   action="clear"           -> back to Work (Default)
+neo.selectProfile({ name })   queues the profile for your NEXT run; this run stays where it was
+neo.getProfile()              { bound, binding: { name, directory, browserProfileId }, status }
+neo.clearProfile()            queues the return to Work (Default) for your next run
 ```
 
-`set` takes the exact, case-sensitive name or a `browserProfileId`. It only
-records intent: it loads nothing and opens nothing. `get` reports the bound
-name and directory, whether the profile is loaded, its normal windows, and
-any error such as `profile_gone` or `pinned_window_closed`. A stale binding
-never falls back to whatever window is focused; it fails until you rebind or
-clear.
+Never open, list or touch a page in the run that calls `selectProfile` or
+`clearProfile`. That run is still in the old profile, which for a new session
+is `Work`. `SKILL.md` has the three runs to copy.
 
-Inside `run`, `browser.target({action: 'get'})` reads the same status, and
-`page.info()` returns the page's `browserProfileId`, `windowId`, and
-`isActive`. A page whose `browserProfileId` matches the binding's is in that
-profile. `browserProfileId` values last one browser run; the name and
-directory are what go in notes.
+`selectProfile` takes the exact, case-sensitive name or a `browserProfileId`;
+an unknown name fails `profile_not_found`. It loads nothing and opens nothing.
+`getProfile` reports the name and directory, and `status.error` when the
+choice has gone stale. A stale choice fails until you choose again; it never
+falls back to whatever window is focused. `browserProfileId` values are for
+neo; the name and directory are what go in notes.
 
-Every listing and page call sees only the bound profile's normal windows.
-That is why the binding is the proof: an unbound session that lists a
+`context.pages()` and `neo.listWindows()` see only the chosen profile. That is
+why `getProfile` is the proof: a session with nothing chosen that lists a
 ChatGPT tab is looking at `Work`'s ChatGPT, whatever the tab title says.
 
-`browser_target` `set_window` chooses which of the profile's windows new
-pages go to; `strict=true` pins every call to it. Use it when the profile
-has several windows and the user wants your work in one of them.
+`selectProfile({ name, windowId })` also picks which of the profile's windows
+new pages go to, and `strict: true` pins every run to it. Use it when the
+profile has several windows and the user wants your work in one of them.
 
 ## A profile with no window
 
-Most profiles are not loaded until someone uses them. When `get` shows no
-windows:
-
-1. `browser_profiles` `action="load"` (no name loads the bound profile).
-2. `windows` `action="create"`: an inactive normal window in that profile.
-3. Find the window's starting tab in `browser.pages.list()` (it reads
-   `ownership: "user"` and `chrome://newtab/`) and put your first page there
-   with `browser.page(id).goto(url)`. Opening a second tab with
-   `browser.open` while the window holds only its starting tab has brought
-   neo to the front of the user's screen; navigating the starting tab has
-   not.
-4. Record the window and that tab as created by this task. Later
-   `browser.open` calls in that window open background tabs normally.
-
-Keep that window for the rest of the task. Close it at the end only when
-every page in it is one you created.
-
-## Background work and hidden pages
-
-Every page tool and every `run` page method addresses a page ID or handle
-and works on an unselected tab: read, snapshot, grep, act, navigate, wait,
-screenshot, upload, download, pdf. `act` `kind="focus"` focuses an element
-inside the page, not the window.
-
-Neo's background tabs normally report `document.visibilityState` as
-`visible` and `document.hasFocus()` as true, so pages render and respond as
-if in front. If a page still shows the hidden-tab symptoms (a menu marked
-closed that stays in the DOM and blocks clicks, a dialog or iframe that
-stays empty, a Save bar that never appears, a button waiting for focus such
-as GitHub's OAuth Authorize), check and repair it in one `run`:
+Most profiles are not loaded until someone uses them. A listing in one that
+isn't fails `profile_not_loaded`. Once the profile is chosen and proved, open
+its window in one run and use it in the next, since a new window's tab may not
+be listed until then:
 
 ```js
-const page = browser.page(PAGE_ID);
-const state = async () => (await page.evaluateInPage(() =>
-  ({vis: document.visibilityState, focus: document.hasFocus()}))).value;
-const before = await state();
-await page.cdp('Emulation.setFocusEmulationEnabled', JSON.stringify({enabled: true}));
-return {before, after: await state(), tabSelected: (await page.info()).isActive};
-// expect after = {vis: 'visible', focus: true} and tabSelected false.
-// When the step is done:
-// await page.cdp('Emulation.setFocusEmulationEnabled', JSON.stringify({enabled: false}));
+const got = await neo.getProfile();
+if (!got.bound || got.binding.name !== '<profile>') throw new Error('wrong profile');
+await neo.loadProfile(got.binding.browserProfileId);
+const { windows } = await neo.listWindows();
+if (windows.length) return { windows: windows.length };  // it has one: use context.newPage()
+return { windowId: (await neo.openWindow()).window.windowId };
 ```
 
-Reload after enabling it when the page settled its state at load.
-A failure that persists with the page visible and focused is usually your
-own call: a stale ref, the wrong element (a hidden fallback textarea), a
-menu you left half-open (a reload clears it), or an input method the page
-ignores. Read the live element and fix the call.
+```js
+const got = await neo.getProfile();
+if (!got.bound || got.binding.name !== '<profile>') throw new Error('wrong profile');
+const [page] = context.pages();                          // its only tab, the starting tab
+await page.goto('https://example.com/');
+return { tabId: page.tabId, title: await page.title() };
+```
+
+Put the first page in that starting tab. Opening a second tab while the window
+holds only its starting tab has brought neo to the front of the user's screen;
+navigating the starting tab has not. `context.newPage()` in a loaded profile
+with no window makes a window by itself, with a starting tab you then can't
+close as yours, so open the window yourself. Later `context.newPage()` calls
+open background tabs normally.
+
+Record the window and tab as created by this task and keep them for the rest
+of it. At the end, `neo.closeWindow(windowId)` closes the window and all its
+tabs, so call it only when every page in it is one you created. Closing its
+last tab closes the window too.
+
+## Background work
+
+Playwright's `page` methods work on an unselected tab: snapshot, click, fill,
+navigate, wait, screenshot, upload, download, PDF. `locator.focus()` focuses an
+element inside the page, not the window. Neo's background tabs report
+`document.visibilityState` as `visible` and `document.hasFocus()` as true, so
+pages render and respond as if in front.
+
+A failure is usually your own call: a stale ref, the wrong element (a hidden
+fallback textarea), a menu you left half-open (a reload clears it), or an input
+method the page ignores. Read the live element and fix the call.
 
 ## Calls that take focus, and what to use instead
 
 | Never | Use instead |
 | --- | --- |
-| `Page.bringToFront`, `Target.activateTarget`, `Browser.activateTab` through `page.cdp` or `browser.cdp` | Focus emulation on that page, when it acts hidden |
-| `browser.open` into a window that holds only its starting tab | `goto` on the starting tab |
-| `windows` `create` when the profile already has a window | The existing window; `browser_target` `set_window` to choose among several |
+| `page.bringToFront()` | Nothing; background tabs already act focused |
+| `context.newPage()` into a window that holds only its starting tab | `goto` on the starting tab |
+| `neo.openWindow()` when the profile already has a window | The existing window; `selectProfile` with a `windowId` to choose among several |
 | `osascript`, `open -a`, or anything that activates an app | Nothing; leave the desktop alone |
-| Handing a URL to the system's default browser (`open <url>`, a CLI's browser launch) | `browser.open` in the right profile |
+| Handing a URL to the system's default browser (`open <url>`, a CLI's browser launch) | `context.newPage()` in the right profile |
 
 A site action can still open a tab or a popup. Relist, report it, and leave
 it; activating something to undo it interrupts the user twice.
 
 When a step truly needs the user, leave the page as it is, name the profile
 and tab title, and let them switch to it when they are ready. After they say
-it is done, relist and reread the page and binding before acting.
+it is done, relist and reread the page and the profile before acting.
 
 ## Identity beyond the profile
 

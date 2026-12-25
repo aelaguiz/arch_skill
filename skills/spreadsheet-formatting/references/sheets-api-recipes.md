@@ -309,15 +309,15 @@ Rules evaluate in index order; first true wins. Keep ranges bounded.
 
 ## Look, then read back
 
-Look the way the reader looks: in the browser. Read
-`$browseros-neo`, then open one background tab on
+Look the way the reader looks: in the browser. Read `$browseros` and
+`$browseros-neo`, choose and prove the profile first, then open one background tab on
 `https://docs.google.com/spreadsheets/d/<id>/edit?gid=<sheetId>#gid=<sheetId>`
-(`browser.open(url)` in `run`, which opens it in the background), wait for the
-title text, `screenshot` the page, save the image, and `close` the tab when
-the round is over. Scroll (`act` or `evaluate_in_page`) and screenshot again for
+(`context.newPage()`, then `page.goto(url)`; it stays in the background), wait for the
+title text, `page.screenshot()`, save the image, and `page.close()` the tab when
+the round is over. Scroll (`page.mouse.wheel`) and screenshot again for
 tabs taller or wider than a screen. The screenshot `size` option scales
 the image; it does not change the viewport. Measure the viewport with
-`evaluate_in_page` (`window.innerWidth`) and state what width the proof
+`page.evaluate(() => window.innerWidth)` and state what width the proof
 represents. Typing an address in the name box selects a cell but does not
 scroll frozen panes; a selected cell with a note shows its tooltip over the
 grid, so select a plain cell before capturing. That is the only view that shows

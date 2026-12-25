@@ -77,7 +77,7 @@ user naming another model for this consultation changes that. Look for Pro in
 another composer instead: an existing Pro thread in the same project, then the
 same project in another consultation profile. Open that thread in a tab of
 your own. You see only the tabs of the profile your session is bound to, so
-read the binding with `browser_target` `get` before you use one, under
+read the profile with `neo.getProfile()` before you use one, under
 `$browseros`: the same project name and a `6 Pro` pill also appear in the
 `Work` profile and in other profiles, and an unbound session is in `Work`. A
 tab in the `Work` profile is never eligible. A tab in any other profile that
@@ -135,9 +135,10 @@ the consultation autonomously as described below.
 - **Apply `$browseros` before every browser phase.** Read
   [the BrowserOS skill](../browseros/SKILL.md) and the installed
   `browseros-neo` skill before the first call and obey them throughout.
-  Never take foreground focus. Bind the consultation profile with
-  `browser_target` `set` and its exact name, and read the binding back with
-  `get` before every send and after any resume or reconnect. Use one
+  Never take foreground focus. Choose the consultation profile with
+  `neo.selectProfile` and its exact name in a run of its own, prove it with
+  `neo.getProfile()` in the next run before any page opens, and read it back
+  before every send and after any resume or reconnect. Use one
   ChatGPT tab of your own at a time. Never substitute another browser, the
   API, shell browser scripts, cookie handling, or automated login.
 - **Pro means GPT-6 Astra with the literal `Pro` option.** Use ChatGPT's
@@ -147,8 +148,8 @@ the consultation autonomously as described below.
   setting, or a browser profile labeled `pro` is not Pro.** A Pro request
   uses the `Chat` surface and the picker's `Pro` option in every profile.
 - **Use a consultation profile whose account currently offers Pro.** Discover
-  the consultation profiles with `browser_profiles` `list`, such as `pro1`,
-  `pro3`, `pro4`, or others present; a profile that is not loaded or has no
+  the consultation profiles with `neo.listProfiles()`, returning only the names
+  that start with `pro`, such as `pro1`, `pro3`, `pro4`, or others present; a profile that is not loaded or has no
   window is still in the pool, and `$browseros` says how to load it and
   open its window. Exclude the `Work` profile and the retired `pro2` from
   the pool, even when `pro2` exists.
@@ -276,7 +277,7 @@ the branch. Attach the canonical requirements source whole, exported as
 described in the composer reference. Name the relevant repository or data
 scope so retrieval addresses the actual question.
 
-Before sending, verify the bound profile (`browser_target` `get`), your
+Before sending, verify the profile (`neo.getProfile()`), your
 page, and the conversation,
 `Chat` surface, the picker's selected model, literal `Pro` option, and effort
 as read from this page, every attachment chip, and each
