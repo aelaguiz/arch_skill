@@ -2,7 +2,11 @@ import importlib.util
 import io
 import json
 import tempfile
+import threading
+import time
 import unittest
+import urllib.parse
+import urllib.request
 from contextlib import redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
@@ -147,6 +151,31 @@ class SmallHelperTests(unittest.TestCase):
         self.assertIn("midnight Pacific", yt.google_error(403, api_err.encode()))
         oauth_err = json.dumps({"error": "invalid_grant", "error_description": "Token has been expired or revoked."})
         self.assertIn("redo `yt.py login`", yt.google_error(400, oauth_err.encode()))
+
+
+class LoginTests(unittest.TestCase):
+    def test_login_answers_the_browser_and_saves_nothing_when_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            client, url_file, grant = Path(d, "client.json"), Path(d, "url.txt"), Path(d, "grant.json")
+            client.write_text(json.dumps({"installed": {"client_id": "id", "client_secret": "s"}}))
+            replies = []
+
+            def browser():
+                while not url_file.exists() or not url_file.read_text().endswith("\n"):
+                    time.sleep(0.01)
+                asked = urllib.parse.parse_qs(urllib.parse.urlparse(url_file.read_text()).query)
+                back = {"state": asked["state"][0], "error": "access_denied"}
+                with urllib.request.urlopen(asked["redirect_uri"][0] + "?" + urllib.parse.urlencode(back)) as r:
+                    replies.append(r.status)
+
+            t = threading.Thread(target=browser)
+            t.start()
+            with patch.object(yt, "CLIENT_FILE", str(client)), patch.object(yt, "GRANT_FILE", str(grant)), \
+                    redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                yt.cmd_login(SimpleNamespace(url_file=str(url_file), timeout=10))
+            t.join()
+            self.assertEqual(replies, [200])
+            self.assertFalse(grant.exists())
 
 
 if __name__ == "__main__":

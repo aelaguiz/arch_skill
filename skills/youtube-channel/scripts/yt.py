@@ -30,7 +30,7 @@ import argparse
 import base64
 import datetime as dt
 import hashlib
-import http.server
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import mimetypes
 import os
@@ -287,7 +287,7 @@ def cmd_login(a):
           f"waiting up to {a.timeout}s", flush=True)
     got = {}
 
-    class Callback(http.server.BaseHTTPRequestHandler):
+    class Callback(BaseHTTPRequestHandler):
         def do_GET(self):
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             if q.get("state", [None])[0] != state:
@@ -303,7 +303,7 @@ def cmd_login(a):
         def log_message(self, *args):
             pass
 
-    server = http.server.HTTPServer(("127.0.0.1", port), Callback)
+    server = HTTPServer(("127.0.0.1", port), Callback)
     server.timeout = 5
     deadline = time.time() + a.timeout
     while not got and time.time() < deadline:
