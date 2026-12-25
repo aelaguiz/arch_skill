@@ -27,12 +27,12 @@ profile the page is in. Read it as a profile check:
 
 | The chooser shows | It means | Do |
 | --- | --- | --- |
-| a single consultation account named for a `pro` profile | the page is in a `pro` profile | close your page, rebind to `Work`, open the site there |
+| a single consultation account named for a `pro` profile | the page is in a `pro` profile | close your page, choose `Work` and prove it, open the site there |
 | the user's own accounts (personal and company addresses) | the page is in `Work` | pick the account the site's workspace belongs to |
 | the account you need marked "Signed out" | `Work`, but that Google session lapsed | sign it back in yourself (see "Gates") |
 
 A site's own login wall reads the same way: a console the user works in
-daily does not ask `Work` to log in. If it asks, run `browser_target` `get`
+daily does not ask `Work` to log in. If it asks, run `neo.getProfile()`
 first, and only then treat the wall as real.
 
 Which of the user's accounts a site uses is usually in the task notes, the
@@ -43,12 +43,13 @@ chooser does not list; use it only when the task names that account.
 
 ## Get into `Work`
 
-`browser_target` `action="clear"` returns the session to `Work`; `set` with
-`name="Work"` does the same explicitly. `get` confirms `Work` and directory
-`Default`. Then `browser.open(url)` opens the site in a background tab of a
-`Work` window. Rebind between calls, never inside `run`. If the task goes
-back to ChatGPT afterwards, rebind to the consultation profile and `get`
-again.
+In one run, `await neo.selectProfile({ name: 'Work' })`. In the next,
+`neo.getProfile()` must show `Work` and directory `Default`. Only then does
+`context.newPage()` open the site, in a background tab of a `Work` window. The
+choice takes effect from the next run, so a page opened in the same run as
+`selectProfile` lands in the profile you were leaving: here, the consultation
+profile. If the task goes back to ChatGPT afterwards, choose the consultation
+profile and prove it the same way.
 
 ## Command-line logins
 
@@ -64,8 +65,8 @@ whatever browser and window it likes. Do not let that happen.
    run `true` instead of a browser, and the URL stays in the tool's output.
    Capture that output to a private file in the task folder; the URL carries
    a state token, so keep it out of notes, commits, and replies.
-3. Bind to `Work` and open the URL with `browser.open` inside one `run`, so
-   the URL is read from the file and never printed.
+3. Choose `Work` and prove it, then open the URL with `page.goto` from a small
+   script that reads it from the file, so it is never printed.
 4. Drive the chooser and consent: choose the account, click Continue or
    Allow, and read each screen before acting.
 5. Feed the tool what it needs: many flows redirect to `localhost:<port>`
@@ -81,12 +82,13 @@ whatever browser and window it likes. Do not let that happen.
 ## Site sign-in shapes
 
 "Continue with Google" on a site in `Work` does one of three things. List
-pages after the click (`browser.pages.list()`, filtered by the provider's
+pages after the click (`context.pages()`, filtered by the provider's
 host and yours):
 
 - **Same tab.** Your page now shows the chooser. Continue there.
-- **Popup.** Neo does not admit popup windows: a call on one returns
-  `page_out_of_scope`, and it will not appear in your listing. Look for the
+- **Popup.** Neo does not admit popup windows: one never appears in your
+  listing and sends no `page` event. An ordinary link that opens a new tab
+  does both. Look for the
   site's redirect sign-in instead (many sites offer one under "other ways"
   or fall back to it), or open the site's sign-in URL directly in your own
   tab. If only the popup works, that step goes to the user, once, with the
@@ -99,9 +101,9 @@ another login page the user has to notice.
 
 ## A tab you did not open
 
-A sign-in tab that appears without your `browser.open` came from a browser
-launch you did not prevent, or from the user, and it reads as `user` or
-`other-agent`. If timing and the tool's OAuth host tie it to your own
+A sign-in tab that appears without your `context.newPage()` came from a browser
+launch you did not prevent, or from the user, and its `taskId` is
+null or another agent's. If timing and the tool's OAuth host tie it to your own
 command-line launch, handle it as the command-line section says. Otherwise
 it is someone else's: name it and its profile in your report and do not
 drive it. Close it only when it is plainly the flow you just finished.
@@ -120,13 +122,14 @@ the tool stopped listening; check its output before opening anything else.
 A gate in `Work` is part of the task. Stopping at one costs the user a
 context switch for something you could have finished.
 
-- **Password prompt or a "Signed out" account.** `credentials`
-  `action="list"` with the page shows the profile's saved logins for the
-  site; `action="fill"` with a `credentialId` fills them without the
-  password ever reaching you. Otherwise use a credential the task, the
-  repo's notes, or the user's secrets files provide, entered with `act` and
-  `sensitive: true` where neo cannot tell it is secret. Never put it in
-  `run`, `evaluate_in_page`, the shell, notes, or replies.
+- **Password prompt or a "Signed out" account.** `neo.listCredentials({ page })`
+  shows the profile's saved logins for the site;
+  `neo.fillCredential({ page, credentialId })` fills them without the password
+  ever reaching you. Otherwise use a credential the task, the
+  repo's notes, or the user's secrets files provide, typed by a
+  helper on this machine that reads it from its file and puts it straight into
+  the checked field over neo's DevTools port. Never put it in a script you send
+  to `run`, which neo may keep, or in the shell, notes, or replies.
 - **"Verify it's you" or a code prompt.** Choose a method you can complete:
   a code sent to an inbox you can read, or an authenticator secret the user
   keeps for agents.
@@ -143,7 +146,7 @@ The user's step is only what needs their body or a secret only they hold: a
 phone approval, a passkey or hardware key, a password stored nowhere you can
 reach. Finish everything else first, then leave the page as it is, ask once
 with the profile and tab title, and keep working on whatever does not depend
-on it. `request_human_help` with that page and a short reason puts the
+on it. `neo.requestHelp({ page, reason })` puts the
 request in neo's cockpit; while it is waiting, do nothing on that page. When
 the user is done, list pages and reread the page before acting.
 
@@ -158,19 +161,19 @@ say from where to where. When you left a stray tab, say where it is.
 
 **A console after a ChatGPT consultation.** The user said "use pro1" for a
 Pro review. Later the task needs a RudderStack change. RudderStack is not
-ChatGPT, so: `browser_target` `clear`, `get` shows `Work`, then
-`browser.open('https://app.rudderstack.com/')`. Opening it while still bound
-to `pro1` produces `/login` and a chooser with only the consultation
+ChatGPT, so: one run chooses `Work`, the next proves it, and then
+`context.newPage()` opens `https://app.rudderstack.com/`. Opening it while still
+in `pro1`, or in the run that chose `Work`, produces `/login` and a chooser with only the consultation
 account; the fix is to close that page and open the site in `Work`, not to
 ask whether `Work` may be used.
 
 **A CLI whose login "opens browser".** `gws auth login` has no no-browser
 flag. Run it as `BROWSER=true gws auth login ... > <task folder>/gws-auth.log
-2>&1` in the background, bind to `Work`, open the URL from the log in one
-`run`, choose the user's company account, click Continue and Allow, then
+2>&1` in the background, choose `Work` and prove it, open the URL from the
+log, choose the user's company account, click Continue and Allow, then
 prove it with `gws drive about get`.
 
-**A page that is already signed in.** The task needs a PostHog read. Bound to
+**A page that is already signed in.** The task needs a PostHog read. In
 `Work`, the listing shows a PostHog tab owned by the user with the workspace
 in its title. That proves the login. Open your own page on PostHog in `Work`,
 which shares it; do not drive the user's tab, and do not ask them to log in.

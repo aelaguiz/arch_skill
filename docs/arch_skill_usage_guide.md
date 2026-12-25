@@ -431,7 +431,7 @@ Examples:
 Use before any browser call. Agents do browser work in BrowserOS neo through
 its `browseros-neo` MCP server; neo's own installed `browseros-neo` skill
 documents the tools, and `browseros` owns how to use them here: profile
-binding with `browser_target`, page ownership, observe-act-verify, unknown
+choice with `neo.selectProfile` and `neo.getProfile`, page ownership, observe-act-verify, unknown
 timeout outcomes, proof selection, secrets, parallel ownership, and cleanup.
 Use it alongside a narrower browser-backed skill; that skill owns its site
 workflow while `browseros` owns browser mechanics. It is not for BrowserOS

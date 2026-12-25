@@ -803,7 +803,7 @@ column? A sheet that has not been looked at has not been formatted; the
 API cannot see clipping, collisions between overflowing strings, or a row
 that reads as a paragraph. Know what you captured: BrowserOS neo's screenshot
 size option scales the image, it does not narrow the viewport, so measure
-the real viewport (`evaluate_in_page` `window.innerWidth`) and say what width the
+the real viewport (`page.evaluate(() => window.innerWidth)`) and say what width the
 proof represents; typing an address in the name box selects but does not
 scroll frozen panes; a selected cell with a note shows a tooltip over the
 grid. Scroll to representative positions on wide or tall tabs and inspect

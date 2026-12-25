@@ -96,8 +96,7 @@ backend has stopped thinking; prolonged observed inactivity calls for reload.
 
 ## Scoped DOM read example
 
-Pass this expression to neo's `evaluate_in_page` (or `page.evaluateInPage`
-in `run`). Supply the user and outer response IDs recorded during submission
+Pass this expression to `page.evaluate` in neo's `run`. Supply the user and outer response IDs recorded during submission
 verification. First verify the conversation identity and open/verify this response's
 Activity panel through its own disclosure; the panel has no reliable message-ID
 attribute to establish that association by itself. This expression only reads.

@@ -46,7 +46,7 @@ The words `@GitHub` can stay in the brief as prose; the pill is what gives
 Pro the repository.
 
 ```javascript
-// page-context JS (evaluate_in_page). TEXT = the full brief as written;
+// page-context JS, the body of a function given to page.evaluate. TEXT = the full brief as written;
 // TOKEN = the connector token plus a trailing space, e.g.
 // '[$github](app://connector_76869538009648d5b282a4bb21c3d157) '
 // The visible editor: #prompt-textarea on a chat page; on a project page it has
