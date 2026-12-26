@@ -59,7 +59,7 @@ A benchmark measures its own tasks. It says which setting to start on, and how y
 
 A task that fits no row still gets chosen, never left to a default. Ask what carries the answer, what will catch a mistake, and which row it is closest to.
 
-The goal is still the soonest usable answer. Where a dearer setting finishes sooner, someone is waiting and the accounts have room, take it.
+The goal is still the soonest usable answer. Where a dearer setting finishes sooner and someone is waiting, take it.
 
 ## Which reviews need deep thinking
 
