@@ -14,9 +14,12 @@ decide what that one thing is for every slide, say it simply in his words, and
 show it, so that he never has to decode, sort, or picture anything himself. Get
 the deck to him fast; he is usually waiting on it.
 
-The test for every slide: he should be able to tell why the slide matters, what
-you recommend, and what you need from him without asking you to translate it.
-If not, keep working on the explanation.
+The test for every slide: he should be able to tell why the slide matters — and
+on a decision deck, what you recommend and what you need from him — without
+asking you to translate it. When he asks what we learned, show everything you
+learned and how it adds up, not a list of verdicts and what to do
+([references/deck-shapes.md](references/deck-shapes.md)). If not, keep working
+on the explanation.
 
 ## The five principles for every slide
 
@@ -346,9 +349,9 @@ market research) open with the answer or short version instead.
   evidence.
 
 Density, length, and verdicts change with the reader and the deck's job. Read
-[references/deck-shapes.md](references/deck-shapes.md) when the deck is for
-someone other than Amir, is meant to orient him on something new, or is a
-type new to you.
+[references/deck-shapes.md](references/deck-shapes.md) before outlining when
+the deck is about what we learned (research), is meant to orient him on
+something new, is for someone other than Amir, or is a type new to you.
 
 ## Workflow
 
@@ -366,7 +369,9 @@ type new to you.
    slide needs and nobody has made comes from wherever the product makes its
    mocks (for Poker Skill, `$pod-system`'s product journey guidance in
    `references/processes-roadmaps-plans-procedures-people.md` and `PROC-2`).
-3. **Write the headline outline.** If you have not opened the images in
+3. **Write the headline outline.** Open
+   [references/deck-shapes.md](references/deck-shapes.md) for the deck's
+   shape, and if you have not opened the images in
    [references/bad-and-good.md](references/bad-and-good.md) this session, do
    it now. List the things the deck names and settle each name. Then write the
    cover, the opening (for anything user-facing or feature-related, the clean
