@@ -369,9 +369,7 @@ something new, is for someone other than Amir, or is a type new to you.
    slide needs and nobody has made comes from wherever the product makes its
    mocks (for Poker Skill, `$pod-system`'s product journey guidance in
    `references/processes-roadmaps-plans-procedures-people.md` and `PROC-2`).
-3. **Write the headline outline.** Open
-   [references/deck-shapes.md](references/deck-shapes.md) for the deck's
-   shape, and if you have not opened the images in
+3. **Write the headline outline.** If you have not opened the images in
    [references/bad-and-good.md](references/bad-and-good.md) this session, do
    it now. List the things the deck names and settle each name. Then write the
    cover, the opening (for anything user-facing or feature-related, the clean
