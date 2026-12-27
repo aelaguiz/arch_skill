@@ -40,6 +40,8 @@ A row is firm when a benchmark tests that work on these versions at these levels
 
 ## Words, pictures and sound
 
+**Copy and translation stay off Codex, whatever a benchmark says.** Amir decided both on December 27, 2026, after Codex sessions reworded about 60 English app lines and 1,870 translated ones: "Codex writes shit copy", and "especially marketing copy cannot go through Codex". The scores below are kept for the record. They don't reopen either row.
+
 **Short copy. A lead.** Helium and Sol 6.2, both at high, lead the one writing benchmark that covers them, with an AI judge. Opus 5.6 had two comparisons there and Sonnet 5.6 four, too few to read. In our runs Sol held at medium and fell hard at low.
 
 **Translate text. A lead.** Sol 6.2 scores above Opus 5.5 on both translation benchmarks. Neon scores above Sol on one and below Opus 5.5 on the other. Opus 5.6 is on neither. In our runs Sol 6.1 misled on 2 of 5 translations under a glossary and a width limit, so have the check script run whoever translates.
