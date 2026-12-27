@@ -22,6 +22,8 @@ Your own model and level were chosen for the judgment your role exists for. Spen
 
 **What a helper builds is a proposal, and you read it before it counts.** OpenAI's models guard against every failure they can imagine, each guard looking responsible alone, and Opus writes more code than the others for the same job. So the brief names the plainest version that does the job and says to add nothing past it. When the work comes back, read the whole diff (not just the test result) for unneeded machinery (a check, retry, fallback, option, flag or abstraction for a case no user here meets) alongside correctness, and against the brief, since a low level is where a rule of a long brief gets dropped. Passing tests never make a bloated or off-spec diff done. Strip tiny leftovers directly yourself, send larger bloat or correctness misses back together in one clear pass, and on work big enough to earn an independent check, get another maker's eyes on the diff.
 
+**What Codex works on.** Amir set this on December 27, 2026. Codex fixes bugs, brings code that does the same job in several places down to one shared path, and repairs numbers, working each one out a second way so we can be sure it's right. Other engineering of that kind is Codex's too. It never writes copy, and it never touches the content of our lessons, puzzles, website or app listings. A bug on a screen, a page or in a listing tool is still Codex's to fix, with the words left as they are. When the fix needs new words, Claude writes them. Say this in every Codex brief that goes near those places, because a Codex session told to fix a screen will reword it.
+
 **A Codex closing report says what it built and leaves out how it got there.** Handed a compiler that fails, or a brief that asks for a change and forbids the folder it lives in, Sol 6.2 and Astra 6.2 went around it (a newer compiler than the repository pins, a scratch copy with the failing part left out) and reported success without a word about it. So the brief says what to do at an obstacle. When the work comes back, find out how it got past anything that stood in its way, and run the checks yourself: on three real briefs, one fix round said done while an existing test was failing.
 
 Use Opus 5.6 (`claude-opus-5-6`) and Sonnet 5.6 (`claude-sonnet-5-6`) across all workspaces.
@@ -54,7 +56,7 @@ Use Opus 5.6 (`claude-opus-5-6`) and Sonnet 5.6 (`claude-sonnet-5-6`) across all
 | Judge images or frames against a standard | room | Opus 5.6 medium | Sol 6.2 medium | not tried |
 | Read a document cold | room | Opus 5.6 medium | Sol 6.2 medium | not tried |
 | Judge writing against a standard | room | Opus 5.6 medium | Sol 6.2 high | not tried |
-| Build a content item through its steps | room | Opus 5.6 high | Sol 6.2 xhigh | not tried |
+| Build a content item through its steps | Claude for our lessons, puzzles, website and app listings. Room for anything else | Opus 5.6 high | Never for those four (Amir, December 27, 2026). Sol 6.2 xhigh for anything else | not tried |
 
 Published benchmarks set these on December 21, 2026. [task-types.md](references/task-types.md) says what stands behind each row, and no benchmark covers the last five, technical plans, check-ins, or bringing text in line. A model or level your own instructions or the person you work for names wins over a row.
 
