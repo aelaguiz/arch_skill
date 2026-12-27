@@ -47,8 +47,8 @@ Use Opus 5.6 (`claude-opus-5-6`) and Sonnet 5.6 (`claude-sonnet-5-6`) across all
 | Check in on running work | a maker that isn't doing it | Opus 5.6 medium | Sol 6.2 high | not on a timer |
 | Technical plan or system design (non-visual) | room | Opus 5.6 high | Sol 6.2 high | Neon high |
 | Design or build a deck, slides, or visual UI/UX | Claude only | Opus 5.6 high | Never: OpenAI models pack slides with dense, hard-to-follow text and miss visual hierarchy and taste (ST-9342, Dec 1 & Nov 25, 2026). Implementing a fully specified code-only script or approved UI spec is still code and goes to the build rows | Never |
-| Write short copy people read | room | Opus 5.6 high | Sol 6.2 high | Helium high |
-| Translate text users read | Codex | Opus 5.6 xhigh | Sol 6.2 xhigh | Neon high |
+| Write copy people read: app text, marketing, emails, pushes | Claude | Opus 5.6 high | Never: its copy is bad (Amir, December 27, 2026). It may fix a plain typo it finds in other work | Helium high |
+| Translate text users read | Claude | Opus 5.6 xhigh | Never, as for copy | Neon high |
 | Watch a video or listen to audio | Gemini or Codex | Can't: Claude reads images only | Astra 6.3 high | Neon high |
 | Label items by a codebook | room | Opus 5.6 medium | Sol 6.2 medium | not tried |
 | Judge images or frames against a standard | room | Opus 5.6 medium | Sol 6.2 medium | not tried |
