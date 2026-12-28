@@ -125,7 +125,8 @@ slides exist and look right.
   host a folder of images with `$cf-share` and insert each by its URL.
 - **Prepare images first:** resize large captures, flatten transparent PNGs
   onto the page color before converting to JPEG, and open every image at slide
-  size to check that it shows what the caption claims.
+  size to check that it shows what the caption claims. Slides can't insert WebP,
+  and a WebP file can carry a `.jpg` name, so convert those to PNG.
 - **Mocks:** GPT Image copies text from its references and drifts in
   characters and palette, so read every mock's on-screen copy at slide size
   before it goes on, and label each mock on the slide.
