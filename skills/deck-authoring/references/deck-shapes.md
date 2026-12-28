@@ -60,7 +60,9 @@ with it, and blend shapes when a deck serves two jobs.
 - **Opens with** clean visual user journey flows first when the decision is
   about a user-facing feature (`SKILL.md`), or otherwise his goals as you read
   them (stated clearly so he can correct your reading immediately if it
-  missed), then the priorities ranked by the size of the opportunity.
+  missed), then the priorities ranked by the size of the opportunity. What the
+  reader could start now comes first. Something that waits on another company
+  goes after it, however large, because nobody can act on it yet.
 - **One decision per slide**, each carrying its status in the kicker, the
   recommendation as the headline, the economics (cost beside the payers it
   brings; for moving money, where from, where to, how much), how it differs

@@ -1,13 +1,13 @@
 ---
 name: intuition-building
-description: "Build an intuition instead of a rule when writing anything another agent will learn from: what an intuition is, how to build one, what it is not, and when a plain rule is right, with like-this and not-like-that examples. Use when asked to teach or build an intuition, when turning a request, correction, review finding, failed test or lesson into a skill, prompt, AGENTS.md or CLAUDE.md line, memory, ledger entry or worker brief, or when guidance has hardened into heuristics, thresholds, ban lists or a pile of rules. Not for packaging a skill ($skill-authoring), prompt structure ($prompt-authoring), or writing for a human reader ($readable-reports)."
+description: "Build an intuition instead of a rule when writing anything another agent will learn from: what an intuition is, how to build one, what it is not, and when a plain rule is right, with like-this and not-like-that examples. Use when asked to teach or build an intuition, when turning a request, correction, review finding, failed test or learning into a skill, prompt, AGENTS.md or CLAUDE.md line or worker brief, or when guidance has hardened into heuristics, thresholds, ban lists or a pile of rules. Not for packaging a skill ($skill-authoring), prompt structure ($prompt-authoring), or writing for a human reader ($readable-reports)."
 metadata:
   short-description: "What an intuition is, how to build one, and what it is not"
 ---
 
 # Intuition Building
 
-You have been asked to build an intuition, or you are about to write something another agent will learn from: a skill, a prompt, an instruction file, a memory, a brief for a worker. That agent will meet situations you can't see from here. What you write decides whether it can handle them, or only the ones you thought of.
+You have been asked to build an intuition, or you are about to write something another agent will learn from: a skill, a prompt, an instruction file, a brief for a worker. That agent will meet situations you can't see from here. What you write decides whether it can handle them, or only the ones you thought of.
 
 ## What an intuition is
 

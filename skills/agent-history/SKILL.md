@@ -46,6 +46,9 @@ Machine names, aliases, routes and eligibility come from the **machines** skill.
   session and every earlier one it continues, oldest first, and writes every
   message in full to `yours.md` and `entries.jsonl`. It is the cheap way to
   see what was actually asked, and to reread it.
+  A scripted test session records its prompt as the user's too, and a test may
+  open in a real person's voice, so look at the session's folder before you
+  quote a line as theirs.
 - The header also names the memory folders and instruction files
   (`memory:`, `instructions:`) that hold the user's standing rules for this
   work.

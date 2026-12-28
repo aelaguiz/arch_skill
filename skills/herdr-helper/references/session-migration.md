@@ -71,6 +71,9 @@ herdr --session <source-session> agent read <pane-id> \
   --source recent-unwrapped --lines 120
 ```
 
+`pane process-info` prints each process's whole command line, with any key passed in a header. Keep only the
+process ID and name from it.
+
 Record the facts needed for reconstruction and proof:
 
 - workspace label and root cwd;
