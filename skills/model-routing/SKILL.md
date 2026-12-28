@@ -51,7 +51,7 @@ Use Opus 5.6 (`claude-opus-5-6`) and Sonnet 5.6 (`claude-sonnet-5-6`) across all
 | Design or build a deck, slides, or visual UI/UX | Claude only | Opus 5.6 high | Never: OpenAI models pack slides with dense, hard-to-follow text and miss visual hierarchy and taste (ST-9342, Dec 1 & Nov 25, 2026). Implementing a fully specified code-only script or approved UI spec is still code and goes to the build rows | Never |
 | Write the words on our apps' screens | Claude | Sonnet 5.6 medium: Amir made it our in-app copywriter on December 28, 2026. An Opus session hands these to it too | Never, as below. For Poker Skill and our games, [the copy standard](https://pods.fun.country/#/thing/PG-7762) has the brief and the command | Never |
 | Write other copy people read: marketing, emails, pushes | Claude | Opus 5.6 high | Never: its copy is bad (Amir, December 27, 2026). It may fix a plain typo it finds in other work | Helium high |
-| Translate text users read | Claude | Opus 5.6 xhigh | Never, as for copy | Neon high |
+| Translate text users read | Claude | Opus 5.6 xhigh. In our new apps (every game and app but Poker Skill), Sonnet 5.6 xhigh: Amir, December 28, 2026 | Never, as for copy | Neon high |
 | Watch a video or listen to audio | Gemini or Codex | Can't: Claude reads images only | Astra 6.3 high | Neon high |
 | Label items by a codebook | room | Opus 5.6 medium | Sol 6.2 medium | not tried |
 | Judge images or frames against a standard | room | Opus 5.6 medium | Sol 6.2 medium | not tried |
