@@ -19,7 +19,7 @@ Read December 21, 2026, from the price pages of OpenAI, Anthropic and Google. Wh
 | Hydrogen | $1.50 | $0.075 | $7.50 | No row in the table |
 | Carbon | $4 | $0.20 | $20 | No row in the table |
 
-Fast on Codex costs 2 times standard on purchased credits and 2.5 times on included usage. Claude cache writes cost 1.25 times input for five minutes and 2 times for an hour. Google charges nothing for cache writes; in `agy --output-format stream-json`, `input_tokens` is uncached input and `output_tokens` already includes `thinking_tokens`. One Codex credit is $0.04.
+Fast on Codex costs 2 times standard on purchased credits and 2.5 times on included usage. Claude cache writes cost 1.25 times input for five minutes and 2 times for an hour. Google charges nothing for cache writes; in `agy --output-format stream-json`, `input_tokens` is uncached input and `output_tokens` already includes `thinking_tokens`. After `--resume`, Claude's `total_cost_usd` is the whole session's so far, so subtract the last one before adding runs up. One Codex credit is $0.04.
 
 A price a token doesn't rank the models. On the same coding tasks Opus 5.6 at low came to $1.56 and Neon at high, with cheaper tokens, to $4.10. Terra 6.1 at xhigh and Sol 6.2 at medium cost the same a task at half the price a token.
 

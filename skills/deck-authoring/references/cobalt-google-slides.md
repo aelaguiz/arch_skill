@@ -113,7 +113,12 @@ slides exist and look right.
   slide builds, insert it from
   `https://drive.google.com/uc?export=download&id=<fileId>`, then delete that
   permission. Skip both steps for a file that is already open to anyone, or
-  you will undo someone's real sharing. Record the file id beside the builder
+  you will undo someone's real sharing.
+  A failed delete may not stop the build, and after the last run nothing
+  comes back for it, so the picture stays open to anyone. `gws drive
+  permissions list` shows what is still open, whatever the build
+  printed.
+  Record the file id beside the builder
   before each grant and the permission id the grant returns after it. At the
   start of the next run, delete each recorded permission that still exists,
   and report a file recorded without one rather than guess. Alternatively,
@@ -183,7 +188,14 @@ renders are for looking.
   small divider insertion trigger a full deck rebuild wastes 15 to 20 minutes
   when in-place footer replacement finishes in under two.
 - Make a backup copy with `gws drive files copy` before replacing a deck's
-  slides wholesale.
+  slides wholesale. A copy is the only way back: exporting an
+  older revision of a Slides file returns today's deck.
+- Changing words on the live slide keeps its pictures and notes, but nothing
+  measures the new text the way a build does. The boxes below don't move, so
+  longer words run over them: move those boxes too, or rebuild the slide and
+  put its pictures back. Words of the same length or shorter usually fit. If the
+  new words contain the old ones, a second `replaceAllText` matches them again
+  and the change goes in twice.
 
 ## Traps
 

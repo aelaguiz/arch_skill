@@ -32,6 +32,15 @@ Gotchas that cost time:
   must stay exact: numeric JSON values, and text that `USER_ENTERED` would
   parse (`1/2`, `3-4`, codes with leading zeros).
 - In a `values` write, `null` leaves a cell untouched and `""` clears it.
+- `values get` returns what the cells show: a money cell as text ("$100"), or
+  "0" for 0.055 in a whole-number column. For anything you'll compare or write
+  back, ask for `valueRenderOption: UNFORMATTED_VALUE`. Written back as shown,
+  numbers turn into text and lose their decimals.
+- A row number or column letter you read a few minutes ago is stale in a sheet
+  somebody else is editing. If they inserted a row or column, your write lands
+  on their cells and still reports success. Find the row by its name and the
+  column by its header in the same script that writes. A sheet only you edit
+  doesn't need this.
 - Field masks: `fields` lists exactly the properties you send. A bare
   `"fields": "userEnteredFormat"` resets every unlisted format property on
   the range to default; that is useful once when rebuilding a tab and

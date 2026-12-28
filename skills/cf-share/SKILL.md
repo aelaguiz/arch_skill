@@ -18,7 +18,7 @@ The headline URL must be an HTML page with a useful title, one-sentence descript
 - The user wants a local report, screenshot, PDF, video, or static bundle shared or updated by link.
 - Another workflow produced an artifact and the user wants a URL to send in Slack or elsewhere.
 
-Do not use this bucket for app or product content (such as the `ps-content` CDN), material that must stay private, or a claude.ai Artifact.
+Do not use this bucket for app or product content (such as the `ps-content` CDN), material that must stay private, or a claude.ai Artifact. The code of an app that sits behind sign-in counts as private, even when every row in it is made up: a build of the real interface carries its routes and API paths. Share screenshots of it, or each screen's saved HTML and styles without its scripts. A mock written by hand has none of that and is fine here.
 
 ## Publish
 
@@ -36,7 +36,7 @@ bash "{baseDir}/scripts/cf_share.sh" \
   /path/to/report-or-directory
 ```
 
-The editorial flags are optional when the inferred preview is already accurate. For example, updating `https://share.fun.country/existing-slug/reports/index.html` uses `--slug existing-slug --entry reports/index.html` with the bundle root. A non-HTML share keeps its generated `__cf_share/index.html` headline and the original file path. The preview card gets a new filename when its rendered content changes. `--delete <slug>` removes a share when requested.
+The editorial flags are optional when the inferred preview is already accurate. For example, updating `https://share.fun.country/existing-slug/reports/index.html` uses `--slug existing-slug --entry reports/index.html` with the bundle root. A non-HTML share keeps its generated `__cf_share/index.html` headline and the original file path. The preview card gets a new filename when its rendered content changes. `--delete <slug>` removes a share when requested. Publishing again to the same slug only adds and overwrites. A file you renamed or left out stays public at its old address, and the success line covers only what you just sent. To take one file off a share, stop the build from copying it in, delete that object, purge its address from the CDN, and open the old address to see a 404. A file replaced under the same name needs only the new upload. But a browser that already opened the page keeps its old copy of an image, stylesheet or script, so give one you changed a new file name when people are coming back to the page.
 
 4. Give the recipient the headline URL with its title. For a non-HTML artifact, provide the printed `file:` URL only when direct download or embedding is specifically useful. If the user asked you to post it somewhere, use the appropriate messaging workflow after verifying the URL.
 

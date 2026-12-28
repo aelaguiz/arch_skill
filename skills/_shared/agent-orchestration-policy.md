@@ -322,7 +322,10 @@ restarted clean. Make that dependency decision explicit.
 
 Native children commonly share the parent's workspace even when their chat
 context is clean. A no-edit sentence is useful doctrine but is not an enforced
-filesystem boundary. For review-only work, combine the strongest controls the
+filesystem boundary. A native child can also load the workspace's own
+instruction files, such as `CLAUDE.md` and what it imports, before its first
+step. When those would give away the answer a reader is meant to find, run that
+reader as a separate process from a folder holding only its brief and inputs. For review-only work, combine the strongest controls the
 host actually provides:
 
 - a read-only capability or sandbox when available;
