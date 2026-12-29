@@ -11,6 +11,8 @@ Use history when the answer lives in what a session recorded. AI Manager may put
 
 ## Start where the evidence is
 
+For Pod Base, `pd system-log` shows what the system did across sessions, such as when it queued a message, woke an agent or recorded pickup. See `pd skill system-log` to narrow the search. The session itself tells you what the agent saw, said or tried.
+
 The helper is `scripts/agent_history.py` in this skill. Choose the shortest route from what the user already told you.
 
 | What you know | Command after `python3 <this skill>/scripts/agent_history.py` |
