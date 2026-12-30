@@ -25,6 +25,8 @@ The helper is `scripts/agent_history.py` in this skill. Choose the shortest rout
 
 Machine names, aliases, routes and eligibility come from the **machines** skill. Use the named machine directly. An unknown ID only needs a filename lookup across the fleet. Add `--runtime` when known. Each match names its machine, runtime, full ID, and source path. If more than one matches, use that evidence to select the copy or ask which session the user means. Report an unavailable machine when its history could change the answer.
 
+These machines keep a week of chats. A Claude, Codex or Antigravity chat that nobody has used for a week is deleted at night, except the ones opened in a window on the M5. So when an older ID turns up nowhere, or a clue from weeks ago only finds M5 windows, say the chat is gone and look for what came of it in the project's own record.
+
 ## Read one session
 
 - `read` and `locate` accept a full ID or its first eight or more characters. The normal lookup includes Claude account folders, Codex shared and account history, and native Antigravity account folders, including retained history. A user who supplies an ID need not know the account label.
