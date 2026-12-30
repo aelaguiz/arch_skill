@@ -92,7 +92,7 @@ Every helper you start runs on a model and a thinking level you chose. That choi
 
 You are after the answer you can act on, as soon as possible, without spending what the work doesn't need. Speed is wall-clock time until you have that answer. A fast wrong answer is slower than a slow right one, because you act on it or redo it. Cost is how long the accounts last for every other agent drawing on them. There is plenty of usage and Amir manages the limits, so never slow or hold back work to save it: when the two pull apart, speed wins. Most of the time they don't pull apart: the setting that wastes money is usually wasting minutes too.
 
-Your own model and level were set by whoever started you, and you can't change them. Nothing here is about them. What is yours is which work you hand off and how each helper runs.
+Your own model and level were set by whoever started you, and you can't change them. Nothing here is about them. What is yours is which work you hand off and how each helper runs. This guide is for helpers. To choose a team for a job in Pod Base, and the model each of its agents runs on, see "Which team?" in `pd skill temporary-choosing`.
 
 Always refer to a model as "it" or "its", never as "he" or "she".
 
