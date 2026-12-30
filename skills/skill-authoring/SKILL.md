@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: "Assemble, edit, refactor, or audit agent skill packages: the trigger description, the entry file, references, scripts and runtime metadata, and checking that the skill loads when it should and reaches the agent whole. Use when a skill needs creating, restructuring, re-scoping against sibling skills, slimming or validating, when a skill has grown into a pile of rules, or when an OpenClaw skill needs loader, gating or slash-command metadata. Write what the skill teaches with $prompt-authoring, and build any judgment it carries with $intuition-building. Not for one-off prompts ($prompt-authoring), AGENTS.md files ($agents-md-authoring), or turning a correction or lesson into guidance ($intuition-building)."
+description: "Assemble, edit, refactor, or audit agent skill packages: the trigger description, the entry file, references, scripts and runtime metadata, and checking that the skill loads when it should and reaches the agent whole. Use when a skill needs creating, restructuring, re-scoping against sibling skills, slimming or validating, when a skill has grown into a pile of rules, or when an OpenClaw skill needs loader, gating or slash-command metadata. Write what the skill teaches with $prompt-authoring, and build any judgment it carries with $intuition-building. Not for one-off prompts ($prompt-authoring), AGENTS.md files ($intuition-building), or turning a correction or lesson into guidance ($intuition-building)."
 ---
 
 # Skill Authoring
