@@ -21,6 +21,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import sqlite3
 import subprocess
 import sys
@@ -2856,6 +2857,8 @@ def main(argv: list[str] | None = None) -> int:
     worker = argv == ["--history-worker"]
     if worker:
         request = json.load(sys.stdin)
+        # The caller's timeout ends only its own ssh. This ends the search here, even inside a long SQLite read.
+        signal.alarm(request.get("timeout", 0))
         argv = request["argv"]
         history_fleet.worker_machine = request["machine"]
         history_fleet.worker_remote = request.get("remote", True)
