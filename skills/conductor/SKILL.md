@@ -254,10 +254,10 @@ log beside the plan is its durable memory.
   past that boundary — when the user asked for the work to be published, and
   always under the Terra shortcut — is itself delegated: a dedicated
   delivery worker, a child and never the parent, runs `$pr-authoring` and
-  then `$pr-review-followthrough` on the finished branch until CI is green
-  and the PR is merge-ready. The parent verifies the outcome first-hand —
-  the published PR loaded and read, CI state checked — before closing, and
-  never merges or enables auto-merge without a separate user ask. Other
+  then `$pr-review-followthrough` on the finished branch, which says when it
+  merges and when it stops at merge-ready. The parent verifies the outcome
+  first-hand, with the published PR loaded and read and CI state checked,
+  before closing. Other
   workers never commit, push, stash, touch the git index, or revert unrelated
   work; only the explicitly assigned delivery worker touches push and PR
   operations.
@@ -375,11 +375,12 @@ log beside the plan is its durable memory.
 12. When the user asked for the work to be published (always true under
     Terra), dispatch a dedicated delivery worker — a child, never the
     parent — to run `$pr-authoring` and then `$pr-review-followthrough` on
-    the finished branch until CI is green and the PR is merge-ready. Track
+    the finished branch until it is merged, or merge-ready where that skill
+    stops there. Track
     it with the normal heartbeat doctrine, then verify the result
     first-hand: load the published PR, read what was posted, and check CI
     state. Give the user the Delivery Report when the PR goes up and again,
-    refreshed, at merge-ready.
+    refreshed, when follow-through ends.
 13. Write the final report, commit the final checkpoint, and stop at the
     requested boundary.
 
@@ -393,14 +394,14 @@ answering. Keep chat lean; detail lives in the log.
 ## Delivery Report
 
 When the delivery worker publishes the PR, and again when follow-through
-reaches merge-ready, give the user the same at-a-glance report, refreshed
+ends, give the user the same at-a-glance report, refreshed
 from the conductor log and first-hand-verified PR state — never from memory
 or the worker's narrative:
 
 | Field | Value |
 |---|---|
 | PR | \<url\> (\<branch\> → \<base\>) |
-| State | published \| merge-ready |
+| State | published \| merge-ready \| merged |
 | CI | passing \| failing (name the check) \| pending |
 
 Then four short bullet sections:
@@ -414,7 +415,7 @@ Then four short bullet sections:
 - **Issues** — escalations, notable send-backs, usage-limit rotations,
   deferred items, and anything the user should know; `none` when true.
 
-The merge-ready report updates the publication report; it does not retell
+The second report updates the publication report; it does not retell
 the run story.
 
 ## Output
