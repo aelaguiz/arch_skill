@@ -32,7 +32,7 @@ A session already inside tmux needs none of this: closing the ssh only detaches 
 
 1. `tmp-restore`.
 2. Ask Amir to open any Herdr session that `resume` reports isn't running.
-3. `./pod restore <pod>` for each pod saved with `./pod save`.
+3. Check `pd running <pod>` for Pod Base's agents, and start any that is missing with `./pod start <address>`. If one won't come back, follow `PROC-211`.
 4. `resume`.
 5. Send a note to each session that had live work.
 6. Restart the detached jobs that are yours.

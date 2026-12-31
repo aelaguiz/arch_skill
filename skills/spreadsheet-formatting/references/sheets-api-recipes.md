@@ -318,8 +318,9 @@ Rules evaluate in index order; first true wins. Keep ranges bounded.
 
 ## Look, then read back
 
-Look the way the reader looks: in the browser. Read `$browseros` and
-`$browseros-neo`, choose and prove the profile first, then open one background tab on
+Look the way the reader looks: in the browser. Read
+`$browseros-neo`, choose and check the profile first (for a sign-in, another profile
+or a step that fails, `references/browser.md` in `$machines` says how), then open one background tab on
 `https://docs.google.com/spreadsheets/d/<id>/edit?gid=<sheetId>#gid=<sheetId>`
 (`context.newPage()`, then `page.goto(url)`; it stays in the background), wait for the
 title text, `page.screenshot()`, save the image, and `page.close()` the tab when

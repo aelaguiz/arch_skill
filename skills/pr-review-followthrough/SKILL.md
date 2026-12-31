@@ -1,6 +1,6 @@
 ---
 name: pr-review-followthrough
-description: "Explicit-invocation PR follow-through loop for an already-open GitHub pull request: poll the PR, triage every new review or comment thread with judgment, reply on-thread with accept/decline rationale, push warranted fixes to the same branch, and repeat until the PR is merge-ready."
+description: "Explicit-invocation PR follow-through loop for an already-open GitHub pull request: poll the PR, triage every new review or comment thread with judgment, reply on-thread with accept/decline rationale, push warranted fixes to the same branch, and repeat until the PR is merge-ready, then merge it."
 ---
 
 # PR Review Followthrough
@@ -30,7 +30,7 @@ make install
 
 - The PR does not exist yet and the real job is PR drafting, branch prep, or PR description authoring.
 - The user wants a one-shot code review, summary, or diff audit rather than a long-lived follow-through loop.
-- The user wants automatic merging, merge-queue submission, or post-merge cleanup. This skill stops at merge-ready.
+- The PR is in a repository that isn't ours and the user wants it merged. There this skill stops at merge-ready.
 - The repo, branch, or GitHub client cannot be written to from the current environment.
 
 ## Preconditions
@@ -71,16 +71,16 @@ make install
   embedded, open it, confirm it renders, and confirm it plausibly shows what
   its caption claims.
 - Check the target repository's `AGENTS.md` and merge contract for which
-  user-facing approval or waiver labels (for example `ufc-approved` /
-  `ufc-waived`) a pod agent may apply — and what documented approval evidence
-  that requires — versus which labels remain human-only. Never apply a label
+  user-facing approval or waiver labels a pod agent may apply — and what
+  documented approval evidence that requires — versus which labels remain
+  human-only. Never apply a label
   whose contract test is not met, and never fabricate approval. A push that
   changes user-facing surfaces after approval invalidates that approval: update
   the screenshots and obtain fresh review and approval under the repo's
   contract instead of treating the PR as merge-ready.
 - Prefer one branch, one PR, one coherent follow-through loop. Do not fork the work into side branches or parallel PRs unless the user explicitly wants that.
 - After each accepted change, run the smallest relevant verification, push to the same PR branch, and continue polling.
-- Stop at merge-ready. Do not click merge, enable auto-merge, or queue the PR unless the user separately asks for that.
+- When the PR is merge-ready, merge it in our own repositories, once any yes the change itself needs is in hand (psbrain's `knowledge/repo-ownership.md`, rule 5, and the repository's own `AGENTS.md`). In a repository that isn't ours, or when the skill or person that started this loop said to stop at merge-ready, stop there and say so.
 - Fail loud on irreducible blockers:
   - missing GitHub write access
   - missing push access
@@ -186,7 +186,7 @@ Consider the loop complete only when all of these are true:
     - final head SHA
     - review status
     - checks status
-    - any residual human-only note before merge
+    - any yes the change still needs, and whose
 - On failure:
   - state the exact blocker
   - state the last fully verified PR state

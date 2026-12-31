@@ -656,9 +656,9 @@ Keep canvas text scarce:
 - tiny visual labels for examples or screenshots
 - component descriptions and Dev Resources for source detail
 
-Move everything else to Markdown or the source system. If a note needs more
-than two short lines, about `160` characters, or a list of evidence, it is not a
-Figma annotation. It is a repo doc, a component description, or a Dev Resource.
+Move everything else to Markdown or the source system. In a component
+library, if a note needs more than two short lines, or a list of evidence, it is
+not a Figma annotation. It is a repo doc, a component description, or a Dev Resource.
 
 The zoomed-out test is simple: a component-library file should look like one
 clean system from page to page. Color variation should come from the mockups,

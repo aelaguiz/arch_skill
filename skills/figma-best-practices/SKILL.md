@@ -21,7 +21,7 @@ This is a prompt-only skill. It ships no scripts, runners, controllers, Figma
 API wrappers, browser automation, OCR stacks, fuzzy matchers, or visual-diff
 harnesses.
 
-> **Poker Skill standards (`PG-3441`):** On Poker Skill work, open the Poker Skill standards index (`pd open PG-3441`) first for each set's canonical home, owner, check, and contribution door—project standards in `PG-3441` outrank generic guidance here.
+> **Poker Skill standards (`PG-3441`):** On Poker Skill work, open the Poker Skill standards index (`pd open PG-3441`) first for each set's canonical home, owner, check, and contribution door—project standards in `PG-3441` outrank generic guidance here. Drawing or changing a screen is `PROC-7`, a web page `PROC-294`, and the whole design process `PROC-152`.
 
 ## When to use
 
