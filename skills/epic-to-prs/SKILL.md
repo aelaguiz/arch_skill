@@ -1,6 +1,6 @@
 ---
 name: epic-to-prs
-description: "Explicit-invocation epic loop, fired only by name or direct command; never self-select it. Works an epic or milestone most-important-first through issue-to-pr to merge-ready PRs. Owns the live queue, persistent goal, unblocker, and shared planning and review through two seats the user names at invocation: the primary writes the epic plan and reviews batches, the final checks the plan once and reviews the stack once; GPT-6 Astra Pro holds both when none is named. Every coordinator uses delegated-implementation: workers code, test, and repair; the parent owns direct review of every deliverable and all skill authorship. Preserve accepted scope and honest receipts; overbuild-audit cuts the epic plan and the stack; continue independent work around blockers. Never merge or release. Not for status reads, decomposition via arch-epic, open-ended optimization, or a spec milestone delivered as one PR per repo (milestone-to-pr)."
+description: "Explicit-invocation epic loop, fired only by name or direct command; never self-select it. Works an epic or milestone most-important-first through issue-to-pr to merge-ready PRs. Owns the live queue, persistent goal, unblocker, and shared planning and review through two seats the user names at invocation: the primary writes the epic plan and reviews batches, the final checks the plan once and reviews the stack once; GPT-6 Astra Pro holds both when none is named. Every coordinator uses delegated-implementation: workers code, test, and repair; the parent owns direct review of every deliverable and all skill authorship. Preserve accepted scope and honest receipts; overbuild-audit cuts the epic plan and the stack; continue independent work around blockers. $pr-review-followthrough says when PRs merge; never release. Not for status reads, decomposition via arch-epic, open-ended optimization, or a spec milestone delivered as one PR per repo (milestone-to-pr)."
 metadata:
   short-description: "Epic delivery with delegated code and shared Pro reviews"
 ---
@@ -60,10 +60,11 @@ without an issue queue belongs to native goal mode.
   change to the ask goes to the user once with a recommendation.
 - Run each issue through `issue-to-pr`, carrying the shared review scope.
   Code must be self-documenting with clear comments at boundaries and role
-  seams. Handle bots with judgment; they are advisory. Never merge,
-  release, apply approval labels, or touch production surfaces.
-- Track locally ready PRs separately from merge-ready PRs awaiting only the
-  user's merge. A locally ready child may wait for a shared final review
+  seams. Handle bots with judgment; they are advisory. Follow each PR
+  through as `$pr-review-followthrough` says. Never release, apply approval
+  labels, or touch production surfaces.
+- Track locally ready PRs separately from PRs that are merged or merge-ready.
+  A locally ready child may wait for a shared final review
   while the next independent issue proceeds. Do not close issues or imply
   they are merged merely because their PRs are ready.
 
@@ -135,7 +136,7 @@ seat actually saw plus later local repairs and verification.
 Read the user's seat names exactly and carry them into every child. Reach
 each seat as `issue-to-pr`'s
 [primary-and-final reference](../issue-to-pr/references/primary-and-final.md)
-says: Pro through `$chatgpt-web` with `$browseros`, literal `Pro` selected
+says: Pro through `$chatgpt-web` with `$browseros-neo`, literal `Pro` selected
 in the model picker of the `Chat` surface and read back from the page before
 every Send, in one epic thread per Pro seat supplied by the user or
 created in the applicable ChatGPT project; another model by that
@@ -168,7 +169,7 @@ consultation.
 
 If Pro is missing or disabled, treat it as a probable temporary account rate
 limit; an explicit cap triggers the same switch. Follow `$chatgpt-web` and
-`$browseros` to use only the consultation profiles, the
+`$browseros-neo` to use only the consultation profiles, the
 BrowserOS neo profiles labeled `Pro 1` through `Pro5` or whichever exist, and
 select and read back `Pro` again in the new page. Never use the user's `Work` profile, including
 for fallback or an old thread; preserve its rate-limit capacity.
@@ -237,7 +238,8 @@ passed.
    is not a Pro review, and its PR is not merge-ready. Name any unresolved
    blocker or user escalation and
    preserve the remaining queue for continuation. Complete the goal only
-   when its accepted work is merge-ready or the user explicitly removed it
+   when its accepted work is merged, or merge-ready where
+   `$pr-review-followthrough` stops there, or the user explicitly removed it
    from scope; otherwise report the precise incomplete state.
 
 ## Delegation

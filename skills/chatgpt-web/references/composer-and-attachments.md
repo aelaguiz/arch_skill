@@ -1,8 +1,8 @@
 # ChatGPT Composer, Connectors, and Attachments
 
 Read the relevant section before attaching files or connectors, or when a
-composer interaction fails. `$browseros` owns profile, focus, mutation, and
-secret handling; use neo's live tool schemas and current page refs.
+composer interaction fails. `references/browser.md` in `$machines` owns profile, focus,
+mutation, and secret handling; use neo's live tool schemas and current page refs.
 
 Sections: [enter the brief](#enter-the-brief),
 [connectors](#attach-the-actual-connectors),
@@ -193,8 +193,7 @@ the fix.
 - Some React inputs require the native value setter plus an `input` event.
 - Menus open with a dispatched `pointerdown`, not `.click()`.
 - A menu opened and closed in a background tab stays half-closed on the page.
-  It blocks typing and the @ picker until you turn on focus emulation for the
-  page (`$browseros`) or reload it. A reload keeps the text draft and drops
+  It blocks typing and the @ picker until you reload the page. A reload keeps the text draft and drops
   attachments.
 - A modal left open, such as the temporary-chat explainer, holds keyboard
   focus until it is dismissed.

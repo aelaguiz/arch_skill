@@ -89,7 +89,7 @@ overrides a terminal state such as `issue-to-pr` never merging.
 - A required Pro review means GPT-6 Astra's literal `Pro` option, never Extra
   High, xhigh, Ultra, Thinking, or another substitute. Missing or disabled Pro
   probably means a temporary account rate limit. `$chatgpt-web`, with required
-  `$browseros` usage, uses only the consultation profiles, the
+  `$browseros-neo` usage, uses only the consultation profiles, the
   BrowserOS neo profiles labeled `Pro 1` through `Pro5` or whichever exist. That
   label names a browser profile and never proves the model; the model is the
   picker reading `$chatgpt-web` takes from the page before Send. The user's `Work` profile is reserved

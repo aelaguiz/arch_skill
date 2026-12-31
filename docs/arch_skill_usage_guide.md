@@ -449,7 +449,7 @@ Thinking, or the highest remaining setting. Pro is the top `Power` position of
 the `Latest` model (the composer pill then reads `6 Pro`); it is not an entry
 in the model list. If `Power` cannot reach Pro in the `Chat` picker, it
 probably means a temporary account rate limit. The skill
-uses `$browseros` to bind only the consultation profiles,
+uses `$browseros-neo` to bind only the consultation profiles,
 the BrowserOS neo profiles labeled `Pro 1` through `Pro5` or whichever are
 configured. Those labels are browser profile names, not the model: the agent
 selects `Pro` in the model picker, reads it back from the page before every
@@ -502,7 +502,8 @@ deliverable and changed code line. Workers handle implementation, tests, CI
 repairs, and post-review code fixes. All skill authorship stays with the parent,
 including skill work inside child issues; workers may run validation. Independent
 issue work can run in parallel under the same originating coordinator. The
-active harness owns agent mechanics. Neither skill merges PRs.
+active harness owns agent mechanics. `pr-review-followthrough` says when their
+PRs merge.
 
 Examples:
 
@@ -524,7 +525,7 @@ reviews the whole milestone once, beside the real check and CI; warranted
 findings are fixed in one batch and the primary confirms them. An
 `intent-police` child holds the user's words against the plan, review
 findings, and done-claims, so the run decides from the user's intent instead
-of stopping to ask. Never merges.
+of stopping to ask. `pr-review-followthrough` says when its PRs merge.
 
 Examples:
 

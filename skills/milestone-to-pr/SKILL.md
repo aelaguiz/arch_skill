@@ -1,6 +1,6 @@
 ---
 name: milestone-to-pr
-description: "Explicit-invocation milestone delivery, fired only by name or direct command; never self-select it. Takes a spec milestone (several issues, such as M0 or 2A in a plan or sheet) to merge-ready as one PR per repo, held to one north star: the user gets what they asked for, working, as soon as it can be done. The final seat (Pro by default) writes the milestone plan in one round and reviews the whole milestone once at the boundary, beside the real check and CI; issues land as commits with a clean primary read each; an intent-police child holds the user's words against the plan, review findings and done-claims. Every coordinator uses delegated-implementation. Never merge or release. Not for a single issue (issue-to-pr) or an epic worked issue by issue into separate PRs (epic-to-prs)."
+description: "Explicit-invocation milestone delivery, fired only by name or direct command; never self-select it. Takes a spec milestone (several issues, such as M0 or 2A in a plan or sheet) to merge-ready as one PR per repo, held to one north star: the user gets what they asked for, working, as soon as it can be done. The final seat (Pro by default) writes the milestone plan in one round and reviews the whole milestone once at the boundary, beside the real check and CI; issues land as commits with a clean primary read each; an intent-police child holds the user's words against the plan, review findings and done-claims. Every coordinator uses delegated-implementation. $pr-review-followthrough says when PRs merge; never release. Not for a single issue (issue-to-pr) or an epic worked issue by issue into separate PRs (epic-to-prs)."
 metadata:
   short-description: "Spec milestone delivered as one PR, reviewed once"
 ---
@@ -63,9 +63,10 @@ and work without GitHub issues use the requested workflow instead.
   they need. Work in a dedicated worktree under the target repo's AGENTS.md.
 - **Quality.** Self-documenting code with clear comments at boundaries and
   role seams. Use `$startup-pragmatism` in planning and decisions.
-- **Limits.** Never merge, release, apply approval labels such as
-  `ufc-approved`, or touch production. Stop at merge-ready, and say once, in
-  the report, what only the user can do.
+- **Limits.** Never release, apply approval labels such as `ufc-approved`, or
+  touch production. Each PR is followed through as
+  `$pr-review-followthrough` says, and the report says once what only the user
+  can do.
 
 ## Judgment
 
@@ -95,7 +96,7 @@ and don'ts, and which side effects they want. Decide, record the decision
 with the words that decided it, and keep building. Examples: what to do with
 an input nobody expected, when the user wants failures loud; whether to
 repair the QA copy you test on; a layout detail the spec's mock settles. Only
-the user decides merging, spending money, production, and changes to what
+the user decides spending money, production, and changes to what
 they asked for; ask those once, with a recommendation reasoned from their
 intent, and keep working. A question never ends the turn or stops the run. A
 watcher or chief of staff speaking for the user speaks with their authority.
@@ -205,7 +206,8 @@ Many runs share one BrowserOS neo, so each page this run opens is this run's to
 close. Keep a seat's thread page open while the milestone is in flight; when
 moving profiles, verify the new page first, then close this run's pages in
 the old one; when the run ends or is handed off, close every page it created
-and none it did not. `$browseros` owns the mechanics.
+and none it did not. `references/browser.md` in `$machines`
+owns the mechanics.
 
 ## Persistent runs and delegation
 
@@ -234,7 +236,7 @@ head being called ready; and CI ran on that head and is green, or its red is
 fixed or named with its cause when it comes from outside the milestone and
 is out of reach. A repo without CI is reported as having none. When the PR
 also carries later milestones' work, the same bar makes the milestone
-accepted; the PR merges when the user decides.
+accepted. `$pr-review-followthrough` says when the PR merges.
 
 **Report** what the user can now do, or the result they asked for, first.
 Then the PR links, what each issue delivered, current heads and CI, and what

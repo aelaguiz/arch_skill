@@ -57,7 +57,7 @@ Other packages in the repository include:
 - `pr-review-followthrough` — explicit-invocation follow-through loop for an already-open GitHub PR: polls review feedback and checks, classifies comments against the approved plan scope, replies on-thread with accept/decline/escalation rationale, pushes authorized fixes to the same branch, and merges it in our own repositories once it is merge-ready
 - `issue-to-pr` — explicit issue delivery through two seats the user names at invocation (a primary that writes the plan and takes the early review rounds, a final that checks the plan once and reviews the PR once; Pro holds both by default), with delegated implementation; the parent reviews every deliverable and changed code line; CI last
 - `epic-to-prs` — explicit epic delivery with the same primary and final seats shared across issues (the primary plans and reviews batches, the final checks the plan and reviews the stack), independent issue delegation, and parent-owned integration and direct review
-- `milestone-to-pr` — explicit delivery of a spec milestone (several issues) as one PR per repo, held to one north star: the user gets what they asked for, working, as soon as it can be done. The final seat writes the plan in one round and reviews the whole milestone once at the boundary beside the real check and CI; issues land as commits with a clean primary read each; an `intent-police` child holds the user's words against the plan, review findings and done-claims; delegated implementation, never merges
+- `milestone-to-pr` — explicit delivery of a spec milestone (several issues) as one PR per repo, held to one north star: the user gets what they asked for, working, as soon as it can be done. The final seat writes the plan in one round and reviews the whole milestone once at the boundary beside the real check and CI; issues land as commits with a clean primary read each; an `intent-police` child holds the user's words against the plan, review findings and done-claims; delegated implementation; `pr-review-followthrough` says when the PRs merge
 - `commit-history-authoring` — rewrites the current branch's branch-span commit messages from its nearest parent branch into informative history while preserving commit boundaries, patches, trailers, and backup recovery; it never pushes rewritten history
 - `amir-publish` — personal shortcut for publishing this skills repo across Amir's usual machines
 - `codex-cleanup` — dry-run-first local cleanup skill for stale `~/.codex` state that relieves multi-instance SQLite/WAL and log bloat without touching live config or credentials
@@ -414,7 +414,7 @@ round, diagnosis, audit, retry, new thread) in the user's voice, with the
 canonical sources attached whole and no verdict token, answer cap, scope
 fence, or commit SHA; `prompt-authoring` discipline holds underneath. The
 agent watches for Pro's answer rather than handing the wait to the user. It
-requires reading and applying the `browseros` skill, verifies that the bound
+requires reading and applying the `browseros-neo` skill, verifies that the bound
 BrowserOS neo profile is already logged in, and uses one eligible tab without silently inheriting
 its arbitrary conversation.
 Use the most applicable project. Prefer a matching recent Pro thread for the
@@ -428,7 +428,7 @@ Thinking, or the highest remaining setting. Pro is the top `Power` position of
 the `Latest` model (the composer pill then reads `6 Pro`); it is not an entry
 in the model list. If `Power` cannot reach Pro in the `Chat` picker, it
 probably means a temporary account rate limit. The skill
-uses `$browseros` to bind only the consultation profiles,
+uses `$browseros-neo` to bind only the consultation profiles,
 the BrowserOS neo profiles labeled `Pro 1` through `Pro5` or whichever are
 configured. Those labels are browser profile names, not the model: the agent
 selects `Pro` in the model picker, reads it back from the page before every

@@ -31,7 +31,7 @@ seats once for the epic; child issues inherit them.
 
 Pro is GPT-6 Astra with the literal `Pro` option, power 5 of 5, and Extended
 thinking where offered, in ChatGPT's `Chat` surface, reached through
-`$chatgpt-web` with `$browseros` applied. Use only the consultation profiles,
+`$chatgpt-web` with `$browseros-neo` applied. Use only the consultation profiles,
 the BrowserOS neo profiles labeled `Pro 1`, `Pro2`, and so on; never the user's
 `Work` profile, including as a fallback.
 
@@ -113,7 +113,7 @@ Each submission's worklog entry names the seat, exact model and effort
 (for Pro, quoted from the page readings; the profile label goes under
 transport),
 transport, purpose, artifact or revision, thread or session handle, and the
-running count for that seat. The merge-ready report keeps three things
+running count for that seat. The final report keeps three things
 separate for each seat: what it was shown, what it said, and the
 coordinator's own conclusion. A seat's answer is never reported as the
 other seat's.

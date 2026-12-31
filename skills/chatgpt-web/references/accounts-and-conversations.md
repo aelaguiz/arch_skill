@@ -1,7 +1,8 @@
 # ChatGPT Accounts and Conversations
 
 Read before selecting an account, project, thread, or model, and when switching
-accounts. Apply `$browseros` and its profile reference before browser calls.
+accounts. Apply `$browseros-neo` and `references/browser.md` in `$machines` before
+browser calls.
 
 ## Contents
 
@@ -23,10 +24,10 @@ not the model: choosing the profile and choosing the model are two separate
 steps with two separate proofs.
 List them with
 `return (await neo.listProfiles()).profiles.map(p => p.name).filter(n => /^pro\d+$/.test(n))`
-and choose one with `neo.selectProfile` and its exact name, as `$browseros`
-shows: choose in one run, prove in the next, and only then open a page; a tab title or window never tells you the
+and choose one with `neo.selectProfile` and its exact name, as
+`references/browser.md` in `$machines` shows: choose in one run, prove in the next, and only then open a page; a tab title or window never tells you the
 profile. A profile that is not loaded or has no window gets one as
-`$browseros` describes. The user's `Work` profile
+that page describes. The user's `Work` profile
 is excluded: do not use it for ChatGPT or test its Pro availability. Preserve
 its rate-limit capacity for the user, even if every consultation profile is
 unavailable.
@@ -184,7 +185,7 @@ prove a Pro rate limit.
    destination thread. Reattach files and required connector mentions, including
    the exact PR URL for a code review. Verify every required connector works.
 4. Continue in that page alone. Clean up task-created pages no longer needed
-   under `$browseros` and record the successful account and destination thread.
+   as `references/browser.md` in `$machines` says, and record the successful account and destination thread.
 5. If no consultation profile's account works, report the profiles and observed conditions.
    Keep the required consultation pending, continue independent work, and wait
    for user notice that Pro is available again. Do not select a substitute tier

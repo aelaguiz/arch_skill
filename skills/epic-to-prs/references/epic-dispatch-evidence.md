@@ -10,7 +10,7 @@ per-child reviews, automatic reapproval loops, or blanket whole-goal pauses.
 
 Current model and account selection (owner direction, 2026-09-13): GPT-6 Astra
 with the literal `Pro` option and Extended thinking in ChatGPT's `Chat` surface,
-per `$chatgpt-web` with required `$browseros` usage. Pro is not Extra High,
+per `$chatgpt-web` with required `$browseros-neo` usage. Pro is not Extra High,
 xhigh, Ultra, Thinking, or the highest available setting. Missing or disabled
 Pro probably means a temporary account rate limit. Use only the
 consultation profiles, the BrowserOS neo profiles labeled Pro 1 through Pro5 or
