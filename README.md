@@ -702,10 +702,10 @@ or structural change set instead of running them unasked.
 The parent never edits source code during the conductor stage or accepts worker
 self-reports as truth. When the user wants the finished work published,
 delivery is delegated too: a dedicated worker — never the parent — runs
-`$pr-authoring` and `$pr-review-followthrough` until CI is green and the PR is
-merge-ready, the parent verifies the published PR first-hand, and the user
+`$pr-authoring` and `$pr-review-followthrough` until the PR is merged, or
+merge-ready where that skill stops there, the parent verifies the published PR first-hand, and the user
 gets a standard at-a-glance delivery report (PR, CI, accomplished, tested,
-reviewed, issues) at publication and again at merge-ready.
+reviewed, issues) at publication and again at the end.
 
 `$conductor terra` remains the explicit external delivery shortcut. Its
 dedicated worktree, Codex `gpt-6.1-terra` at `xhigh`, three new clean external
