@@ -33,7 +33,7 @@ Tool availability, credential permissions, and a successful mutation are three
 different facts. Do not write to production just to test permission.
 
 When a needed operation is absent, use the documented Sentry API or an available
-authenticated browser under its operating instructions; apply `$browseros`
+authenticated browser under its operating instructions; apply `$browseros-neo`
 before a BrowserOS neo fallback. Use existing authorized
 credentials without exposing them. Release-upload credentials can lack issue
 and project permissions; an `org:ci` token is not sufficient for this workflow.

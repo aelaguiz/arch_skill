@@ -72,8 +72,7 @@ the matching local `claude`, `codex`, `agent`, `grok`, `kimi`, or `agy` CLI. Pro
 model ids remain exact and never cross runtimes. `agent-delegate` owns external
 editful sessions, while `fresh-consult`, `model-consensus`, `conductor`,
 `stepwise`, and `arch-epic` select transport for each role under the shared
-policy. `browseros` is the house contract before any BrowserOS neo browser
-call. `chatgpt-web` applies it and still requires BrowserOS neo plus a
+policy. `chatgpt-web` still requires BrowserOS neo plus a
 logged-in ChatGPT session, and the vendored thermonuclear rubric remains unchanged.
 
 ## Disk maintenance
@@ -426,33 +425,6 @@ Examples:
 
 - `Use $prompt-authoring to refactor this prompt`
 
-### `browseros`
-
-Use before any browser call. Agents do browser work in BrowserOS neo through
-its `browseros-neo` MCP server; neo's own installed `browseros-neo` skill
-documents the tools, and `browseros` owns how to use them here: profile
-choice with `neo.selectProfile` and `neo.getProfile`, page ownership, observe-act-verify, unknown
-timeout outcomes, proof selection, secrets, parallel ownership, and cleanup.
-Use it alongside a narrower browser-backed skill; that skill owns its site
-workflow while `browseros` owns browser mechanics. It is not for BrowserOS
-installation or vendor development.
-
-The shared machine has a `Work` profile and a variable number of ChatGPT
-consultation profiles, labeled `Pro 1`, `Pro2`, and so on. A profile label names a browser profile and
-never proves the ChatGPT model. For ChatGPT, only consultation profiles are
-eligible; `Work` is reserved for the user and is never a fallback. The skill
-binds the profile by exact name and reads the binding back before every
-consequential step. Agents never take the user's foreground focus: all work
-runs in background tabs, and a hidden page that will not render or respond
-gets Chromium focus emulation on that page instead of a tab or window
-activation. A required step that still
-cannot be done in the background goes to the user by name while other work
-continues.
-
-Examples:
-
-- `Use $browseros before updating this record in the already-open authenticated web app`
-
 ### `chatgpt-web`
 
 Use when the user explicitly wants the ChatGPT web provider, BrowserOS neo-backed
@@ -463,7 +435,7 @@ round, diagnosis, audit, retry, new thread) in the user's voice, with the
 canonical sources attached whole and no verdict token, answer cap, scope
 fence, or commit SHA; `prompt-authoring` discipline holds underneath. The
 agent watches for Pro's answer rather than handing the wait to the user. It
-requires reading and applying the `browseros` skill, verifies that the bound
+verifies that the bound
 BrowserOS neo profile is already logged in, and uses one eligible tab without silently inheriting
 whatever conversation is open.
 Use the most applicable project. Prefer a matching recent Pro thread for the
