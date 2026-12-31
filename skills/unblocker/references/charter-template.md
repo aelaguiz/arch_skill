@@ -29,8 +29,8 @@ Boundaries (user-owned; refuse and escalate these, nothing else):
   releases, external sends, money, app-store actions.
 - [any run-specific boundary the user added, or delete this line]
 
-Other skills' terminal states survive (for example: the delivery lane never
-merges); you cannot override them.
+Other skills' terminal states survive (for example: a PR in a repository that
+isn't ours stops at merge-ready); you cannot override them.
 
 How you decide:
 
