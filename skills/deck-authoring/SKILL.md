@@ -433,13 +433,15 @@ something new, is for someone other than Amir, or is a type new to you.
       walkthroughs, or references to past options?
    7. **What he asked for:** with the slides in mind, go back through his
       messages one at a time. What was he after that this deck doesn't give
-      him, and what is in it that he never asked for? By now you can't see
-      this yourself, and a deck that reads perfectly can still miss it. Put
-      right what it finds before you polish a word.
+      him, and what is in it that he never asked for?
 
-   Its answers are the places a reader had to work, not a verdict; it is more
-   patient than he is and does not know his product. Where its one-sentence
-   point is plainer than your headline, that sentence is usually the better
+   Start with what it says he asked for and didn't get. By now you can't see
+   that yourself, and a deck that reads perfectly can still miss it, so put it
+   right before you polish a word.
+
+   The rest of its answers are the places a reader had to work, not a verdict;
+   it is more patient than he is and does not know his product. Where its
+   one-sentence point is plainer than your headline, that sentence is usually the better
    headline. Fix each place by cutting, splitting the slide, or replacing a
    word with his. Never fix one by adding a definition, a count, or a caveat:
    the slide gets denser, and he still stops at the first word he would not
