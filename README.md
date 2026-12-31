@@ -42,7 +42,6 @@ Other packages in the repository include:
 - `agent-definition-auditor` — cold-reader scoring and findings for `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `SOUL.md`, system prompts, and other agent-definition markdown
 - `agents-md-authoring` — writes, revises, and audits `AGENTS.md` and `CLAUDE.md` files as a few intuitions instead of a pile of rules
 - `prompt-authoring` — writes, edits, refactors, and audits prompts, reusable prompt contracts, Markdown-backed Codex goal prompt files, and paste-sized `/goal` mission briefs
-- `browseros` — the house contract for all browser work in BrowserOS neo (the `browseros-neo` MCP server), on top of neo's own installed `browseros-neo` tool skill; owns profile binding and verification, never taking the user's focus, logins/SSO/OAuth placement in the Work profile, acting only on the agent's own tabs, proof, timeout recovery, secrets, and cleanup of task-created pages and windows
 - `chatgpt-web` — explicit ChatGPT web-provider/browser lane with optional attachments; writes each submission from the matching family in `references/consultation-templates.md` in the user's voice with sources attached whole (no verdict token, answer cap, scope fence, or SHA pin), defaults to a new clean conversation, continues an exact conversation only when requested, and defaults to Pro with Extended thinking unless the user specifies another mode or effort
 - `skill-authoring` — writes, edits, refactors, and audits prompt-first reusable agent skill packages
 - `intuition-building` — shows what an intuition is, how to build one, what it is not, and when a plain rule is right, with like-this and not-like-that examples, for any agent writing guidance another agent will learn from
@@ -58,7 +57,7 @@ Other packages in the repository include:
 - `pr-review-followthrough` — explicit-invocation follow-through loop for an already-open GitHub PR: polls review feedback and checks, classifies comments against the approved plan scope, replies on-thread with accept/decline/escalation rationale, pushes authorized fixes to the same branch, and merges it in our own repositories once it is merge-ready
 - `issue-to-pr` — explicit issue delivery through two seats the user names at invocation (a primary that writes the plan and takes the early review rounds, a final that checks the plan once and reviews the PR once; Pro holds both by default), with delegated implementation; the parent reviews every deliverable and changed code line; CI last
 - `epic-to-prs` — explicit epic delivery with the same primary and final seats shared across issues (the primary plans and reviews batches, the final checks the plan and reviews the stack), independent issue delegation, and parent-owned integration and direct review
-- `milestone-to-pr` — explicit delivery of a spec milestone (several issues) as one PR per repo, held to one north star: the user gets what they asked for, working, as soon as it can be done. The final seat writes the plan in one round and reviews the whole milestone once at the boundary beside the real check and CI; issues land as commits with a clean primary read each; an `intent-police` child holds the user's words against the plan, review findings and done-claims; delegated implementation, never merges
+- `milestone-to-pr` — explicit delivery of a spec milestone (several issues) as one PR per repo, held to one north star: the user gets what they asked for, working, as soon as it can be done. The final seat writes the plan in one round and reviews the whole milestone once at the boundary beside the real check and CI; issues land as commits with a clean primary read each; an `intent-police` child holds the user's words against the plan, review findings and done-claims; delegated implementation; `pr-review-followthrough` says when the PRs merge
 - `commit-history-authoring` — rewrites the current branch's branch-span commit messages from its nearest parent branch into informative history while preserving commit boundaries, patches, trailers, and backup recovery; it never pushes rewritten history
 - `amir-publish` — personal shortcut for publishing this skills repo across Amir's usual machines
 - `codex-cleanup` — dry-run-first local cleanup skill for stale `~/.codex` state that relieves multi-instance SQLite/WAL and log bloat without touching live config or credentials
@@ -405,26 +404,6 @@ Use when the user wants to write, revise, or audit an `AGENTS.md`, `CLAUDE.md`, 
 
 Use when the user wants to write, edit, refactor, or audit a prompt, reusable prompt contract, Markdown-backed Codex goal prompt file, or paste-sized `/goal` mission brief so it fits the user's intent, evidence needs, constraints, stop rules, and output shape without becoming brittle or overbuilt. The user does not need to name a prompt type or mode; the skill infers the shape from normal language. For goal prompts, it prefers Markdown files for substantial source-doc-backed work and paste-sized `/goal` text only when needed, always using source truth pointers, quality bar, evidence, stop rules, and first-class signoff rather than rigid field forms or duplicated plan docs.
 
-### `browseros`
-
-Use before any browser call. Agents do browser work in BrowserOS neo through its `browseros-neo` MCP server; neo installs its own `browseros-neo` skill, which documents the tools, and this skill owns how to use them here: choosing the profile in one run and proving it in the next before any page opens, never taking the user's focus (including how to open the first page in a new window), where logins, SSO, and OAuth pages open (the Work profile, including command-line logins), acting only on the agent's own tabs, observe-act-verify, unknown timeout outcomes, proof selection, secrets, parallel page ownership, and cleanup of task-created pages and windows. Apply it alongside narrower browser-backed skills; for example, `chatgpt-web` owns the ChatGPT workflow while `browseros` owns browser mechanics. It is not for BrowserOS installation or vendor development.
-
-The shared machine has a `Work` profile and a variable number of ChatGPT
-consultation profiles, labeled `Pro 1`, `Pro2`, and so on,
-with many windows already open. A profile label names a browser profile and
-never proves the ChatGPT model. For ChatGPT, only consultation profiles are
-eligible; `Work` is reserved for the user and is never a fallback. The skill
-requires continual verification of the working profile/window/page. Agents never
-take the user's foreground focus: all work runs in unselected background tabs,
-and a hidden page that will not render or respond gets Chromium focus emulation
-on that page instead of a tab or window activation. A required step that still
-cannot be done in the background goes to the user by name while other work
-continues.
-
-The entry file leads with these critical rules. Profile/focus mechanics,
-lifecycle/recovery, and tool/data procedures are separate bundled references
-read when the operation needs them.
-
 ### `chatgpt-web`
 
 Use when the user explicitly wants the ChatGPT web provider, BrowserOS neo-backed
@@ -435,7 +414,7 @@ round, diagnosis, audit, retry, new thread) in the user's voice, with the
 canonical sources attached whole and no verdict token, answer cap, scope
 fence, or commit SHA; `prompt-authoring` discipline holds underneath. The
 agent watches for Pro's answer rather than handing the wait to the user. It
-requires reading and applying the `browseros` skill, verifies that the bound
+requires reading and applying the `browseros-neo` skill, verifies that the bound
 BrowserOS neo profile is already logged in, and uses one eligible tab without silently inheriting
 its arbitrary conversation.
 Use the most applicable project. Prefer a matching recent Pro thread for the
@@ -449,7 +428,7 @@ Thinking, or the highest remaining setting. Pro is the top `Power` position of
 the `Latest` model (the composer pill then reads `6 Pro`); it is not an entry
 in the model list. If `Power` cannot reach Pro in the `Chat` picker, it
 probably means a temporary account rate limit. The skill
-uses `$browseros` to bind only the consultation profiles,
+uses `$browseros-neo` to bind only the consultation profiles,
 the BrowserOS neo profiles labeled `Pro 1` through `Pro5` or whichever are
 configured. Those labels are browser profile names, not the model: the agent
 selects `Pro` in the model picker, reads it back from the page before every
@@ -884,7 +863,6 @@ Examples:
 - `Use $agent-definition-auditor to audit this AGENTS.md`
 - `Use $agents-md-authoring to tighten this AGENTS.md`
 - `Use $prompt-authoring to refactor this prompt`
-- `Use $browseros before updating this record in the already-open authenticated web app`
 - `Use $chatgpt-web to ask ChatGPT for a Pro Extended second opinion on this plan`
 - `Use $skill-authoring to audit this skill package`
 - `Use $figma-best-practices to audit this Figma library for Dev Mode and MCP readiness`

@@ -1,6 +1,6 @@
 ---
 name: issue-to-pr
-description: "Explicit-invocation issue delivery, fired by name or by user-invoked epic-to-prs; never self-select it. Takes a GitHub issue to a merge-ready PR through two seats the user names at invocation: a primary that writes the plan with the coordinator and takes the early review rounds, and a final that checks the plan once and reviews the PR once; GPT-6 Astra Pro holds both when none is named. Plan on disk, startup-pragmatism, overbuild-audit on plan and diff, PR authoring, CI last. Every coordinator uses delegated-implementation: workers code, test, and repair; the parent owns decisions, every deliverable's direct review, and all skill authorship. Related issues can share Pro coverage. Preserve accepted scope and review receipts; never merge or release. Not for investigation-only asks, standalone planning, or work without a GitHub issue."
+description: "Explicit-invocation issue delivery, fired by name or by user-invoked epic-to-prs; never self-select it. Takes a GitHub issue to a merge-ready PR through two seats the user names at invocation: a primary that writes the plan with the coordinator and takes the early review rounds, and a final that checks the plan once and reviews the PR once; GPT-6 Astra Pro holds both when none is named. Plan on disk, startup-pragmatism, overbuild-audit on plan and diff, PR authoring, CI last. Every coordinator uses delegated-implementation: workers code, test, and repair; the parent owns decisions, every deliverable's direct review, and all skill authorship. Related issues can share Pro coverage. Preserve accepted scope and review receipts; $pr-review-followthrough says when the PR merges; never release. Not for investigation-only asks, standalone planning, or work without a GitHub issue."
 metadata:
   short-description: "Issue delivery with delegated code and parent review"
 ---
@@ -38,7 +38,7 @@ make install
 
 - "issue-to-pr on <number or issue URL>", singly or as a list.
 - A direct command to plan an issue with the primary, implement, test,
-  publish a PR, get the final's review, and stop at merge-ready.
+  publish a PR, get the final's review, and follow the PR through.
 - The same with seats named: "issue-to-pr on #N, primary Fable xhigh, final
   Pro." Read the model and effort exactly as named.
 - An issue handed over by user-invoked `epic-to-prs`.
@@ -72,8 +72,9 @@ a GitHub issue, use the requested workflow instead.
   it, or reports it until the final has cleared the PR. PR Agent and other bots are
   advisory; assess findings against the issue and code rather than treating
   them as orders to expand scope.
-- Stop at merge-ready with receipts and the run's own browser pages closed.
-  Never merge, release, apply approval labels such as `ufc-approved`, or
+- Finish where `$pr-review-followthrough` finishes, merged, or merge-ready
+  where that skill stops there, with receipts and the run's own browser pages
+  closed. Never release, apply approval labels such as `ufc-approved`, or
   touch production surfaces.
 
 ## Primary and final
@@ -168,7 +169,7 @@ harness's business; that it waits is not.
 Read [references/primary-and-final.md](references/primary-and-final.md)
 before the first consultation of a run, and again if the user renames a
 seat. It says how to reach each seat: Pro through `$chatgpt-web` with
-`$browseros`, literal `Pro` selected in the model picker of the `Chat`
+`$browseros-neo`, literal `Pro` selected in the model picker of the `Chat`
 surface and read back from the page before every Send, in the consultation
 profiles only (the BrowserOS neo profiles labeled `Pro 1`, `Pro2`, and so on),
 never the `Work` profile, with `$chatgpt-web`'s rate-limit and
@@ -194,7 +195,7 @@ entry, not a separate tracking system.
 Many runs of this skill share one BrowserOS neo at the same time, so pages a run
 leaves open pile up in the user's browser. Each page a run opens is that
 run's to close. Note each one in the worklog as it opens, the way
-`$browseros` tracks task-created pages.
+`references/browser.md` in `$machines` keeps a task's id.
 
 The test for closing a page is whether this run will come back to it. While
 the issue is in flight, a seat's thread page is working context through
@@ -206,12 +207,12 @@ rest close at two points:
 - **Leaving a profile.** When a consultation moves to another consultation
   profile or account, verify the new page first, then close the pages this
   run created in the profile it left.
-- **The run ends.** At merge-ready, or when the run is cancelled, handed
+- **The run ends.** When follow-through ends, or when the run is cancelled, handed
   off, or abandoned, check that each seat's thread is in the worklog, then
   close every page this run created, in every profile. The conversation
   stays in ChatGPT, and the worklog entry reopens it if the issue comes back.
 
-`$browseros` owns the closing mechanics and the ownership proof. Close only
+`references/browser.md` in `$machines` owns the closing mechanics and the ownership proof. Close only
 pages this run created and recorded, by their recorded identity. Another
 run's thread page looks just like this one's, so a title, project name, or
 idle look never makes a page closable; adopted pages, the user's pages, and
@@ -263,7 +264,7 @@ the coordinator's and stay open until the epic's last shared review.
 6. **CI and bots, last.** Only after the final has cleared the PR, run
    `$pr-review-followthrough`: let CI and the bots run once, fix what they
    find, and return to the final only if a fix changed behavior.
-7. **Report merge-ready.** Require the primary's plan, the final's plan check
+7. **Merge and report.** Before the PR merges or is called merge-ready, require the primary's plan, the final's plan check
    and PR review with its explicit answer that the work is implemented right,
    the PR is ready, and the original issue is complete to its full scope and
    requirements, the originating coordinator's direct review of every
@@ -277,7 +278,7 @@ the coordinator's and stay open until the epic's last shared review.
    the two model readings `$chatgpt-web` requires: the composer pill before
    Send (`6 Pro`) and the served-model slug on that answer (`gpt-6-pro`). A
    review without both readings is reported as "model not verified", is not a
-   Pro review, and the PR is not merge-ready. Once those receipts are in the
+   Pro review, and the PR does not merge and is not merge-ready. Once those receipts are in the
    worklog, close the run's pages as Browser pages says, and name any page
    kept open and why.
 
@@ -298,7 +299,8 @@ For a persistent run, author its goal prompt with `$prompt-authoring` and
 naming both seats with exact model and effort, their
 threads, review scope and cadence, unblocker per `$unblocker`, accepted
 scope, execution responsibilities including
-parent-owned skill authorship, and merge-ready completion condition. Arm the
+parent-owned skill authorship, and completion condition, which is where
+`$pr-review-followthrough` ends. Arm the
 goal and unblocker using the active harness's supported mechanisms.
 When adopting a user-directed cadence change during a run, update the goal,
 unblocker charter, and active dispatch briefs so they carry the same rule.

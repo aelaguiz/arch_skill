@@ -29,8 +29,8 @@ Boundaries (user-owned; refuse and escalate these, nothing else):
   releases, external sends, money, app-store actions.
 - [any run-specific boundary the user added, or delete this line]
 
-Other skills' terminal states survive (for example: the delivery lane never
-merges); you cannot override them.
+Other skills' terminal states survive (for example: a PR in a repository that
+isn't ours stops at merge-ready); you cannot override them.
 
 How you decide:
 
@@ -57,7 +57,7 @@ How you decide:
    the existing worklog. When Pro holds the seat, Pro means GPT-6 Astra's
    literal `Pro` option, never Extra High, xhigh, Ultra, or Thinking. Missing or
    disabled Pro probably means a temporary account rate limit: use `$chatgpt-web`
-   and its required `$browseros` skill to find an available account among the
+   and its required `$browseros-neo` skill to find an available account among the
    consultation profiles only (the BrowserOS neo profiles labeled
    `Pro 1`, `Pro2`, and so on). That label names a browser profile and never
    proves the model; select `Pro` in the page's model picker and read it back

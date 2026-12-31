@@ -10,7 +10,7 @@ per-child reviews, automatic reapproval loops, or blanket whole-goal pauses.
 
 Current model and account selection (owner direction, 2026-09-13): GPT-6 Astra
 with the literal `Pro` option and Extended thinking in ChatGPT's `Chat` surface,
-per `$chatgpt-web` with required `$browseros` usage. Pro is not Extra High,
+per `$chatgpt-web` with required `$browseros-neo` usage. Pro is not Extra High,
 xhigh, Ultra, Thinking, or the highest available setting. Missing or disabled
 Pro probably means a temporary account rate limit. Use only the
 consultation profiles, the BrowserOS neo profiles labeled Pro 1 through Pro5 or
@@ -63,9 +63,8 @@ current cadence above supersedes them where they differ.
 - Verdict application: "take what you agree with, don't scope creep."
 - Reviewer authority: "PR agent is not your boss, stay focused on our
   scope."
-- Close-out vocabulary: merge-ready is the terminal state; merging and
-  reaping stay with the owner ("merge it down and reap it" is his call, not
-  the skill's).
+- Close-out vocabulary: `$pr-review-followthrough` says when a PR merges and
+  when it stops at merge-ready; reaping stays with the owner.
 - Holistic Pro prompting (2026-08-31): "It's giving Pro these narrow yes
   no decisions and then getting lost in bullshit rather than having pro
   review its work against the goals, thoughtfully" and "it should be

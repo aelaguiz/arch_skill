@@ -187,7 +187,8 @@ attachment paths, required connectors, and pending turn identity before reload.
    required inputs, restore missing context, and send the full original ask.
    If branching is unavailable, continue in a fresh chat in the same project
    with that context. Keep one active consultation; retain the original as
-   evidence and identify any task-created destination under `$browseros`.
+   evidence and identify any task-created destination, as `references/browser.md` in
+   `$machines` says.
 
 Carry the same expert question through recovery. Do not replace it with “no
 more research,” “answer now,” a smaller checklist, or an older verdict. Routine

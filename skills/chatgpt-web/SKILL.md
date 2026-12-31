@@ -1,6 +1,6 @@
 ---
 name: chatgpt-web
-description: "Consult logged-in ChatGPT in BrowserOS neo after applying $browseros, writing the submission from its consultation templates in the user's voice with sources attached whole. Use for expert interpretation and planning, data questions, pushed PR reviews, attachments, and exact conversation continuation. Preserve Pro's independent judgment and verify the full submitted input before accepting its answer. Requires literal GPT-6 Astra Pro selected and read back in the model picker (a browser profile labeled Pro never proves the model), real @BigQuery access for data and @GitHub access for repo work, the consultation browser profiles only (pro1, pro3, and so on, bound by exact name), and 3–5-minute generation checks. Never use the user's Work profile. Switch temporarily limited accounts without substituting another tier. Not for API work, generic browser automation, automated login, or a consultation the user did not request."
+description: "Consult logged-in ChatGPT in BrowserOS neo after applying $browseros-neo, writing the submission from its consultation templates in the user's voice with sources attached whole. Use for expert interpretation and planning, data questions, pushed PR reviews, attachments, and exact conversation continuation. Preserve Pro's independent judgment and verify the full submitted input before accepting its answer. Requires literal GPT-6 Astra Pro selected and read back in the model picker (a browser profile labeled Pro never proves the model), real @BigQuery access for data and @GitHub access for repo work, the consultation browser profiles only (pro1, pro3, and so on, bound by exact name), and 3–5-minute generation checks. Never use the user's Work profile. Switch temporarily limited accounts without substituting another tier. Not for API work, generic browser automation, automated login, or a consultation the user did not request."
 metadata:
   short-description: "Query logged-in ChatGPT in BrowserOS neo"
 ---
@@ -78,7 +78,7 @@ another composer instead: an existing Pro thread in the same project, then the
 same project in another consultation profile. Open that thread in a tab of
 your own. You see only the tabs of the profile your session is bound to, so
 read the profile with `neo.getProfile()` before you use one, under
-`$browseros`: the same project name and a `6 Pro` pill also appear in the
+`$browseros-neo`: the same project name and a `6 Pro` pill also appear in the
 `Work` profile and in other profiles, and an unbound session is in `Work`. A
 tab in the `Work` profile is never eligible. A tab in any other profile that
 is not a consultation profile is eligible only when the user named that profile for
@@ -132,9 +132,9 @@ the consultation autonomously as described below.
 
 ## Critical operating rules
 
-- **Apply `$browseros` before every browser phase.** Read
-  [the BrowserOS skill](../browseros/SKILL.md) and the installed
-  `browseros-neo` skill before the first call and obey them throughout.
+- **Apply `$browseros-neo` before every browser phase.** Read it and
+  `references/browser.md` in `$machines` before the first call and obey them
+  throughout; where the two differ, the `$machines` page holds.
   Never take foreground focus. Choose the consultation profile with
   `neo.selectProfile` and its exact name in a run of its own, prove it with
   `neo.getProfile()` in the next run before any page opens, and read it back
@@ -150,8 +150,8 @@ the consultation autonomously as described below.
 - **Use a consultation profile whose account currently offers Pro.** Discover
   the consultation profiles with `neo.listProfiles()`, returning only the names
   that start with `pro`, such as `pro1`, `pro3`, `pro4`, or others present; a profile that is not loaded or has no
-  window is still in the pool, and `$browseros` says how to load it and
-  open its window. Exclude the `Work` profile and the retired `pro2` from
+  window is still in the pool, and `references/browser.md` in `$machines` says
+  how to load it and open its window. Exclude the `Work` profile and the retired `pro2` from
   the pool, even when `pro2` exists.
   Pro is missing from a composer only when `Power` cannot reach it: the slider
   ends at `Extra High, 4 of 4` and a disabled `Pro` entry appears under the
@@ -236,7 +236,7 @@ an explicit user choice of exact thread or fresh chat wins. If an exact requeste
 conversation cannot be identified, ask rather than sending into unrelated
 history. Use a root chat only when no existing project fits and report that choice.
 
-Under `$browseros`, choose one page of your own in the bound consultation profile.
+Under `$browseros-neo`, choose one page of your own in the bound consultation profile.
 Verify login with the safe boolean session check in that reference. Never
 inspect or output account details, tokens, cookies, or raw session data. Login
 and connector authorization repairs are manual.
@@ -388,8 +388,8 @@ verified and do not call the answer a Pro review.
 Keep three things separate in the receipt: what Pro was shown, what Pro said,
 and the agent's own conclusion. "Pro signed off" alone is not a receipt.
 Mention material prompt shaping and long waits, and report heartbeat cleanup
-accurately. Follow `$browseros` cleanup and identify any retained or
-unknown state. Keep secrets and sensitive URLs out of receipts.
+accurately. Close your own tabs as `references/browser.md` in
+`$machines` says, and identify any retained or unknown state. Keep secrets and sensitive URLs out of receipts.
 
 On failure, name the exact condition and next repair, plus the dependent
 consultation or decision still pending. Do not report success based only on

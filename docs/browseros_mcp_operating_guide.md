@@ -5,9 +5,8 @@ reuse that tab while it remains safe for the current task, and close every
 task-created tab as soon as it no longer has a job. BrowserOS is persistent,
 shared user state; it is not a disposable browser process.
 
-This guide is the evidence and research companion to the shipped
-[`browseros`](../skills/browseros/SKILL.md) skill for agents driving BrowserOS
-through MCP. Use the skill before direct BrowserOS calls; keep this longer
+This guide is evidence and research for agents driving BrowserOS through MCP.
+Neo's own `browseros-neo` skill documents the tools; keep this longer
 document for audit history, rationale, and future refinement rather than
 loading it as the runtime contract.
 
@@ -43,7 +42,7 @@ At runtime, use this order of authority:
    authorization constraints, and the owning runbook.
 2. The user's current request and explicit constraints within those boundaries.
 3. The live BrowserOS tool schema and actual tool results.
-4. The shipped `browseros` skill plus the owning site-specific skill.
+4. Neo's own `browseros-neo` skill plus the owning site-specific skill.
 5. This evidence and research guide.
 6. Historical traces, capability notes, and old BrowserOS source checkouts.
 
