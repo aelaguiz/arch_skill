@@ -97,10 +97,7 @@ Claude Code, Gemini CLI, and the Antigravity CLI (`agy`).
   it owns native/Prime/external behavior and task-resource cleanup.
 - Use `$skill-authoring` for skill packages, `$agents-md-authoring` for
   AGENTS files, and `$prompt-authoring` for actual model-facing prompts.
-- Use `$browseros` before any browser call; agent browser work uses only
-  BrowserOS neo (the `browseros-neo` MCP server), with the installed
-  `browseros-neo` skill for its tools. Never take the user's foreground
-  focus, and prove the profile with `neo.getProfile()` before any page opens.
+- Agent browser work uses only BrowserOS neo (the `browseros-neo` MCP server), with the installed `browseros-neo` skill for its tools. Never take the user's foreground focus. For a sign-in, another profile or a step that fails, `references/browser.md` in `$machines` says how.
 - Use `$herdr` for requested live Herdr control and `$herdr-helper` for
   cross-session migration. Use `$agent-history` for past session evidence,
   never as the default for live status or streaming.

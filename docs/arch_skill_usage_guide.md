@@ -624,20 +624,16 @@ Examples:
 
 ### `agent-watcher`
 
-Amir's watcher, started by saying "Run the watcher" in an ordinary Chief
-session (psbrain). The agent becomes his second set of eyes and ears over the
-coding-agent work in his Herdr spaces (Mac and `amir-server`): it gets current
-on his intent and the business why, notices work going off track or stalling,
-steps in on his behalf the way a trusted chief of staff would, and keeps him
-apprised. The skill is a short brief that carries the mission, the why and his
-own words, plus one background file of what September 2026's research showed
-about how his agents go off track, told as stories. It gives the agent no
-rules, procedures, timers or scripts; the judgment is the agent's. It suggests
-keeping an ongoing mental model on disk (psbrain `operations/watcher/`) in
-whatever shape the agent finds useful. Research and history: psbrain
-`projects/agent-watcher/`.
-`intent-police` and `unblocker` are the in-loop companions a coding agent
-consults; `check-my-agents` is the one-shot debrief.
+Amir's watcher, started by saying "run agent watcher" or "run the watcher". It
+keeps his own Claude, Codex and Antigravity sessions running: it looks on a
+clock for any stopped by a usage limit, a lost login or a crash, and brings
+each back on an account with room, with its conversation, effort, fast mode
+and goal as they were. It also does the small jobs he asks of it by name:
+reopen a tab he closed, move a session, open a blank one, turn fast mode on or
+off. It never judges, corrects or passes on anybody's work. Pod Base restarts
+its own agents (`PROC-211`). Keeping named sessions on their plan is another
+job, which he asks for in his own words. `check-my-agents` is the one-shot
+debrief.
 
 Examples:
 
@@ -665,8 +661,8 @@ changes how it works from then on: the change is kept where the session
 rereads it at every check-in and after a context reset, not in a log it only
 adds to. It spins the same reviewer back up after a restart. It differs from
 `intent-police`, which the session consults at
-decisions with a status share, and from `agent-watcher`, which watches the
-whole fleet for the user.
+decisions with a status share, and from `agent-watcher`, which keeps the
+user's own sessions running.
 
 Examples:
 

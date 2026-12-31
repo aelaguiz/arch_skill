@@ -216,7 +216,10 @@ failures in this class are already short.
 ## Workflow
 
 1. Find the reader's question. What decision or check does this artifact
-   serve? Write that question down; the top line must answer it.
+   serve? Write that question down; the top line must answer it. Then ask two
+   things of the findings: do they cover what matters to that decision, and
+   could somebody act on them, or has an average hidden the group that needs
+   acting on?
 2. Collect the facts before the words: the plain name of each thing, its
    code or number, its link, the number and its baseline, the time in the
    reader's clock, and for every status its cause and next step. If writing

@@ -224,8 +224,8 @@ Keep outside Figma:
 - long historical narratives
 - generated proof dumps
 
-If a note needs more than two short lines, a list of evidence, or a matrix, put
-it in a repo doc and link it from `Index`, a component description, or a Dev
+In an audit file, if a note needs more than two short lines, a list of evidence,
+or a matrix, put it in a repo doc and link it from `Index`, a component description, or a Dev
 Resource.
 
 ## Audit Write Boundary
