@@ -69,7 +69,8 @@ def run_machine(machine: dict, local: str, argv: list[str], cwd: str | None, tim
     else:
         command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-o", "ServerAliveInterval=10",
                    "-o", "ServerAliveCountMax=2", "--", machine["ssh"], REMOTE]
-    request = json.dumps({"machine": machine["id"], "argv": argv, "cwd": cwd, "remote": machine["id"] != local})
+    request = json.dumps({"machine": machine["id"], "argv": argv, "cwd": cwd, "remote": machine["id"] != local,
+                          "timeout": timeout})
     try:
         result = subprocess.run(command, input=request, capture_output=True, text=True, timeout=timeout)
         return result.returncode, result.stdout, result.stderr
