@@ -714,7 +714,8 @@ def sqlite_columns(conn: sqlite3.Connection, table: str) -> set[str]:
     return {str(row[1]) for row in rows}
 
 
-def codex_thread_rows(home: Path, errors: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def codex_thread_rows(home: Path, errors: list[dict[str, Any]], *, text: bool) -> dict[str, dict[str, Any]]:
+    """Every thread by ID. Titles and first messages hold gigabytes on a busy machine, so ask only to show them."""
     db = home / "state_5.sqlite"
     if not db.exists():
         return {}
@@ -731,13 +732,11 @@ def codex_thread_rows(home: Path, errors: list[dict[str, Any]]) -> dict[str, dic
             "id",
             "rollout_path",
             "cwd",
-            "title",
             "created_at",
             "updated_at",
             "created_at_ms",
             "updated_at_ms",
-            "first_user_message",
-            "model",
+            *(("title", "first_user_message") if text else ()),
         ]
         selected = [col for col in wanted if col in cols]
         rows = conn.execute(f"SELECT {', '.join(selected)} FROM threads").fetchall()
@@ -1048,7 +1047,7 @@ def collect_codex(ctx: RunContext, mode: str, matcher: Any | None = None) -> tup
     results, sources, errors = [], [], []
     threads: dict[str, dict] = {}
     for db in codex_stores(ctx, "state_5.sqlite"):
-        rows = codex_thread_rows(db.parent, errors)
+        rows = codex_thread_rows(db.parent, errors, text=mode == "sessions")
         threads.update(rows)
         if mode in {"sessions", "commands", "goals"}:
             collect = collect_codex_sessions if mode == "sessions" else collect_codex_goals
