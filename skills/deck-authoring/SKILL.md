@@ -410,10 +410,11 @@ something new, is for someone other than Amir, or is a type new to you.
 7. **Cold read.** Read `../_shared/agent-orchestration-policy.md`, then start
    a clean reviewer with none of your context, on the model and level
    `$model-routing` gives a cold read unless he named another, and apply
-   `$prompt-authoring` to its brief. Give it his ask verbatim and the rendered
-   slide images, nothing else. Ask it to read the deck as a busy founder seeing
-   it for the first time, answering four questions per slide and two checks
-   across the whole deck:
+   `$prompt-authoring` to its brief. Give it his ask verbatim, every message of
+   his about this from the first one on, and the rendered slide images, nothing
+   else. Ask it to read the deck as a busy founder seeing it for the first
+   time, answering four questions per slide and three checks across the whole
+   deck:
    1. In one sentence, what is this slide's one point?
    2. Does the headline say that point, and only that point, as plainly as
       your sentence?
@@ -430,10 +431,17 @@ something new, is for someone other than Amir, or is a type new to you.
       bird's-eye visual user journey flows (or a Today-beside-Proposed frame
       for a single-screen tweak), free of preamble, screen-by-screen text
       walkthroughs, or references to past options?
+   7. **What he asked for:** with the slides in mind, go back through his
+      messages one at a time. What was he after that this deck doesn't give
+      him, and what is in it that he never asked for?
 
-   Its answers are the places a reader had to work, not a verdict; it is more
-   patient than he is and does not know his product. Where its one-sentence
-   point is plainer than your headline, that sentence is usually the better
+   Start with what it says he asked for and didn't get. By now you can't see
+   that yourself, and a deck that reads perfectly can still miss it, so put it
+   right before you polish a word.
+
+   The rest of its answers are the places a reader had to work, not a verdict;
+   it is more patient than he is and does not know his product. Where its
+   one-sentence point is plainer than your headline, that sentence is usually the better
    headline. Fix each place by cutting, splitting the slide, or replacing a
    word with his. Never fix one by adding a definition, a count, or a caveat:
    the slide gets denser, and he still stops at the first word he would not
