@@ -321,6 +321,14 @@ with a clean, restrained visual callout on what changed. Decks that are not
 user-facing (financial reviews, backend architecture, KPI scorecards, pure
 market research) open with the answer or short version instead.
 
+A deck on how something works inside, such as an engine or a model, isn't
+user-facing either, even when the thing runs in our app. Asked for a
+walkthrough of how our chess AI works, an agent opened on the app's screens and
+gave the engineering one slide. Amir sent it back: the question was about the
+engineering and the AI, not how the product works. Show the parts, what goes
+into each and what comes out, and how well it does, under the names an engineer
+would use.
+
 ## The slide
 
 - **Kicker:** the section, plus the status when the slide asks for something
