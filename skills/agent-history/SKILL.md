@@ -97,6 +97,10 @@ around it.
 - **Context before conclusions.** A row is a lead. Open the session or the
   hit's surroundings before calling something a correction, a mistake, or a
   decision.
+- **Old words may be out of date.** When you read old chats to learn what
+  someone wants, look at the date, then for anything newer they've said about
+  it. So much changes in a couple of months that the old words may only show
+  what they wanted then.
 - **Your own parsing is a last resort.** Use it only for something the helper
   cannot show, and say what the helper could not do.
 - **Limits and honesty.** Pi, Prime, and agy keep no goal store, so goals there come from
